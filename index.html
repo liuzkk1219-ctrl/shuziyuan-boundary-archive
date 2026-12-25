@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>数字园 · 校园围墙与外卖骑手研究档案</title>
+  <title>围墙内外的“隐形边界” · 数字园社会学田野档案</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -649,7 +649,7 @@
 
         <div class="relative z-10 p-6 sm:p-10">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/10 text-[11px] text-[#71717a]">
-            <span>厦门大学漳州校区 · 主楼群 5 号楼北侧 2 公顷林地 · LSA23007 柳志锟</span>
+            <span class="font-mono-num tracking-wide">FIELD INVESTIGATION · 01 · 厦门大学漳州校区 · LSA23007 柳志锟</span>
             <!-- Interactive Live Boundary Toggle -->
             <div class="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-black/15 p-0.5 text-[11px]">
               <button id="heroWallHardBtn" type="button" class="px-2.5 py-0.5 rounded-full font-medium text-[#71717a] hover:text-[#0f0f0f] transition cursor-pointer">硬围墙</button>
@@ -657,53 +657,61 @@
             </div>
           </div>
 
-          <h1 class="mt-6 font-editorial text-2xl sm:text-4xl font-bold text-[#0f0f0f] leading-[1.26] tracking-tight max-w-3xl">
-            围墙不让外卖进，<br>但大家每天都要吃饭。
+          <div class="mt-6 text-[11px] font-mono-num tracking-[0.18em] uppercase text-[#525252]">
+            SOCIOLOGICAL FIELD ARCHIVE / 平台劳动 · 空间治理 · 非正式边界
+          </div>
+
+          <h1 class="mt-2.5 font-editorial text-2xl sm:text-[38px] font-bold text-[#0f0f0f] leading-[1.24] tracking-tight max-w-3xl">
+            围墙内外的“隐形边界”：<br>当校园治理遇上算法里的外卖骑手
           </h1>
 
+          <p class="mt-3 text-sm sm:text-[15px] text-[#525252] leading-relaxed max-w-2xl font-editorial">
+            一道校门切开了安全秩序与即时消费；一片 2 公顷边缘林地，折射出平台经济、空间排斥与日常协商的真实切面。
+          </p>
+
           <!-- Crystal-Clear Core Research Question Callout -->
-          <div class="mt-5 rounded-xl bg-white/80 border border-black/12 p-4 sm:p-5 max-w-3xl shadow-sm">
+          <div class="mt-5 rounded-xl bg-white/82 border border-black/12 p-4 sm:p-5 max-w-3xl shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <span class="font-mono-num text-[11px] font-semibold tracking-widest uppercase text-[#0f0f0f]">RESEARCH QUESTION / 本站核心探讨的问题</span>
+              <span class="font-mono-num text-[11px] font-semibold tracking-widest uppercase text-[#0f0f0f]">RESEARCH QUESTION / 本站长期追踪的社会学问题</span>
               <span id="heroBoundaryStatus" class="text-[11px] font-mono-num text-[#525252]">实时动画：移动光标或切换上方按钮体验软边界</span>
             </div>
             <p class="text-sm sm:text-[15px] text-[#27272a] leading-[1.8]">
-              高校怕车撞人而原则禁止骑手入校，可饭点刚需无法消失，现实沦为<strong class="text-[#0f0f0f] font-semibold">“平时默许、偶尔保安驱离”</strong>的猫鼠灰区。
-              本研究探讨：<strong class="text-[#0f0f0f] font-semibold">如何利用紧邻围墙的 2 公顷校园边缘林地，把对立的“硬围墙”改造成骑手能体面歇脚中转、学生安全取餐、林心生态留白的“校园软边界”？</strong>
+              高校因安全责任原则禁止外卖车入校，但即时消费与算法倒计时从未停歇，现实演变为<strong class="text-[#0f0f0f] font-semibold">“平时默许、偶尔驱离”</strong>的隐形灰区。
+              本档案持续观察：<strong class="text-[#0f0f0f] font-semibold">骑手、保安与学生如何在制度缝隙里日常协商？主楼群 5 号楼北侧这片 2 公顷林地，能否从被驱逐的“藏身角”转译为三方体面共存的“校园软边界”？</strong>
             </p>
           </div>
 
           <div class="mt-6 flex flex-wrap items-center gap-2.5">
             <button type="button" data-jump="fieldlog" class="mag-btn px-5 py-2.5 rounded-lg bg-[#0f0f0f] text-white text-xs sm:text-sm font-medium hover:bg-neutral-800 cursor-pointer">
-              自由探索校园 Mapping 地图 →
+              进入田野地图与观察手记 →
             </button>
             <button type="button" data-jump="interactive" class="mag-btn px-4 py-2.5 rounded-lg bg-white/88 border border-black/15 text-[#0f0f0f] text-xs sm:text-sm font-medium hover:border-black/40 cursor-pointer">
-              1 分钟角色推演
+              1 分钟三方博弈推演
             </button>
             <button type="button" data-jump="archive" class="mag-btn px-4 py-2.5 rounded-lg bg-white/88 border border-black/15 text-[#0f0f0f] text-xs sm:text-sm font-medium hover:border-black/40 cursor-pointer">
               28 篇真实论文与报道
             </button>
             <button type="button" data-jump="suggestions" class="mag-btn px-4 py-2.5 rounded-lg bg-white/88 border border-black/15 text-[#0f0f0f] text-xs sm:text-sm font-medium hover:border-black/40 cursor-pointer">
-              留下你的观点
+              参与议题讨论
             </button>
           </div>
 
           <!-- Minimal Metric Strip (with Count-Up Animation) -->
           <div class="mt-7 pt-5 border-t border-black/10 grid grid-cols-2 lg:grid-cols-4 gap-4">
             <button type="button" data-jump="archive" class="text-left group cursor-pointer">
-              <div class="text-[11px] text-[#71717a]">实证资料</div>
+              <div class="text-[11px] text-[#71717a]">实证文献与报道</div>
               <div class="mt-0.5 font-mono-num text-xl font-bold text-[#0f0f0f] group-hover:translate-x-0.5 transition-transform"><span id="statArchive" data-countup="28">28</span> <span class="text-xs font-normal font-sans text-[#71717a]">篇可直达原文</span></div>
             </button>
             <button type="button" data-jump="fieldlog" class="text-left group cursor-pointer">
-              <div class="text-[11px] text-[#71717a]">调研与地图</div>
-              <div class="mt-0.5 font-mono-num text-xl font-bold text-[#0f0f0f] group-hover:translate-x-0.5 transition-transform"><span id="statLogs" data-countup="3">3</span> <span class="text-xs font-normal font-sans text-[#71717a]">条记录 · 可自由缩放</span></div>
+              <div class="text-[11px] text-[#71717a]">田野手记与地图</div>
+              <div class="mt-0.5 font-mono-num text-xl font-bold text-[#0f0f0f] group-hover:translate-x-0.5 transition-transform"><span id="statLogs" data-countup="3">3</span> <span class="text-xs font-normal font-sans text-[#71717a]">条持续观察</span></div>
             </button>
             <button type="button" data-jump="suggestions" class="text-left group cursor-pointer">
               <div class="text-[11px] text-[#71717a]">公众建言</div>
               <div class="mt-0.5 font-mono-num text-xl font-bold text-[#0f0f0f] group-hover:translate-x-0.5 transition-transform"><span id="statSugs" data-countup="4">4</span> <span class="text-xs font-normal font-sans text-[#71717a]">条观点讨论</span></div>
             </button>
             <div>
-              <div class="text-[11px] text-[#71717a]">工程底线</div>
+              <div class="text-[11px] text-[#71717a]">空间与生态底线</div>
               <div class="mt-1 text-xs font-medium text-[#0f0f0f]">北渠留 2m 巡检带 · 不设无人机坪</div>
             </div>
           </div>
@@ -714,36 +722,95 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 reveal reveal-d1">
         <button type="button" data-quick-map="flows" class="tilt-card glass-card glass-hover rounded-2xl p-5 text-left cursor-pointer group">
           <div class="flex items-center justify-between text-[11px] font-mono-num text-[#71717a]">
-            <span>01 / RIDER</span>
+            <span>01 / PLATFORM LABOR</span>
             <span class="group-hover:translate-x-0.5 transition-transform text-[#0f0f0f]">看地图动线 →</span>
           </div>
-          <h2 class="mt-2 font-editorial text-base font-bold text-[#0f0f0f]">外卖骑手：算法倒计时 × 躲保安</h2>
+          <h2 class="mt-2 font-editorial text-base font-bold text-[#0f0f0f]">外卖骑手：算法倒计时 × 隐形歇脚</h2>
           <p class="mt-1.5 text-xs text-[#3f3f46] leading-relaxed">
-            超时就要扣钱。这片林地不是取餐点，而是骑手躲避巡查、喘口气、中转餐食的无设施隐蔽角落。
+            超时就要扣钱。这片林地不是取餐点，而是骑手躲避巡查、喘口气、中转餐食的非正式缓冲角落。
           </p>
         </button>
 
         <button type="button" data-quick-role="security" class="tilt-card glass-card glass-hover rounded-2xl p-5 text-left cursor-pointer group">
           <div class="flex items-center justify-between text-[11px] font-mono-num text-[#71717a]">
-            <span>02 / CAMPUS</span>
+            <span>02 / GOVERNANCE</span>
             <span class="group-hover:translate-x-0.5 transition-transform text-[#0f0f0f]">体验保安视角 →</span>
           </div>
           <h2 class="mt-2 font-editorial text-base font-bold text-[#0f0f0f]">学校与保安：安全担责 × 封而不绝</h2>
           <p class="mt-1.5 text-xs text-[#3f3f46] leading-relaxed">
-            放行怕电动车撞伤学生担责，彻底清场又激化矛盾，只能陷入“平时睁只眼、检查时驱离”的两难。
+            放行怕电动车撞伤学生担责，彻底清场又激化矛盾，只能陷入“平时睁只眼、检查时驱离”的治理张力。
           </p>
         </button>
 
         <button type="button" data-quick-map="softborder" class="tilt-card glass-card glass-hover rounded-2xl p-5 text-left cursor-pointer group">
           <div class="flex items-center justify-between text-[11px] font-mono-num text-[#71717a]">
-            <span>03 / PROPOSAL</span>
+            <span>03 / SOFT BORDER</span>
             <span class="group-hover:translate-x-0.5 transition-transform text-[#0f0f0f]">看软边界方案 →</span>
           </div>
-          <h2 class="mt-2 font-editorial text-base font-bold text-[#0f0f0f]">空间破题：东侧交接 × 林心归静</h2>
+          <h2 class="mt-2 font-editorial text-base font-bold text-[#0f0f0f]">空间转译：东侧交接 × 林心归静</h2>
           <p class="mt-1.5 text-xs text-[#3f3f46] leading-relaxed">
             在东缘设 28m 双面交接雨棚接住车流，校内试行勤工跑腿与无人车，把林地核心还给雨水花园与安静生态。
           </p>
         </button>
+      </div>
+
+      <!-- Interactive 24-Hour Boundary Rhythm Scrubber (The Pudding / CityLab Visual Essay Style) -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-5 reveal reveal-d1">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <div class="font-mono-num text-[11px] text-[#71717a] uppercase tracking-widest">24-HOUR ETHNOGRAPHY / 边界的时间社会学</div>
+            <h2 class="font-editorial text-lg sm:text-xl font-bold text-[#0f0f0f] mt-0.5">拖动时间轴：同一道围墙在一天里的五种身份</h2>
+          </div>
+          <button id="rhythmPlayBtn" type="button" class="mag-btn px-3.5 py-1.5 rounded-full bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800 self-start sm:self-auto cursor-pointer">
+            ▶ 自动播放一天
+          </button>
+        </div>
+
+        <!-- Time Preset Pills + Interactive Scrubber -->
+        <div class="space-y-3">
+          <div id="rhythmPresets" class="grid grid-cols-5 gap-1.5">
+            <button type="button" data-ridx="0" class="rhythm-pill px-2 py-1.5 rounded-lg text-[11px] font-mono-num border border-black/10 bg-white/70 text-[#525252] hover:border-black/35 transition cursor-pointer">08:00</button>
+            <button type="button" data-ridx="1" class="rhythm-pill px-2 py-1.5 rounded-lg text-[11px] font-mono-num border border-[#0f0f0f] bg-[#0f0f0f] text-white font-semibold transition cursor-pointer">12:15</button>
+            <button type="button" data-ridx="2" class="rhythm-pill px-2 py-1.5 rounded-lg text-[11px] font-mono-num border border-black/10 bg-white/70 text-[#525252] hover:border-black/35 transition cursor-pointer">15:00</button>
+            <button type="button" data-ridx="3" class="rhythm-pill px-2 py-1.5 rounded-lg text-[11px] font-mono-num border border-black/10 bg-white/70 text-[#525252] hover:border-black/35 transition cursor-pointer">18:30</button>
+            <button type="button" data-ridx="4" class="rhythm-pill px-2 py-1.5 rounded-lg text-[11px] font-mono-num border border-black/10 bg-white/70 text-[#525252] hover:border-black/35 transition cursor-pointer">22:30</button>
+          </div>
+          <input id="rhythmSlider" type="range" min="0" max="4" step="1" value="1" class="fm-slider w-full" aria-label="校园边界 24 小时时间轴" />
+        </div>
+
+        <!-- Live Ethnographic Readout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-7 rounded-xl bg-white/85 border border-black/10 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono-num">
+                <span id="rhythmTimeTag" class="px-2 py-0.5 rounded bg-[#0f0f0f] text-white">12:15 · 午高峰峰值</span>
+                <span id="rhythmRoleTag" class="text-[#71717a]">空间身份：隐蔽中转灰区</span>
+              </div>
+              <h3 id="rhythmTitle" class="mt-3 font-editorial text-base sm:text-lg font-bold text-[#0f0f0f]">算法倒计时拉满，东侧树荫成为临时“中转站”</h3>
+              <p id="rhythmDesc" class="mt-2 text-xs sm:text-[13px] text-[#3f3f46] leading-relaxed"></p>
+            </div>
+            <blockquote id="rhythmQuote" class="mt-4 pt-3 border-t border-black/10 text-xs font-editorial italic text-[#27272a]"></blockquote>
+          </div>
+
+          <div class="lg:col-span-5 rounded-xl bg-[#0f0f0f] text-white p-5 flex flex-col justify-between space-y-3.5">
+            <div class="text-[10px] font-mono-num uppercase tracking-widest text-white/55">BOUNDARY TENSION METERS</div>
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-white/80">算法催单压力</span><span id="rhythmValAlgo" class="font-mono-num">95%</span></div>
+                <div class="h-1.5 rounded-full bg-white/15 overflow-hidden"><div id="rhythmBarAlgo" class="meter-fill h-full rounded-full bg-white" style="width:95%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-white/80">边界空间摩擦（巡查/混行）</span><span id="rhythmValFriction" class="font-mono-num">88%</span></div>
+                <div class="h-1.5 rounded-full bg-white/15 overflow-hidden"><div id="rhythmBarFriction" class="meter-fill h-full rounded-full bg-white/80" style="width:88%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1"><span class="text-white/80">林地隐蔽停留需求</span><span id="rhythmValShelter" class="font-mono-num">72%</span></div>
+                <div class="h-1.5 rounded-full bg-white/15 overflow-hidden"><div id="rhythmBarShelter" class="meter-fill h-full rounded-full bg-white/60" style="width:72%"></div></div>
+              </div>
+            </div>
+            <div id="rhythmConcept" class="pt-2.5 border-t border-white/15 text-[11px] font-mono-num text-white/70">社会学关键词：#算法时间 #非正式空间</div>
+          </div>
+        </div>
       </div>
 
       <!-- Whisper-Quiet Kinetic Ticker -->
@@ -1082,58 +1149,91 @@
         </div>
       </div>
 
-      <form id="newLogForm" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-3.5 reveal">
-        <div class="flex items-center justify-between border-b border-black/10 pb-2.5">
-          <h3 class="font-editorial font-bold text-base text-[#0f0f0f]">新增现场观察</h3>
-          <button id="closeLogFormBtn" type="button" class="text-xs text-[#71717a] hover:text-[#0f0f0f]">收起</button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <!-- ==================== SOCIOLOGICAL ETHNOGRAPHIC FIELDWORK JOURNAL ==================== -->
+      <div class="pt-2 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div>
-            <label for="logDate" class="block text-xs text-[#71717a] mb-1">日期</label>
-            <input id="logDate" type="date" required class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
+            <div class="font-mono-num text-[11px] text-[#71717a] uppercase tracking-widest">ETHNOGRAPHIC FIELDWORK ARCHIVE · ONGOING</div>
+            <h3 class="font-editorial text-xl font-bold text-[#0f0f0f] mt-0.5">社会学田野观察手记</h3>
+            <p class="text-xs text-[#525252] mt-0.5">用于长期沉淀现场踏勘、骑手/保安/学生访谈原话与概念标签；支持本地保存、Markdown 论文草稿导出与 JSON 跨设备备份。</p>
           </div>
-          <div>
-            <label for="logCategory" class="block text-xs text-[#71717a] mb-1">类型</label>
-            <select id="logCategory" class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
-              <option value="现场踏勘">现场踏勘</option>
-              <option value="骑手访谈">骑手访谈</option>
-              <option value="安保沟通">安保沟通</option>
-              <option value="学生反馈">学生反馈</option>
-              <option value="制度追踪">制度追踪</option>
-            </select>
-          </div>
-          <div>
-            <label for="logLocation" class="block text-xs text-[#71717a] mb-1">地点</label>
-            <input id="logLocation" type="text" required placeholder="如：东侧主路/林缘" class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="exportLogsJsonBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/80 border border-black/15 text-xs font-medium text-[#0f0f0f] hover:border-black/40 transition cursor-pointer">备份 JSON</button>
+            <button id="importLogsJsonBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/80 border border-black/15 text-xs font-medium text-[#0f0f0f] hover:border-black/40 transition cursor-pointer">导入备份</button>
+            <input id="importLogsJsonInput" type="file" accept="application/json,.json" class="hidden" />
           </div>
         </div>
-        <div>
-          <label for="logTitle" class="block text-xs text-[#71717a] mb-1">一句话标题</label>
-          <input id="logTitle" type="text" required placeholder="这次看到了什么？" class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
-        </div>
-        <div>
-          <label for="logContent" class="block text-xs text-[#71717a] mb-1">具体观察</label>
-          <textarea id="logContent" rows="3" required placeholder="如实记录时间、人数、对话或问题..." class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]"></textarea>
-        </div>
-        <div>
-          <label for="logReflection" class="block text-xs text-[#71717a] mb-1">对设计的启发（选填）</label>
-          <input id="logReflection" type="text" placeholder="这让我决定调整什么？" class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
-        </div>
-        <div class="flex justify-end">
-          <button type="submit" class="mag-btn px-5 py-2 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800">保存</button>
-        </div>
-      </form>
 
-      <div class="flex items-center gap-1.5 flex-wrap" id="logFilterBar">
-        <button type="button" data-lcat="all" class="lcat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f0f0f] text-white">全部</button>
-        <button type="button" data-lcat="现场踏勘" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252]">现场踏勘</button>
-        <button type="button" data-lcat="骑手访谈" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252]">骑手访谈</button>
-        <button type="button" data-lcat="安保沟通" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252]">安保沟通</button>
-        <button type="button" data-lcat="学生反馈" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252]">学生反馈</button>
-        <button type="button" data-lcat="制度追踪" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252]">制度追踪</button>
+        <form id="newLogForm" class="hidden glass-card rounded-2xl p-5 sm:p-6 space-y-3.5 reveal">
+          <div class="flex items-center justify-between border-b border-black/10 pb-2.5">
+            <h3 class="font-editorial font-bold text-base text-[#0f0f0f]">新增社会学田野观察</h3>
+            <button id="closeLogFormBtn" type="button" class="text-xs text-[#71717a] hover:text-[#0f0f0f] cursor-pointer">收起</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="logDate" class="block text-xs text-[#71717a] mb-1">日期</label>
+              <input id="logDate" type="date" required class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
+            </div>
+            <div>
+              <label for="logWeather" class="block text-xs text-[#71717a] mb-1">时段 / 天气（选填）</label>
+              <input id="logWeather" type="text" placeholder="如：午高峰 12:15 · 阴" class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
+            </div>
+            <div>
+              <label for="logCategory" class="block text-xs text-[#71717a] mb-1">观察类型</label>
+              <select id="logCategory" class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
+                <option value="现场踏勘">现场踏勘</option>
+                <option value="骑手访谈">骑手访谈</option>
+                <option value="安保沟通">安保沟通</option>
+                <option value="学生反馈">学生反馈</option>
+                <option value="制度追踪">制度追踪</option>
+              </select>
+            </div>
+            <div>
+              <label for="logLocation" class="block text-xs text-[#71717a] mb-1">地点</label>
+              <input id="logLocation" type="text" required placeholder="如：东侧主路/林缘" class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="logTitle" class="block text-xs text-[#71717a] mb-1">一句话标题</label>
+              <input id="logTitle" type="text" required placeholder="这次田野看到了什么核心现象？" class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
+            </div>
+            <div>
+              <label for="logTags" class="block text-xs text-[#71717a] mb-1">社会学概念标签（逗号分隔，选填）</label>
+              <input id="logTags" type="text" placeholder="如：非正式空间, 算法时间, 边界协商" class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
+            </div>
+          </div>
+          <div>
+            <label for="logQuote" class="block text-xs text-[#71717a] mb-1">田野原话 / 访谈语录（选填）</label>
+            <input id="logQuote" type="text" placeholder="例如：“其实只要给块能遮雨不被赶的地方，谁愿意往树林里钻呢。”" class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
+          </div>
+          <div>
+            <label for="logContent" class="block text-xs text-[#71717a] mb-1">具体观察记录</label>
+            <textarea id="logContent" rows="3" required placeholder="如实记录时间、人数、互动细节、空间行为或冲突过程..." class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]"></textarea>
+          </div>
+          <div>
+            <label for="logReflection" class="block text-xs text-[#71717a] mb-1">社会学反思 / 对设计的启发（选填）</label>
+            <input id="logReflection" type="text" placeholder="这揭示了什么深层机制？或让我决定调整什么？" class="w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#0f0f0f]">
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="mag-btn px-5 py-2 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">保存到田野档案</button>
+          </div>
+        </form>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-1.5 flex-wrap" id="logFilterBar">
+            <button type="button" data-lcat="all" class="lcat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f0f0f] text-white cursor-pointer">全部</button>
+            <button type="button" data-lcat="现场踏勘" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252] cursor-pointer">现场踏勘</button>
+            <button type="button" data-lcat="骑手访谈" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252] cursor-pointer">骑手访谈</button>
+            <button type="button" data-lcat="安保沟通" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252] cursor-pointer">安保沟通</button>
+            <button type="button" data-lcat="学生反馈" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252] cursor-pointer">学生反馈</button>
+            <button type="button" data-lcat="制度追踪" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252] cursor-pointer">制度追踪</button>
+          </div>
+          <input id="logSearchInput" type="search" placeholder="搜索手记、原话或概念标签..." class="w-full sm:w-56 px-3 py-1.5 rounded-lg bg-white/80 border border-black/15 text-xs focus:outline-none focus:border-[#0f0f0f]" />
+        </div>
+
+        <div id="fieldLogList" class="relative pl-5 sm:pl-7 space-y-4 before:content-[''] before:absolute before:left-1.5 sm:before:left-2.5 before:top-3 before:bottom-3 before:w-px before:bg-black/15"></div>
       </div>
-
-      <div id="fieldLogList" class="relative pl-5 sm:pl-7 space-y-4 before:content-[''] before:absolute before:left-1.5 sm:before:left-2.5 before:top-3 before:bottom-3 before:w-px before:bg-black/15"></div>
     </section>
 
     <!-- ==================== VIEW 4: INTERACTIVE MODE ==================== -->
@@ -1437,9 +1537,9 @@
     ];
 
     const DEFAULT_LOGS = [
-      { id: "log-1", date: "2026-12-18", category: "现场踏勘", location: "主楼群 5 号楼北侧林地", title: "现状纠偏：这里不是学生取餐点，是骑手歇脚与中转灰区", content: "实地核对确认：学校原则禁外卖，但平时默许、偶尔保安驱逐。围墙沿线有好几处中转点，这片树林主要是外卖小哥躲保安、整餐和歇脚的地方。", reflection: "推翻“学生来林地取餐”的假定，把设计核心聚焦到封闭边界与骑手的真实博弈。", isBaseline: true },
-      { id: "log-2", date: "2026-12-20", category: "现场踏勘", location: "北侧排洪渠与西侧水岸", title: "核实四向边界与生态红线", content: "北边排洪渠直穿东侧主路，场内留 2.00 m 巡检带且不能直排；西边是贯通校道和水岸；南边是主楼群 5 号楼。", reflection: "把人车交接全收束在东边主路，林地中间留给雨水花园，北边留给安静观鸟。", isBaseline: true },
-      { id: "log-3", date: "2026-12-23", category: "制度追踪", location: "多校案例比对", title: "正反案例对照：北大双面柜 vs. 专营涨价争议", content: "北大 287 格双面柜做到了外放内取，但有的学校搞专营加价近 3 元引发吐槽，说明光建硬件不够，机制必须开放透明。", reflection: "专门加上“行不行得通”反思模块，诚实讲出空间设计的边界。", isBaseline: true }
+      { id: "log-1", date: "2026-12-18", weather: "午高峰 12:10 · 晴", category: "现场踏勘", location: "主楼群 5 号楼北侧林地", title: "现状纠偏：这里不是学生取餐点，是骑手歇脚与中转灰区", quote: "“平时没人管就靠树荫停一下，保安骑车过来我们就先绕走，等会儿再回来。”", tags: ["非正式空间", "空间协商", "平台劳动"], content: "实地核对确认：学校原则禁外卖，但平时默许、偶尔保安驱逐。围墙沿线有好几处中转点，这片树林主要是外卖小哥躲保安、整餐和歇脚的地方。", reflection: "推翻“学生来林地取餐”的假定，把设计核心聚焦到封闭边界与骑手的真实博弈。", isBaseline: true },
+      { id: "log-2", date: "2026-12-20", weather: "下午 15:30 · 多云", category: "现场踏勘", location: "北侧排洪渠与西侧水岸", title: "核实四向边界与生态红线", quote: "", tags: ["边界治理", "生态红线", "空间分区"], content: "北边排洪渠直穿东侧主路，场内留 2.00 m 巡检带且不能直排；西边是贯通校道和水岸；南边是主楼群 5 号楼。", reflection: "把人车交接全收束在东边主路，林地中间留给雨水花园，北边留给安静观鸟。", isBaseline: true },
+      { id: "log-3", date: "2026-12-23", weather: "文献整理", category: "制度追踪", location: "多校案例比对", title: "正反案例对照：北大双面柜 vs. 专营涨价争议", quote: "“不是不愿意用柜子，是专营一单多收三块，学生和骑手两边都不买账。”", tags: ["制度边界", "平台经济", "公共性"], content: "北大 287 格双面柜做到了外放内取，但有的学校搞专营加价近 3 元引发吐槽，说明光建硬件不够，机制必须开放透明。", reflection: "专门加上“行不行得通”反思模块，诚实讲出空间设计的边界。", isBaseline: true }
     ];
 
     const DEFAULT_SUGGESTIONS = [
@@ -1554,6 +1654,7 @@
       savedIds: safeLoad(STORAGE_KEYS.saved, ["p1", "m4", "m8"]),
       fieldLogs: safeLoad(STORAGE_KEYS.logs, DEFAULT_LOGS),
       logFilter: "all",
+      logQuery: "",
       suggestions: safeLoad(STORAGE_KEYS.sugs, DEFAULT_SUGGESTIONS),
       sugRoleFilter: "all",
       openReplyId: null,
@@ -1993,10 +2094,18 @@
     }
 
     function renderFieldLogs() {
-      const filtered = state.fieldLogs.filter(l => state.logFilter === "all" || l.category === state.logFilter);
+      const q = (state.logQuery || "").trim().toLowerCase();
+      const filtered = state.fieldLogs.filter(l => {
+        if (state.logFilter !== "all" && l.category !== state.logFilter) return false;
+        if (q) {
+          const hay = [l.title, l.content, l.location, l.weather || "", l.quote || "", l.reflection || "", (l.tags || []).join(" ")].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
       const list = document.getElementById("fieldLogList");
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-sm text-[#71717a]">这一类暂时没有记录。</div>`;
+        list.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-sm text-[#71717a]">没有匹配的田野手记，换个筛选或关键词试试。</div>`;
         return;
       }
 
@@ -2005,15 +2114,18 @@
           <span class="absolute -left-[18px] sm:-left-[22px] top-6 w-2.5 h-2.5 rounded-full bg-[#0f0f0f] ring-4 ring-[#f4f4f2]"></span>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-xs">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 rounded bg-black/5 text-[#0f0f0f] font-medium">${escapeHtml(log.category)}</span>
+              <span class="px-2 py-0.5 rounded bg-[#0f0f0f] text-white font-medium">${escapeHtml(log.category)}</span>
               <span class="font-mono-num text-[#0f0f0f]">${escapeHtml(log.date)}</span>
+              ${log.weather ? `<span class="font-mono-num text-[11px] text-[#71717a]">· ${escapeHtml(log.weather)}</span>` : ""}
               <span class="text-[#71717a]">· ${escapeHtml(log.location)}</span>
             </div>
-            ${log.isBaseline ? `<span class="text-[11px] text-[#71717a]">基准记录</span>` : `<button type="button" data-del-log="${log.id}" class="del-log-btn text-[11px] text-[#71717a] hover:text-[#0f0f0f]">删除</button>`}
+            ${log.isBaseline ? `<span class="text-[11px] font-mono-num text-[#71717a]">BASELINE</span>` : `<button type="button" data-del-log="${log.id}" class="del-log-btn text-[11px] text-[#71717a] hover:text-[#0f0f0f] cursor-pointer">删除</button>`}
           </div>
           <h3 class="font-editorial font-bold text-base text-[#0f0f0f]">${escapeHtml(log.title)}</h3>
-          <p class="mt-1.5 text-sm text-[#3f3f46] leading-relaxed">${escapeHtml(log.content)}</p>
-          ${log.reflection ? `<div class="mt-3 pl-3 border-l-2 border-[#0f0f0f] text-xs text-[#525252] leading-relaxed"><strong class="text-[#0f0f0f]">启发：</strong>${escapeHtml(log.reflection)}</div>` : ""}
+          ${log.quote ? `<blockquote class="mt-2.5 px-3.5 py-2.5 rounded-lg bg-black/[0.035] border-l-2 border-[#0f0f0f] font-editorial italic text-[13px] text-[#18181b] leading-relaxed">${escapeHtml(log.quote)}</blockquote>` : ""}
+          <p class="mt-2 text-sm text-[#3f3f46] leading-relaxed">${escapeHtml(log.content)}</p>
+          ${log.reflection ? `<div class="mt-3 pl-3 border-l-2 border-black/30 text-xs text-[#525252] leading-relaxed"><strong class="text-[#0f0f0f]">社会学反思 / 启发：</strong>${escapeHtml(log.reflection)}</div>` : ""}
+          ${(log.tags && log.tags.length) ? `<div class="mt-3 pt-2.5 border-t border-black/10 flex flex-wrap gap-1.5">${log.tags.map(t => `<button type="button" data-log-tag="${escapeHtml(t)}" class="log-tag-chip px-2 py-0.5 rounded-full bg-black/5 hover:bg-[#0f0f0f] hover:text-white text-[11px] font-mono-num text-[#525252] transition cursor-pointer">#${escapeHtml(t.replace(/^#/, ""))}</button>`).join("")}</div>` : ""}
         </article>
       `).join("");
       updateCounts();
@@ -2289,16 +2401,23 @@
       });
 
       const logForm = document.getElementById("newLogForm");
-      document.getElementById("toggleLogFormBtn").addEventListener("click", () => logForm.classList.toggle("hidden"));
+      document.getElementById("toggleLogFormBtn").addEventListener("click", () => {
+        logForm.classList.toggle("hidden");
+        if (!logForm.classList.contains("hidden")) logForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
       document.getElementById("closeLogFormBtn").addEventListener("click", () => logForm.classList.add("hidden"));
       logForm.addEventListener("submit", (e) => {
         e.preventDefault();
+        const rawTags = (document.getElementById("logTags").value || "").split(/[,，、\s]+/).map(s => s.replace(/^#/, "").trim()).filter(Boolean);
         state.fieldLogs.unshift({
           id: "log-" + Date.now(),
           date: document.getElementById("logDate").value || today,
+          weather: (document.getElementById("logWeather").value || "").trim(),
           category: document.getElementById("logCategory").value,
           location: document.getElementById("logLocation").value.trim(),
           title: document.getElementById("logTitle").value.trim(),
+          quote: (document.getElementById("logQuote").value || "").trim(),
+          tags: rawTags,
           content: document.getElementById("logContent").value.trim(),
           reflection: document.getElementById("logReflection").value.trim(),
           isBaseline: false
@@ -2308,7 +2427,7 @@
         document.getElementById("logDate").value = today;
         logForm.classList.add("hidden");
         renderFieldLogs();
-        showToast("已保存记录");
+        showToast("已保存到社会学田野档案");
       });
 
       document.getElementById("logFilterBar").addEventListener("click", (e) => {
@@ -2317,26 +2436,184 @@
         state.logFilter = btn.dataset.lcat;
         document.querySelectorAll(".lcat-btn").forEach(b => {
           const act = b.dataset.lcat === state.logFilter;
-          b.className = "lcat-btn px-3 py-1.5 rounded-lg text-xs " + (act ? "font-semibold bg-[#0f0f0f] text-white" : "bg-white/70 border border-black/10 text-[#525252]");
+          b.className = "lcat-btn px-3 py-1.5 rounded-lg text-xs cursor-pointer " + (act ? "font-semibold bg-[#0f0f0f] text-white" : "bg-white/70 border border-black/10 text-[#525252]");
         });
         renderFieldLogs();
       });
 
+      const logSearchInput = document.getElementById("logSearchInput");
+      if (logSearchInput) {
+        logSearchInput.addEventListener("input", (e) => {
+          state.logQuery = e.target.value;
+          renderFieldLogs();
+        });
+      }
+
       document.getElementById("fieldLogList").addEventListener("click", (e) => {
+        const tagBtn = e.target.closest(".log-tag-chip");
+        if (tagBtn && logSearchInput) {
+          const t = tagBtn.dataset.logTag || "";
+          state.logQuery = state.logQuery === t ? "" : t;
+          logSearchInput.value = state.logQuery;
+          renderFieldLogs();
+          return;
+        }
         const delBtn = e.target.closest(".del-log-btn");
         if (!delBtn) return;
         state.fieldLogs = state.fieldLogs.filter(x => x.id !== delBtn.dataset.delLog);
         safeSave(STORAGE_KEYS.logs, state.fieldLogs);
         renderFieldLogs();
-        showToast("已删除");
+        showToast("已删除手记");
       });
 
       document.getElementById("exportLogsMdBtn").addEventListener("click", () => {
-        const md = "# 《数字园》持续调研记录\n\n" + state.fieldLogs.map(l =>
-          `## ${l.date}｜[${l.category}] ${l.title}\n- 地点：${l.location}\n- 观察：${l.content}\n${l.reflection ? `- 启发：${l.reflection}\n` : ""}`
+        const md = "# 《数字园》社会学田野观察手记\n\n" + state.fieldLogs.map(l =>
+          `## ${l.date}${l.weather ? `（${l.weather}）` : ""}｜[${l.category}] ${l.title}\n- 地点：${l.location}\n${l.quote ? `> ${l.quote}\n` : ""}- 观察：${l.content}\n${l.reflection ? `- 社会学反思 / 启发：${l.reflection}\n` : ""}${(l.tags && l.tags.length) ? `- 概念标签：${l.tags.map(t => "#" + t).join(" ")}\n` : ""}`
         ).join("\n");
-        downloadMarkdown("数字园_调研记录.md", md);
+        downloadMarkdown("数字园_社会学田野手记.md", md);
       });
+
+      const exportJsonBtn = document.getElementById("exportLogsJsonBtn");
+      const importJsonBtn = document.getElementById("importLogsJsonBtn");
+      const importJsonInput = document.getElementById("importLogsJsonInput");
+      if (exportJsonBtn) {
+        exportJsonBtn.addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(state.fieldLogs, null, 2)], { type: "application/json;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "数字园_田野手记备份_" + today + ".json";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("已导出 JSON 备份文件");
+        });
+      }
+      if (importJsonBtn && importJsonInput) {
+        importJsonBtn.addEventListener("click", () => importJsonInput.click());
+        importJsonInput.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || "[]"));
+              if (!Array.isArray(parsed)) throw new Error("invalid");
+              const existingIds = new Set(state.fieldLogs.map(x => x.id));
+              const merged = [...parsed.filter(x => x && x.title && !existingIds.has(x.id)), ...state.fieldLogs];
+              state.fieldLogs = merged;
+              safeSave(STORAGE_KEYS.logs, state.fieldLogs);
+              renderFieldLogs();
+              showToast(`已导入备份，当前共 ${merged.length} 条手记`);
+            } catch (err) {
+              showToast("备份文件格式无效，请选择导出的 JSON 文件");
+            }
+            importJsonInput.value = "";
+          };
+          reader.readAsText(file, "utf-8");
+        });
+      }
+
+      // ==================== 24-HOUR BOUNDARY RHYTHM SCRUBBER ====================
+      const RHYTHM_DATA = [
+        {
+          time: "08:00 · 早课静默",
+          role: "空间身份：纯粹的校园安全边界",
+          title: "围墙回归“教科书式秩序”，林地只剩鸟鸣与通勤脚步",
+          desc: "早八时段校园外卖需求极低，东侧主路与北侧排洪渠保持安静，围墙看起来完全有效——这是管理视角最常看到的“理想校园”。",
+          quote: "田野切片：“早上八点绕林子走一圈，几乎看不到一辆外卖车，很难想象四小时后这里会变成全校最紧张的边界。”",
+          algo: 15, friction: 12, shelter: 18,
+          concept: "社会学关键词：#秩序可见性 #日常周期"
+        },
+        {
+          time: "12:15 · 午高峰峰值",
+          role: "空间身份：隐蔽中转灰区",
+          title: "算法倒计时拉满，东侧树荫成为临时“中转站”",
+          desc: "下课铃响起，订单在 15 分钟内集中爆发。学校原则禁入，骑手被迫在东侧林缘快速集结、分拣、联络取餐，保安巡逻车经过时短暂散开再聚拢。",
+          quote: "田野切片：“还有 4 分钟超时，真不是故意往里冲，停树底下遮一下太阳、打个电话马上就走。”",
+          algo: 95, friction: 88, shelter: 72,
+          concept: "社会学关键词：#算法时间 #非正式空间 #猫鼠博弈"
+        },
+        {
+          time: "15:00 · 午后平峰",
+          role: "空间身份：骑手的非正式休息室",
+          title: "烈日下的 20 分钟喘息：树林提供制度之外的体面",
+          desc: "订单回落，但城市里缺少面向零工劳动者的免费休憩点。这片 2 公顷林地的树荫，成为骑手短暂靠车、看手机、吃口午饭的隐蔽庇护所。",
+          quote: "田野切片：“回去商业街太费电，停在树荫下风凉快，就是随时得抬头看保安有没有过来。”",
+          algo: 32, friction: 40, shelter: 94,
+          concept: "社会学关键词：#劳动休息权 #隐形基础设施"
+        },
+        {
+          time: "18:30 · 晚高峰混行",
+          role: "空间身份：人车摩擦临界带",
+          title: "学生放学步行流与晚高峰外卖流在南侧校道正面对撞",
+          desc: "天色渐暗，主楼群 5 号楼学生集中走出，与绕行找缝隙的电动车产生视线盲区。这也是校方坚持封闭管理最真实的安全顾虑所在。",
+          quote: "田野切片：“我们也不是存心为难小哥，傍晚学生一堆堆走出来，真撞到了谁都担不起责。”",
+          algo: 86, friction: 92, shelter: 55,
+          concept: "社会学关键词：#风险治理 #空间排斥与安全"
+        },
+        {
+          time: "22:30 · 夜间宵夜缝隙",
+          role: "空间身份：食堂打烊后的补位通道",
+          title: "校内供给收束，围墙边缘重新成为校园生活的“补给线”",
+          desc: "食堂陆续关门后，熬夜赶图的学生的夜宵与应急消费高度依赖校外平台。围墙缝隙在灯光下再次亮起，证明刚需无法靠单向封堵消除。",
+          quote: "田野切片：“晚上十点半食堂早没饭了，围墙边亮着一排电动车尾灯，成了另一种校园夜景。”",
+          algo: 64, friction: 48, shelter: 42,
+          concept: "社会学关键词：#即时消费社会 #日常协商"
+        }
+      ];
+
+      let rhythmIdx = 1, rhythmTimer = null;
+      const rSlider = document.getElementById("rhythmSlider");
+      const rPlayBtn = document.getElementById("rhythmPlayBtn");
+
+      function renderRhythm(idx) {
+        rhythmIdx = idx;
+        const d = RHYTHM_DATA[idx];
+        if (!d) return;
+        if (rSlider) rSlider.value = String(idx);
+        document.querySelectorAll(".rhythm-pill").forEach(p => {
+          const act = Number(p.dataset.ridx) === idx;
+          p.className = "rhythm-pill px-2 py-1.5 rounded-lg text-[11px] font-mono-num border transition cursor-pointer " +
+            (act ? "border-[#0f0f0f] bg-[#0f0f0f] text-white font-semibold" : "border-black/10 bg-white/70 text-[#525252] hover:border-black/35");
+        });
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        const setW = (id, v) => { const el = document.getElementById(id); if (el) el.style.width = v + "%"; };
+        setTxt("rhythmTimeTag", d.time);
+        setTxt("rhythmRoleTag", d.role);
+        setTxt("rhythmTitle", d.title);
+        setTxt("rhythmDesc", d.desc);
+        setTxt("rhythmQuote", d.quote);
+        setTxt("rhythmValAlgo", d.algo + "%"); setW("rhythmBarAlgo", d.algo);
+        setTxt("rhythmValFriction", d.friction + "%"); setW("rhythmBarFriction", d.friction);
+        setTxt("rhythmValShelter", d.shelter + "%"); setW("rhythmBarShelter", d.shelter);
+        setTxt("rhythmConcept", d.concept);
+      }
+
+      if (rSlider) {
+        rSlider.addEventListener("input", (e) => {
+          if (rhythmTimer) { clearInterval(rhythmTimer); rhythmTimer = null; if (rPlayBtn) rPlayBtn.textContent = "▶ 自动播放一天"; }
+          renderRhythm(Number(e.target.value));
+        });
+      }
+      document.querySelectorAll(".rhythm-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (rhythmTimer) { clearInterval(rhythmTimer); rhythmTimer = null; if (rPlayBtn) rPlayBtn.textContent = "▶ 自动播放一天"; }
+          renderRhythm(Number(btn.dataset.ridx));
+        });
+      });
+      if (rPlayBtn) {
+        rPlayBtn.addEventListener("click", () => {
+          if (rhythmTimer) {
+            clearInterval(rhythmTimer); rhythmTimer = null;
+            rPlayBtn.textContent = "▶ 自动播放一天";
+          } else {
+            rPlayBtn.textContent = "⏸ 暂停播放";
+            rhythmTimer = setInterval(() => {
+              renderRhythm((rhythmIdx + 1) % RHYTHM_DATA.length);
+            }, 2600);
+          }
+        });
+      }
+      renderRhythm(1);
 
       document.getElementById("labModeSwitch").addEventListener("click", (e) => {
         const btn = e.target.closest(".lab-mode-btn");
