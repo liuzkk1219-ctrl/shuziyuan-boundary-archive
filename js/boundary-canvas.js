@@ -70,6 +70,10 @@ function initBoundaryCanvas() {
       resize();
 
       function tick() {
+        if (document.hidden || (window.__appState && window.__appState.activeTab !== "overview")) {
+          canvasRaf = requestAnimationFrame(tick);
+          return;
+        }
         frame += 1;
         ctx.clearRect(0, 0, w, h);
         const wallX = w * 0.72;

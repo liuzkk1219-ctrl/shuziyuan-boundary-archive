@@ -103,30 +103,103 @@ body {
   opacity: 1;
 }
 
-.glass-hover:hover {
-  transform: translateY(-3px);
-  border-color: var(--hairline-strong);
-  box-shadow: var(--shadow-hover);
+/* Disable ugly mobile tap flash & 300ms delay */
+a, button, input, select, textarea, .entry-tile {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
-/* Obsidian Featured Tile (Reference: Active Track 360° Dark Tile) */
-.obsidian-tile {
+@media (hover: hover) and (pointer: fine) {
+  .glass-hover:hover {
+    transform: translateY(-3px);
+    border-color: var(--hairline-strong);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+/* Tactile Apple Spring Touch Press */
+.pressable {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.34s var(--ease-apple), color 0.3s ease, border-color 0.3s ease, box-shadow 0.34s var(--ease-apple);
+}
+.pressable:active,
+.pressable.is-pressed {
+  transform: scale(0.968) !important;
+}
+
+/* Dynamic Research Entry Tile: Smooth White <-> Obsidian Black State Transition */
+.entry-tile {
   position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.38s var(--ease-apple), color 0.32s ease, border-color 0.32s ease, box-shadow 0.38s var(--ease-apple);
+}
+.entry-tile .tile-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: #f2f2f5;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.34s var(--ease-apple), color 0.3s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.entry-tile .tile-meta,
+.entry-tile .tile-desc,
+.entry-tile .tile-foot {
+  color: #86868b;
+  transition: color 0.3s ease;
+}
+.entry-tile .tile-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: #f2f2f5;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Active Obsidian State (Dynamically toggled on click/tap) */
+.entry-tile.is-active {
   background: #111111;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.42);
-  transition: transform 0.36s var(--ease-apple), box-shadow 0.36s var(--ease-apple);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.42);
 }
-.obsidian-tile:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.52);
+.entry-tile.is-active .tile-icon {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  transform: scale(1.05);
+}
+.entry-tile.is-active .tile-meta { color: rgba(255, 255, 255, 0.5); }
+.entry-tile.is-active .tile-desc { color: rgba(255, 255, 255, 0.7); }
+.entry-tile.is-active .tile-foot { color: rgba(255, 255, 255, 0.65); }
+.entry-tile.is-active .tile-arrow {
+  background: #ffffff;
+  color: #111111;
+}
+.entry-tile:active,
+.entry-tile.is-pressed {
+  transform: scale(0.972) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .entry-tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+  .entry-tile.is-active:hover { box-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.52); }
+  .entry-tile:hover .tile-arrow { transform: translate(2px, -2px); }
 }
 
 /* Translucent Apple Sticky Header */
 .glass-header {
-  background: rgba(245, 245, 247, 0.78);
+  background: rgba(245, 245, 247, 0.8);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--hairline);
@@ -139,24 +212,13 @@ body {
   box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.35);
 }
 
-/* Soft Gray Icon Well (Apple / Skydio Tile Icon Style) */
+/* Soft Gray Icon Well */
 .icon-well {
   width: 36px;
   height: 36px;
   border-radius: 12px;
   background: #f2f2f5;
   color: #111111;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.icon-well-dark {
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -174,8 +236,8 @@ body {
   font-size: 13px;
   transition: transform 0.28s var(--ease-apple), background-color 0.2s ease;
 }
-.group:hover .arrow-circle {
-  transform: translate(2px, -2px);
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .arrow-circle { transform: translate(2px, -2px); }
 }
 
 /* Kinetic Apple-Smooth Transitions */
@@ -568,6 +630,12 @@ input[type="range"].fm-slider::-webkit-slider-thumb {
 #backToTopBtn.hidden-btn { opacity: 0; transform: translateY(12px) scale(0.92); pointer-events: none; }
 
 @media (max-width: 640px) {
+  :root {
+    --radius-xl: 22px;
+  }
+  input, select, textarea {
+    font-size: 16px !important;
+  }
   #fm-canvas-shell { height: 390px; }
   #fm-leaflet-map { height: 400px; }
   .fm-floating-card {

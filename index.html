@@ -2,8 +2,12 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>围墙内外的“隐形边界” · 数字园社会学田野档案</title>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com">
+  <link rel="preconnect" href="https://unpkg.com">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -17,54 +21,54 @@
   <!-- Minimal Monochrome Frosted Header with Gliding Indicator -->
   <header class="sticky top-0 z-40 glass-header">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left shrink-0 group cursor-pointer">
-        <span class="w-7 h-7 rounded-md bg-[#0f0f0f] text-white flex items-center justify-center font-editorial font-bold text-xs transition-transform duration-300 group-hover:rotate-6">数</span>
+      <button id="brandHomeBtn" type="button" class="pressable flex items-center gap-2.5 text-left shrink-0 group cursor-pointer">
+        <span class="w-7 h-7 rounded-lg bg-[#111111] text-white flex items-center justify-center font-editorial font-bold text-xs transition-transform duration-300 group-hover:rotate-6">数</span>
         <div>
-          <div class="font-editorial font-bold text-sm leading-tight text-[#0f0f0f]">数字园 · 边界档案</div>
-          <div class="text-[10px] text-[#71717a] tracking-widest hidden sm:block uppercase">Digital Oasis Archive</div>
+          <div class="font-editorial font-bold text-sm leading-tight text-[#111111]">数字园 · 边界档案</div>
+          <div class="text-[10px] text-[#86868b] tracking-widest hidden sm:block uppercase">Digital Oasis Archive</div>
         </div>
       </button>
 
       <!-- Desktop Gliding Nav -->
       <nav id="desktopNav" class="nav-wrap hidden md:flex items-center gap-1 h-full" aria-label="主导航">
-        <button type="button" data-tab="overview" class="tab-btn active h-full px-3 text-[13px] text-[#0f0f0f] font-semibold transition cursor-pointer">研究总览</button>
-        <button type="button" data-tab="fieldlog" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition cursor-pointer">
+        <button type="button" data-tab="overview" class="tab-btn active h-full px-3 text-[13px] text-[#111111] font-semibold transition cursor-pointer">研究总览</button>
+        <button type="button" data-tab="fieldlog" class="tab-btn h-full px-3 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
           地图与调研 <span id="navLogCount" class="font-mono-num ml-1 text-[11px]">3</span>
         </button>
-        <button type="button" data-tab="archive" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition cursor-pointer">
+        <button type="button" data-tab="archive" class="tab-btn h-full px-3 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
           文献与媒体 <span id="navArchiveCount" class="font-mono-num ml-1 text-[11px]">28</span>
         </button>
-        <button type="button" data-tab="interactive" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition cursor-pointer">
+        <button type="button" data-tab="interactive" class="tab-btn h-full px-3 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
           互动推演
         </button>
-        <button type="button" data-tab="suggestions" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition cursor-pointer">
+        <button type="button" data-tab="suggestions" class="tab-btn h-full px-3 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
           建言献策 <span id="navSugCount" class="font-mono-num ml-1 text-[11px]">4</span>
         </button>
         <div id="navGlideLine" style="left: 12px; width: 52px;"></div>
       </nav>
 
-      <!-- Desktop Right Utility Cluster: Quick Search (Cmd+K), Share, Portfolio -->
+      <!-- Desktop Right Utility Cluster: Quick Search (Cmd+K), Share, Standalone Portfolio Hub -->
       <div class="hidden md:flex items-center gap-1.5 shrink-0">
-        <button id="openSearchBtn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-xs text-[#424245] hover:text-[#111111] transition cursor-pointer" title="全局快捷搜索 (⌘K)">
+        <button id="openSearchBtn" type="button" class="pressable inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-xs text-[#424245] hover:text-[#111111] transition cursor-pointer" title="全局快捷搜索 (⌘K)">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <span>搜索</span>
           <kbd class="font-mono-num text-[10px] text-[#86868b] bg-[#f2f2f5] px-1.5 py-0.5 rounded">⌘K</kbd>
         </button>
-        <button id="sharePageBtn" type="button" class="w-8 h-8 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-[#424245] hover:text-[#111111] flex items-center justify-center transition cursor-pointer" aria-label="分享当前页面链接" title="复制当前页面链接">
+        <button id="sharePageBtn" type="button" class="pressable w-8 h-8 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-[#424245] hover:text-[#111111] flex items-center justify-center transition cursor-pointer" aria-label="分享当前页面链接" title="复制当前页面链接">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
         </button>
-        <button id="openPortfolioBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111111] text-white hover:bg-neutral-800 text-xs font-medium transition cursor-pointer">
-          <span class="font-mono-num text-[10px] opacity-70">01</span>
+        <a id="portfolioHubLink" href="./portfolio.html" class="pressable inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#111111] text-white hover:bg-neutral-800 text-xs font-medium transition">
           <span>作品集</span>
-        </button>
+          <span class="text-[11px] opacity-75">↗</span>
+        </a>
       </div>
 
       <!-- Mobile Quick Search + Menu Toggle -->
       <div class="md:hidden flex items-center gap-1.5">
-        <button id="mobileSearchBtn" type="button" class="w-8 h-8 rounded-full bg-white border border-black/[0.08] text-[#111111] flex items-center justify-center" aria-label="全局搜索">
+        <button id="mobileSearchBtn" type="button" class="pressable w-8 h-8 rounded-full bg-white border border-black/[0.08] text-[#111111] flex items-center justify-center" aria-label="全局搜索">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
-        <button id="mobileMenuBtn" type="button" class="px-3 py-1.5 rounded-full border border-black/[0.08] text-xs font-medium text-[#111111] bg-white" aria-label="目录">
+        <button id="mobileMenuBtn" type="button" class="pressable px-3 py-1.5 rounded-full border border-black/[0.08] text-xs font-medium text-[#111111] bg-white" aria-label="目录">
           目录
         </button>
       </div>
@@ -72,14 +76,14 @@
 
     <!-- Mobile Dropdown -->
     <div id="mobileNav" class="hidden md:hidden border-t border-black/[0.06] bg-white/95 backdrop-blur px-4 py-2.5 space-y-1">
-      <button type="button" data-tab="overview" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#111111] bg-[#f5f5f7]">研究总览</button>
-      <button type="button" data-tab="fieldlog" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">地图与调研</button>
-      <button type="button" data-tab="archive" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">文献与媒体 (28)</button>
-      <button type="button" data-tab="interactive" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">互动推演</button>
-      <button type="button" data-tab="suggestions" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">建言献策</button>
+      <button type="button" data-tab="overview" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#111111] bg-[#f5f5f7]">研究总览</button>
+      <button type="button" data-tab="fieldlog" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">地图与调研</button>
+      <button type="button" data-tab="archive" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">文献与媒体 (28)</button>
+      <button type="button" data-tab="interactive" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">互动推演</button>
+      <button type="button" data-tab="suggestions" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">建言献策</button>
       <div class="pt-2 mt-1 border-t border-black/[0.06] flex items-center gap-2">
-        <button id="mobilePortfolioBtn" type="button" class="flex-1 py-2 rounded-xl bg-[#111111] text-white text-xs font-medium">01 作品集目录</button>
-        <button id="mobileShareBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#f5f5f7] text-[#111111] text-xs font-medium">分享链接</button>
+        <a href="./portfolio.html" class="pressable flex-1 py-2 rounded-xl bg-[#111111] text-white text-xs font-medium text-center">作品集集合页 ↗</a>
+        <button id="mobileShareBtn" type="button" class="pressable px-3.5 py-2 rounded-xl bg-[#f5f5f7] text-[#111111] text-xs font-medium">分享链接</button>
       </div>
     </div>
   </header>
@@ -154,67 +158,67 @@
         </div>
       </div>
 
-      <!-- Quick-Entry Monochrome Tile Grid (Reference: Obsidian Featured Tile + Pure White Squircle Tiles) -->
+      <!-- Quick-Entry Monochrome Tile Grid (Dynamic Black Active Surface on Click/Tap) -->
       <div class="space-y-3 reveal reveal-d1">
         <div class="flex items-center justify-between px-1">
           <h2 class="text-xs font-semibold tracking-wider uppercase text-[#111111]">研究切入点</h2>
-          <span class="text-xs text-[#86868b]">一键直达</span>
+          <span class="text-xs text-[#86868b]">点击切换焦点 · 点 ↗ 进入</span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <!-- Featured Obsidian Card -->
-          <button type="button" data-quick-map="flows" class="tilt-card obsidian-tile p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[164px]">
+        <div id="entryTileGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <!-- Card 01 -->
+          <div role="button" tabindex="0" data-entry-idx="0" data-quick-map="flows" class="entry-tile is-active tilt-card p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[164px]">
             <div class="flex items-start justify-between gap-3">
-              <span class="icon-well-dark">
+              <span class="tile-icon">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               </span>
-              <span class="font-mono-num text-[11px] text-white/50">01 / RIDER</span>
+              <span class="tile-meta font-mono-num text-[11px]">01 / RIDER</span>
             </div>
             <div class="mt-4">
-              <h3 class="font-editorial text-base font-bold text-white">算法催单 × 躲保安歇脚</h3>
-              <p class="mt-1 text-xs text-white/65 leading-relaxed">林地不是取餐点，而是骑手短暂喘口气的隐蔽角落。</p>
+              <h3 class="font-editorial text-base font-bold">算法催单 × 躲保安歇脚</h3>
+              <p class="tile-desc mt-1 text-xs leading-relaxed">林地不是取餐点，而是骑手短暂喘口气的隐蔽角落。</p>
             </div>
             <div class="mt-4 flex items-center justify-between">
-              <span class="text-[11px] text-white/60">查看地图三方动线</span>
-              <span class="arrow-circle bg-white text-[#111111]">↗</span>
+              <span class="tile-foot text-[11px]">查看地图三方动线</span>
+              <button type="button" data-entry-go="1" class="tile-arrow cursor-pointer" aria-label="查看地图三方动线">↗</button>
             </div>
-          </button>
+          </div>
 
-          <!-- Pure White Squircle Card 02 -->
-          <button type="button" data-quick-role="security" class="tilt-card glass-card glass-hover p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[164px]">
+          <!-- Card 02 -->
+          <div role="button" tabindex="0" data-entry-idx="1" data-quick-role="security" class="entry-tile tilt-card p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[164px]">
             <div class="flex items-start justify-between gap-3">
-              <span class="icon-well">
+              <span class="tile-icon">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               </span>
-              <span class="font-mono-num text-[11px] text-[#86868b]">02 / CAMPUS</span>
+              <span class="tile-meta font-mono-num text-[11px]">02 / CAMPUS</span>
             </div>
             <div class="mt-4">
-              <h3 class="font-editorial text-base font-bold text-[#111111]">安全担责 × 封而不绝</h3>
-              <p class="mt-1 text-xs text-[#86868b] leading-relaxed">怕撞人不敢放行，又堵不住刚需，陷入两难巡查。</p>
+              <h3 class="font-editorial text-base font-bold">安全担责 × 封而不绝</h3>
+              <p class="tile-desc mt-1 text-xs leading-relaxed">怕撞人不敢放行，又堵不住刚需，陷入两难巡查。</p>
             </div>
             <div class="mt-4 flex items-center justify-between">
-              <span class="text-[11px] text-[#86868b]">体验保安视角推演</span>
-              <span class="arrow-circle bg-[#f2f2f5] text-[#111111] group-hover:bg-[#111111] group-hover:text-white">↗</span>
+              <span class="tile-foot text-[11px]">体验保安视角推演</span>
+              <button type="button" data-entry-go="1" class="tile-arrow cursor-pointer" aria-label="体验保安视角推演">↗</button>
             </div>
-          </button>
+          </div>
 
-          <!-- Pure White Squircle Card 03 -->
-          <button type="button" data-quick-map="softborder" class="tilt-card glass-card glass-hover p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[164px]">
+          <!-- Card 03 -->
+          <div role="button" tabindex="0" data-entry-idx="2" data-quick-map="softborder" class="entry-tile tilt-card p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[164px]">
             <div class="flex items-start justify-between gap-3">
-              <span class="icon-well">
+              <span class="tile-icon">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
               </span>
-              <span class="font-mono-num text-[11px] text-[#86868b]">03 / BORDER</span>
+              <span class="tile-meta font-mono-num text-[11px]">03 / BORDER</span>
             </div>
             <div class="mt-4">
-              <h3 class="font-editorial text-base font-bold text-[#111111]">东侧交接 × 林心归静</h3>
-              <p class="mt-1 text-xs text-[#86868b] leading-relaxed">东缘雨棚接住车流，校内平价接力，林地归还生态。</p>
+              <h3 class="font-editorial text-base font-bold">东侧交接 × 林心归静</h3>
+              <p class="tile-desc mt-1 text-xs leading-relaxed">东缘雨棚接住车流，校内平价接力，林地归还生态。</p>
             </div>
             <div class="mt-4 flex items-center justify-between">
-              <span class="text-[11px] text-[#86868b]">展开软边界方案图</span>
-              <span class="arrow-circle bg-[#f2f2f5] text-[#111111] group-hover:bg-[#111111] group-hover:text-white">↗</span>
+              <span class="tile-foot text-[11px]">展开软边界方案图</span>
+              <button type="button" data-entry-go="1" class="tile-arrow cursor-pointer" aria-label="展开软边界方案图">↗</button>
             </div>
-          </button>
+          </div>
         </div>
       </div>
 
@@ -924,30 +928,6 @@
   </nav>
 
   <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-50 space-y-2 pointer-events-none"></div>
-
-  <!-- Portfolio Index Slide-Over Drawer (Multi-Project Extensibility) -->
-  <div id="portfolioDrawerBackdrop" class="is-closed fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="设计作品集目录">
-    <aside id="portfolioDrawerPanel" class="w-full max-w-md h-full bg-[#f5f5f7] border-l border-black/[0.07] shadow-2xl p-6 sm:p-7 flex flex-col justify-between overflow-y-auto">
-      <div class="space-y-6">
-        <div class="flex items-start justify-between gap-3 pb-4 border-b border-black/10">
-          <div>
-            <div class="font-mono-num text-[10px] tracking-[0.2em] uppercase text-[#71717a]">PORTFOLIO INDEX · 作品集目录</div>
-            <h2 class="font-editorial text-xl font-bold text-[#0f0f0f] mt-1">柳志锟 · 空间研究档案</h2>
-          </div>
-          <button id="closePortfolioBtn" type="button" class="w-8 h-8 rounded-full border border-black/15 bg-white/80 hover:bg-[#0f0f0f] hover:text-white text-sm flex items-center justify-center transition cursor-pointer" aria-label="关闭目录">×</button>
-        </div>
-
-        <p id="portfolioAuthorStatement" class="text-xs text-[#525252] leading-relaxed"></p>
-
-        <div id="portfolioProjectList" class="space-y-3"></div>
-      </div>
-
-      <div class="pt-5 mt-6 border-t border-black/10 text-[11px] font-mono-num text-[#71717a] flex items-center justify-between">
-        <span>LSA23007 · XMU TAN KAH KEE</span>
-        <span>MODULAR ARCHIVE v2</span>
-      </div>
-    </aside>
-  </div>
 
   <!-- Apple Spotlight Global Quick Search Modal (Cmd+K) -->
   <div id="quickSearchBackdrop" class="is-closed fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4" role="dialog" aria-modal="true" aria-label="全站快捷搜索">

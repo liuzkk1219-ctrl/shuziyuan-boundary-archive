@@ -218,27 +218,81 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         requestAnimationFrame(tickCount);
       });
 
-      // Quick jumps from 3-party conflict cards
-      document.querySelectorAll("[data-quick-map]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const targetLayer = btn.dataset.quickMap;
+      // Global Apple Spring Touch-Press Feedback (Touch & Mouse)
+      document.addEventListener("pointerdown", (e) => {
+        const el = e.target.closest(".entry-tile, .pressable, .mag-btn, .stage-btn, .rhythm-pill, .mb-tab-btn");
+        if (!el) return;
+        el.classList.add("is-pressed");
+        const clear = () => el.classList.remove("is-pressed");
+        window.addEventListener("pointerup", clear, { once: true });
+        window.addEventListener("pointercancel", clear, { once: true });
+      }, { passive: true });
+
+      // Dynamic Research Entry Tiles: Click/tap switches the obsidian black active card; click ↗ (or re-tap active) navigates
+      const entryGrid = document.getElementById("entryTileGrid");
+      function navigateFromEntryTile(tile) {
+        if (!tile) return;
+        const targetLayer = tile.dataset.quickMap;
+        const targetRole = tile.dataset.quickRole;
+        if (targetLayer) {
           switchTab("fieldlog");
           setTimeout(() => {
             const layerBtn = document.querySelector(`.fm-layer-btn[data-fmlayer="${targetLayer}"]`);
             if (layerBtn) layerBtn.click();
           }, 80);
-        });
-      });
-      document.querySelectorAll("[data-quick-role]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const targetRole = btn.dataset.quickRole;
+        } else if (targetRole) {
           switchTab("interactive");
           setTimeout(() => {
             const roleBtn = document.querySelector(`.rp-role-btn[data-rprole="${targetRole}"]`);
             if (roleBtn) roleBtn.click();
           }, 80);
+        }
+      }
+
+      if (entryGrid) {
+        const tiles = Array.from(entryGrid.querySelectorAll(".entry-tile"));
+        const savedIdx = sessionStorage.getItem("do_active_entry_idx");
+        if (savedIdx !== null && tiles[Number(savedIdx)]) {
+          tiles.forEach((t, i) => t.classList.toggle("is-active", i === Number(savedIdx)));
+        }
+
+        function spawnTileRipple(tile, e) {
+          const r = tile.getBoundingClientRect();
+          const wave = document.createElement("span");
+          const size = Math.max(r.width, r.height) * 0.55;
+          const cx = (e && e.clientX) ? (e.clientX - r.left) : r.width / 2;
+          const cy = (e && e.clientY) ? (e.clientY - r.top) : r.height / 2;
+          wave.className = "btn-ripple-wave" + (tile.classList.contains("is-active") ? "" : " dark");
+          wave.style.width = wave.style.height = size + "px";
+          wave.style.left = (cx - size / 2) + "px";
+          wave.style.top = (cy - size / 2) + "px";
+          tile.appendChild(wave);
+          setTimeout(() => wave.remove(), 560);
+        }
+
+        entryGrid.addEventListener("click", (e) => {
+          const tile = e.target.closest(".entry-tile");
+          if (!tile) return;
+          const isGoBtn = Boolean(e.target.closest("[data-entry-go]"));
+          const wasActive = tile.classList.contains("is-active");
+          tiles.forEach(t => t.classList.toggle("is-active", t === tile));
+          try { sessionStorage.setItem("do_active_entry_idx", tile.dataset.entryIdx || "0"); } catch (err) {}
+          spawnTileRipple(tile, e);
+          if (isGoBtn || wasActive) {
+            setTimeout(() => navigateFromEntryTile(tile), 120);
+          }
         });
-      });
+
+        entryGrid.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          const tile = e.target.closest(".entry-tile");
+          if (!tile) return;
+          e.preventDefault();
+          const wasActive = tile.classList.contains("is-active");
+          tiles.forEach(t => t.classList.toggle("is-active", t === tile));
+          if (wasActive) navigateFromEntryTile(tile);
+        });
+      }
     }
 
     function renderStageDetail() {
