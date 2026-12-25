@@ -736,8 +736,8 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         if (rSlider) rSlider.value = String(idx);
         document.querySelectorAll(".rhythm-pill").forEach(p => {
           const act = Number(p.dataset.ridx) === idx;
-          p.className = "rhythm-pill px-2 py-1.5 rounded-lg text-[11px] font-mono-num border transition cursor-pointer " +
-            (act ? "border-[#0f0f0f] bg-[#0f0f0f] text-white font-semibold" : "border-black/10 bg-white/70 text-[#525252] hover:border-black/35");
+          p.className = "rhythm-pill px-2 py-1.5 rounded-full text-[11px] font-mono-num transition cursor-pointer " +
+            (act ? "bg-[#111111] text-white font-semibold shadow-sm" : "bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed]");
         });
         const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         const setW = (id, v) => { const el = document.getElementById(id); if (el) el.style.width = v + "%"; };
