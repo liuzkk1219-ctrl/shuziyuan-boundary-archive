@@ -405,27 +405,197 @@
     #fm-leaflet-wrap {
       display: none;
       width: 100%;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      border: 1px solid rgba(15, 15, 15, 0.16);
+      border: 1px solid rgba(15, 15, 15, 0.14);
       background: #e9e9e5;
     }
     #fm-leaflet-map {
       width: 100%;
-      height: 480px;
+      height: 540px;
     }
-    #fm-leaflet-map .leaflet-tile-pane {
+    #fm-leaflet-map.sat-mono .leaflet-tile-pane {
       filter: grayscale(100%) contrast(1.06);
+    }
+
+    /* ==================== ENHANCED UX, ANIMATIONS & FREE MAPPING STAGE ==================== */
+    #scrollProgressBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, #0f0f0f 0%, #52525b 100%);
+      z-index: 60;
+      transition: width 0.08s linear;
+      pointer-events: none;
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.995); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .view-enter {
+      animation: viewFadeIn 0.42s var(--ease-out-expo) both;
+    }
+
+    /* Tactile Click Ripple */
+    .mag-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-ripple-wave {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.34);
+      transform: scale(0);
+      animation: rippleOut 0.55s var(--ease-out-expo) forwards;
+      pointer-events: none;
+    }
+    .btn-ripple-wave.dark {
+      background: rgba(15, 15, 15, 0.14);
+    }
+    @keyframes rippleOut {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* Subtle 3D Tilt Card */
+    .tilt-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.32s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.32s var(--ease-out-expo), background-color 0.25s ease;
+    }
+
+    /* Breathing Status Dot (only for live interactive indicator, never on headlines) */
+    @keyframes softBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.35); opacity: 0.4; }
+    }
+    .breathe-dot {
+      animation: softBreathe 2.2s ease-in-out infinite;
+    }
+
+    /* Free Pan & Zoom Mapping Canvas */
+    #fm-canvas-shell {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      border-radius: 14px;
+      background: #e9e8e3;
+      border: 1px solid rgba(15, 15, 15, 0.12);
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+    }
+    #fm-canvas-shell.is-dragging {
+      cursor: grabbing;
+    }
+    #fm-canvas-shell.is-pinmode {
+      cursor: crosshair;
+    }
+    #fm-canvas-shell.fm-fullscreen {
+      position: fixed;
+      inset: 14px;
+      width: auto;
+      height: auto;
+      z-index: 80;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.35);
+      border-color: rgba(15, 15, 15, 0.25);
+    }
+    #fm-panzoom-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      will-change: transform;
+    }
+    #fm-panzoom-inner.smooth-cam {
+      transition: transform 0.42s var(--ease-out-expo);
+    }
+    #fm-assembly {
+      max-width: 680px;
+    }
+    .fm-hud {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(15, 15, 15, 0.12);
+      box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.16);
+    }
+    .fm-floating-card {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 300px;
+      max-width: calc(100% - 24px);
+      z-index: 35;
+      transition: transform 0.35s var(--ease-out-expo), opacity 0.28s ease;
+    }
+    .fm-floating-card.collapsed {
+      width: auto;
+    }
+    @media (max-width: 640px) {
+      #fm-canvas-shell { height: 420px; }
+      #fm-leaflet-map { height: 420px; }
+      .fm-floating-card {
+        top: auto;
+        bottom: 54px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-width: none;
+      }
+      .fm-floating-card.collapsed {
+        left: auto;
+        width: auto;
+      }
+    }
+
+    /* Mobile Bottom Tab Bar */
+    .mobile-bottom-nav {
+      background: rgba(246, 246, 244, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(15, 15, 15, 0.1);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .mb-tab-btn.active {
+      color: #0f0f0f;
+      font-weight: 600;
+    }
+    .mb-tab-btn.active .mb-pill {
+      background: #0f0f0f;
+      color: #ffffff;
+    }
+
+    /* Back to top button */
+    #backToTopBtn {
+      transition: opacity 0.25s ease, transform 0.3s var(--ease-out-expo);
+    }
+    #backToTopBtn.hidden-btn {
+      opacity: 0;
+      transform: translateY(12px) scale(0.92);
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <div id="scrollProgressBar" aria-hidden="true"></div>
   <div class="ambient-canvas" aria-hidden="true"></div>
 
   <!-- Minimal Monochrome Frosted Header with Gliding Indicator -->
   <header class="sticky top-0 z-40 glass-header">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left shrink-0 group">
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left shrink-0 group cursor-pointer">
         <span class="w-7 h-7 rounded-md bg-[#0f0f0f] text-white flex items-center justify-center font-editorial font-bold text-xs transition-transform duration-300 group-hover:rotate-6">数</span>
         <div>
           <div class="font-editorial font-bold text-sm leading-tight text-[#0f0f0f]">数字园 · 边界档案</div>
@@ -435,98 +605,148 @@
 
       <!-- Desktop Gliding Nav -->
       <nav id="desktopNav" class="nav-wrap hidden md:flex items-center gap-1 h-full" aria-label="主导航">
-        <button type="button" data-tab="overview" class="tab-btn active h-full px-3 text-[13px] text-[#0f0f0f] font-semibold transition">总览</button>
-        <button type="button" data-tab="archive" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition">
+        <button type="button" data-tab="overview" class="tab-btn active h-full px-3 text-[13px] text-[#0f0f0f] font-semibold transition cursor-pointer">研究总览</button>
+        <button type="button" data-tab="fieldlog" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition cursor-pointer">
+          地图与调研 <span id="navLogCount" class="font-mono-num ml-1 text-[11px]">3</span>
+        </button>
+        <button type="button" data-tab="archive" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition cursor-pointer">
           文献与媒体 <span id="navArchiveCount" class="font-mono-num ml-1 text-[11px]">28</span>
         </button>
-        <button type="button" data-tab="fieldlog" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition">
-          调研记录 <span id="navLogCount" class="font-mono-num ml-1 text-[11px]">3</span>
-        </button>
-        <button type="button" data-tab="interactive" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition">
+        <button type="button" data-tab="interactive" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition cursor-pointer">
           互动推演
         </button>
-        <button type="button" data-tab="suggestions" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition">
+        <button type="button" data-tab="suggestions" class="tab-btn h-full px-3 text-[13px] text-[#71717a] hover:text-[#0f0f0f] transition cursor-pointer">
           建言献策 <span id="navSugCount" class="font-mono-num ml-1 text-[11px]">4</span>
         </button>
-        <div id="navGlideLine" style="left: 12px; width: 28px;"></div>
+        <div id="navGlideLine" style="left: 12px; width: 52px;"></div>
       </nav>
 
-      <!-- Mobile Menu Toggle -->
-      <button id="mobileMenuBtn" type="button" class="md:hidden px-3 py-1.5 rounded-lg border border-black/15 text-xs font-medium text-[#0f0f0f] bg-white/75" aria-label="目录">
-        目录
-      </button>
+      <!-- Mobile Quick Map Shortcut + Menu Toggle -->
+      <div class="md:hidden flex items-center gap-1.5">
+        <button type="button" data-jump="fieldlog" class="px-2.5 py-1.5 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium">地图</button>
+        <button id="mobileMenuBtn" type="button" class="px-3 py-1.5 rounded-lg border border-black/15 text-xs font-medium text-[#0f0f0f] bg-white/75" aria-label="目录">
+          目录
+        </button>
+      </div>
     </div>
 
     <!-- Mobile Dropdown -->
     <div id="mobileNav" class="hidden md:hidden border-t border-black/10 bg-white/95 backdrop-blur px-4 py-2 space-y-1">
-      <button type="button" data-tab="overview" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#0f0f0f] bg-neutral-100">总览</button>
+      <button type="button" data-tab="overview" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#0f0f0f] bg-neutral-100">研究总览</button>
+      <button type="button" data-tab="fieldlog" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm text-[#525252]">地图与调研</button>
       <button type="button" data-tab="archive" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm text-[#525252]">文献与媒体 (28)</button>
-      <button type="button" data-tab="fieldlog" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm text-[#525252]">调研记录</button>
       <button type="button" data-tab="interactive" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm text-[#525252]">互动推演</button>
       <button type="button" data-tab="suggestions" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm text-[#525252]">建言献策</button>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 pb-12 sm:pt-9">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-24 md:pb-12 sm:pt-8">
 
     <!-- ==================== VIEW 1: OVERVIEW ==================== -->
     <section id="view-overview" class="space-y-6">
       <!-- Interactive Kinetic Boundary Hero -->
       <div id="heroStage" class="glass-card rounded-2xl overflow-hidden reveal">
         <!-- Live Generative Monochrome Boundary Canvas -->
-        <canvas id="boundaryCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-35" aria-hidden="true"></canvas>
+        <canvas id="boundaryCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-45" aria-hidden="true"></canvas>
 
         <div class="relative z-10 p-6 sm:p-10">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/10 text-[11px] text-[#71717a]">
-            <span>厦门大学漳州校区 · 主楼群 5 号楼北侧林地</span>
-            <span class="font-mono-num">LSA23007 柳志锟 · 移动光标感受“软边界”</span>
+            <span>厦门大学漳州校区 · 主楼群 5 号楼北侧 2 公顷林地 · LSA23007 柳志锟</span>
+            <!-- Interactive Live Boundary Toggle -->
+            <div class="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-black/15 p-0.5 text-[11px]">
+              <button id="heroWallHardBtn" type="button" class="px-2.5 py-0.5 rounded-full font-medium text-[#71717a] hover:text-[#0f0f0f] transition cursor-pointer">硬围墙</button>
+              <button id="heroWallSoftBtn" type="button" class="px-2.5 py-0.5 rounded-full font-medium bg-[#0f0f0f] text-white transition cursor-pointer">软边界演示</button>
+            </div>
           </div>
 
-          <h1 class="mt-6 font-editorial text-2xl sm:text-4xl font-bold text-[#0f0f0f] leading-[1.28] tracking-tight max-w-3xl">
+          <h1 class="mt-6 font-editorial text-2xl sm:text-4xl font-bold text-[#0f0f0f] leading-[1.26] tracking-tight max-w-3xl">
             围墙不让外卖进，<br>但大家每天都要吃饭。
           </h1>
 
-          <p class="mt-4 text-sm sm:text-base text-[#3f3f46] leading-[1.8] max-w-2xl">
-            学校怕车撞人，原则上禁止骑手入校；可饭点需求摆在那儿，现实变成了<strong class="text-[#0f0f0f] font-semibold">“平时默许、偶尔保安赶人”</strong>。
-            这片 2 公顷树林<strong class="text-[#0f0f0f] font-semibold">并不是学生取餐点</strong>，而是外卖小哥躲保安、喘口气、中转餐食的隐蔽角落。
-          </p>
+          <!-- Crystal-Clear Core Research Question Callout -->
+          <div class="mt-5 rounded-xl bg-white/80 border border-black/12 p-4 sm:p-5 max-w-3xl shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="font-mono-num text-[11px] font-semibold tracking-widest uppercase text-[#0f0f0f]">RESEARCH QUESTION / 本站核心探讨的问题</span>
+              <span id="heroBoundaryStatus" class="text-[11px] font-mono-num text-[#525252]">实时动画：移动光标或切换上方按钮体验软边界</span>
+            </div>
+            <p class="text-sm sm:text-[15px] text-[#27272a] leading-[1.8]">
+              高校怕车撞人而原则禁止骑手入校，可饭点刚需无法消失，现实沦为<strong class="text-[#0f0f0f] font-semibold">“平时默许、偶尔保安驱离”</strong>的猫鼠灰区。
+              本研究探讨：<strong class="text-[#0f0f0f] font-semibold">如何利用紧邻围墙的 2 公顷校园边缘林地，把对立的“硬围墙”改造成骑手能体面歇脚中转、学生安全取餐、林心生态留白的“校园软边界”？</strong>
+            </p>
+          </div>
 
-          <div class="mt-7 flex flex-wrap items-center gap-2.5">
-            <button type="button" data-jump="interactive" class="mag-btn px-5 py-2.5 rounded-lg bg-[#0f0f0f] text-white text-xs sm:text-sm font-medium hover:bg-neutral-800">
-              开始 1 分钟互动推演 →
+          <div class="mt-6 flex flex-wrap items-center gap-2.5">
+            <button type="button" data-jump="fieldlog" class="mag-btn px-5 py-2.5 rounded-lg bg-[#0f0f0f] text-white text-xs sm:text-sm font-medium hover:bg-neutral-800 cursor-pointer">
+              自由探索校园 Mapping 地图 →
             </button>
-            <button type="button" data-jump="fieldlog" class="mag-btn px-4 py-2.5 rounded-lg bg-white/85 border border-black/15 text-[#0f0f0f] text-xs sm:text-sm font-medium hover:border-black/40">
-              展开校园活点地图
+            <button type="button" data-jump="interactive" class="mag-btn px-4 py-2.5 rounded-lg bg-white/88 border border-black/15 text-[#0f0f0f] text-xs sm:text-sm font-medium hover:border-black/40 cursor-pointer">
+              1 分钟角色推演
             </button>
-            <button type="button" data-jump="archive" class="mag-btn px-4 py-2.5 rounded-lg bg-white/85 border border-black/15 text-[#0f0f0f] text-xs sm:text-sm font-medium hover:border-black/40">
-              看 28 篇真实报道与论文
+            <button type="button" data-jump="archive" class="mag-btn px-4 py-2.5 rounded-lg bg-white/88 border border-black/15 text-[#0f0f0f] text-xs sm:text-sm font-medium hover:border-black/40 cursor-pointer">
+              28 篇真实论文与报道
             </button>
-            <button type="button" data-jump="suggestions" class="mag-btn px-4 py-2.5 rounded-lg bg-white/85 border border-black/15 text-[#0f0f0f] text-xs sm:text-sm font-medium hover:border-black/40">
-              留下你的想法
+            <button type="button" data-jump="suggestions" class="mag-btn px-4 py-2.5 rounded-lg bg-white/88 border border-black/15 text-[#0f0f0f] text-xs sm:text-sm font-medium hover:border-black/40 cursor-pointer">
+              留下你的观点
             </button>
           </div>
 
-          <!-- Minimal Metric Strip -->
-          <div class="mt-8 pt-5 border-t border-black/10 grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <button type="button" data-jump="archive" class="text-left group">
+          <!-- Minimal Metric Strip (with Count-Up Animation) -->
+          <div class="mt-7 pt-5 border-t border-black/10 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <button type="button" data-jump="archive" class="text-left group cursor-pointer">
               <div class="text-[11px] text-[#71717a]">实证资料</div>
-              <div class="mt-0.5 font-mono-num text-xl font-bold text-[#0f0f0f] group-hover:translate-x-0.5 transition-transform"><span id="statArchive">28</span> <span class="text-xs font-normal font-sans text-[#71717a]">篇可点开</span></div>
+              <div class="mt-0.5 font-mono-num text-xl font-bold text-[#0f0f0f] group-hover:translate-x-0.5 transition-transform"><span id="statArchive" data-countup="28">28</span> <span class="text-xs font-normal font-sans text-[#71717a]">篇可直达原文</span></div>
             </button>
-            <button type="button" data-jump="fieldlog" class="text-left group">
-              <div class="text-[11px] text-[#71717a]">现场记录</div>
-              <div class="mt-0.5 font-mono-num text-xl font-bold text-[#0f0f0f] group-hover:translate-x-0.5 transition-transform"><span id="statLogs">3</span> <span class="text-xs font-normal font-sans text-[#71717a]">条持续更新</span></div>
+            <button type="button" data-jump="fieldlog" class="text-left group cursor-pointer">
+              <div class="text-[11px] text-[#71717a]">调研与地图</div>
+              <div class="mt-0.5 font-mono-num text-xl font-bold text-[#0f0f0f] group-hover:translate-x-0.5 transition-transform"><span id="statLogs" data-countup="3">3</span> <span class="text-xs font-normal font-sans text-[#71717a]">条记录 · 可自由缩放</span></div>
             </button>
-            <button type="button" data-jump="suggestions" class="text-left group">
+            <button type="button" data-jump="suggestions" class="text-left group cursor-pointer">
               <div class="text-[11px] text-[#71717a]">公众建言</div>
-              <div class="mt-0.5 font-mono-num text-xl font-bold text-[#0f0f0f] group-hover:translate-x-0.5 transition-transform"><span id="statSugs">4</span> <span class="text-xs font-normal font-sans text-[#71717a]">条观点讨论</span></div>
+              <div class="mt-0.5 font-mono-num text-xl font-bold text-[#0f0f0f] group-hover:translate-x-0.5 transition-transform"><span id="statSugs" data-countup="4">4</span> <span class="text-xs font-normal font-sans text-[#71717a]">条观点讨论</span></div>
             </button>
             <div>
-              <div class="text-[11px] text-[#71717a]">底线原则</div>
+              <div class="text-[11px] text-[#71717a]">工程底线</div>
               <div class="mt-1 text-xs font-medium text-[#0f0f0f]">北渠留 2m 巡检带 · 不设无人机坪</div>
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- 3-Party Core Conflict Strip (Instant Understanding of the Problem) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 reveal reveal-d1">
+        <button type="button" data-quick-map="flows" class="tilt-card glass-card glass-hover rounded-2xl p-5 text-left cursor-pointer group">
+          <div class="flex items-center justify-between text-[11px] font-mono-num text-[#71717a]">
+            <span>01 / RIDER</span>
+            <span class="group-hover:translate-x-0.5 transition-transform text-[#0f0f0f]">看地图动线 →</span>
+          </div>
+          <h2 class="mt-2 font-editorial text-base font-bold text-[#0f0f0f]">外卖骑手：算法倒计时 × 躲保安</h2>
+          <p class="mt-1.5 text-xs text-[#3f3f46] leading-relaxed">
+            超时就要扣钱。这片林地不是取餐点，而是骑手躲避巡查、喘口气、中转餐食的无设施隐蔽角落。
+          </p>
+        </button>
+
+        <button type="button" data-quick-role="security" class="tilt-card glass-card glass-hover rounded-2xl p-5 text-left cursor-pointer group">
+          <div class="flex items-center justify-between text-[11px] font-mono-num text-[#71717a]">
+            <span>02 / CAMPUS</span>
+            <span class="group-hover:translate-x-0.5 transition-transform text-[#0f0f0f]">体验保安视角 →</span>
+          </div>
+          <h2 class="mt-2 font-editorial text-base font-bold text-[#0f0f0f]">学校与保安：安全担责 × 封而不绝</h2>
+          <p class="mt-1.5 text-xs text-[#3f3f46] leading-relaxed">
+            放行怕电动车撞伤学生担责，彻底清场又激化矛盾，只能陷入“平时睁只眼、检查时驱离”的两难。
+          </p>
+        </button>
+
+        <button type="button" data-quick-map="softborder" class="tilt-card glass-card glass-hover rounded-2xl p-5 text-left cursor-pointer group">
+          <div class="flex items-center justify-between text-[11px] font-mono-num text-[#71717a]">
+            <span>03 / PROPOSAL</span>
+            <span class="group-hover:translate-x-0.5 transition-transform text-[#0f0f0f]">看软边界方案 →</span>
+          </div>
+          <h2 class="mt-2 font-editorial text-base font-bold text-[#0f0f0f]">空间破题：东侧交接 × 林心归静</h2>
+          <p class="mt-1.5 text-xs text-[#3f3f46] leading-relaxed">
+            在东缘设 28m 双面交接雨棚接住车流，校内试行勤工跑腿与无人车，把林地核心还给雨水花园与安静生态。
+          </p>
+        </button>
       </div>
 
       <!-- Whisper-Quiet Kinetic Ticker -->
@@ -566,19 +786,19 @@
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" id="stageTabs">
-          <button type="button" data-stage="0" class="stage-btn text-left p-3.5 rounded-xl border transition bg-[#0f0f0f] text-white border-[#0f0f0f]">
+          <button type="button" data-stage="0" class="stage-btn text-left p-3.5 rounded-xl border transition bg-[#0f0f0f] text-white border-[#0f0f0f] cursor-pointer">
             <div class="font-mono-num text-[11px] opacity-65">01</div>
             <div class="text-sm font-semibold mt-0.5">看到真问题</div>
           </button>
-          <button type="button" data-stage="1" class="stage-btn text-left p-3.5 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#0f0f0f]">
+          <button type="button" data-stage="1" class="stage-btn text-left p-3.5 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#0f0f0f] cursor-pointer">
             <div class="font-mono-num text-[11px] text-[#71717a]">02</div>
             <div class="text-sm font-semibold mt-0.5">三方各难在哪</div>
           </button>
-          <button type="button" data-stage="2" class="stage-btn text-left p-3.5 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#0f0f0f]">
+          <button type="button" data-stage="2" class="stage-btn text-left p-3.5 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#0f0f0f] cursor-pointer">
             <div class="font-mono-num text-[11px] text-[#71717a]">03</div>
             <div class="text-sm font-semibold mt-0.5">空间怎么试</div>
           </button>
-          <button type="button" data-stage="3" class="stage-btn text-left p-3.5 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#0f0f0f]">
+          <button type="button" data-stage="3" class="stage-btn text-left p-3.5 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#0f0f0f] cursor-pointer">
             <div class="font-mono-num text-[11px] text-[#71717a]">04</div>
             <div class="text-sm font-semibold mt-0.5">行不行得通</div>
           </button>
@@ -652,69 +872,49 @@
       <div id="archiveList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
     </section>
 
-    <!-- ==================== VIEW 3: FIELD LOG ==================== -->
+    <!-- ==================== VIEW 3: FIELD LOG & FREE MAPPING ==================== -->
     <section id="view-fieldlog" class="hidden space-y-5 reveal">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
-          <div class="font-mono-num text-[11px] text-[#71717a] uppercase tracking-widest">FIELDWORK JOURNAL</div>
-          <h2 class="font-editorial text-2xl font-bold text-[#0f0f0f] mt-0.5">持续调研记录</h2>
+          <div class="font-mono-num text-[11px] text-[#71717a] uppercase tracking-widest">CAMPUS MAPPING · 764m × 688m</div>
+          <h2 class="font-editorial text-2xl font-bold text-[#0f0f0f] mt-0.5">校园自由探索地图与调研</h2>
         </div>
         <div class="flex items-center gap-2">
-          <button id="toggleLogFormBtn" type="button" class="mag-btn px-3.5 py-2 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800">+ 记一条新观察</button>
-          <button id="exportLogsMdBtn" type="button" class="px-3.5 py-2 rounded-lg bg-white/80 border border-black/15 text-xs font-medium text-[#0f0f0f] hover:border-black/40 transition">导出 MD</button>
+          <button id="toggleLogFormBtn" type="button" class="mag-btn px-3.5 py-2 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">+ 记一条新观察</button>
+          <button id="exportLogsMdBtn" type="button" class="px-3.5 py-2 rounded-lg bg-white/80 border border-black/15 text-xs font-medium text-[#0f0f0f] hover:border-black/40 transition cursor-pointer">导出 MD</button>
         </div>
       </div>
 
-      <!-- ==================== EMBEDDED FOLDABLE CAMPUS MAPPING ==================== -->
-      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-          <div>
-            <div class="font-mono-num text-[11px] text-[#71717a] uppercase tracking-widest">REAL CAMPUS MAPPING · 764m × 688m</div>
-            <h3 class="font-editorial text-lg sm:text-xl font-bold text-[#0f0f0f] mt-0.5">校园边界活点折叠地图（真实卫星底图）</h3>
-            <p class="text-xs text-[#525252] mt-1 leading-relaxed">
-              地图只保留极简编号圆点，不放遮挡画面的文字标签；鼠标悬停或点击圆点，在右侧卡片看真实记录。也可一键切到“纯净底图”或把整张图折成口袋卡。
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-            <button id="fmFoldToggleBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800 transition cursor-pointer">收折成口袋卡</button>
-            <button id="fmCleanViewBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/85 border border-black/15 text-[#0f0f0f] text-xs font-medium hover:border-black/40 transition cursor-pointer">纯净底图</button>
-            <button id="fmTiltToggleBtn" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-white/85 border border-black/15 text-[#0f0f0f] text-xs font-medium hover:border-black/40 transition cursor-pointer">桌案斜视</button>
-          </div>
-        </div>
-
-        <!-- Layer Tabs + Basemap + Fold Scrubber -->
-        <div class="pt-3 border-t border-black/10 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-1.5">
+      <!-- ==================== CLEAN, HIGH-FREEDOM CAMPUS MAPPING ==================== -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-3">
+        <!-- Single Clean Top Bar: 4 Layers + 3 Basemaps -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="地图图层">
             <button type="button" data-fmlayer="grayzone" class="fm-layer-btn px-3 py-1.5 rounded-full text-xs font-medium bg-[#0f0f0f] text-white transition cursor-pointer">01 现状灰区</button>
             <button type="button" data-fmlayer="flows" class="fm-layer-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 border border-black/15 text-[#0f0f0f] hover:bg-white transition cursor-pointer">02 三方动线</button>
             <button type="button" data-fmlayer="softborder" class="fm-layer-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 border border-black/15 text-[#0f0f0f] hover:bg-white transition cursor-pointer">03 软边界试行</button>
             <button type="button" data-fmlayer="fieldpin" class="fm-layer-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 border border-black/15 text-[#0f0f0f] hover:bg-white transition cursor-pointer">04 现场标点</button>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="flex items-center gap-1">
-              <button type="button" data-fmbasemap="paper" class="fm-basemap-btn px-2 py-1 rounded text-[11px] font-medium bg-[#0f0f0f] text-white cursor-pointer">黑白纸图</button>
-              <button type="button" data-fmbasemap="sat" class="fm-basemap-btn px-2 py-1 rounded text-[11px] font-medium bg-white/80 border border-black/15 text-[#0f0f0f] cursor-pointer">灰度卫星</button>
-              <button type="button" data-fmbasemap="leaflet" class="fm-basemap-btn px-2 py-1 rounded text-[11px] font-medium bg-white/80 border border-black/15 text-[#0f0f0f] cursor-pointer">实景全校</button>
-            </div>
-            <div class="flex items-center gap-2">
-              <label for="fmFoldRange" class="text-[11px] text-[#71717a] whitespace-nowrap">折纸</label>
-              <input id="fmFoldRange" type="range" min="0" max="100" value="100" class="fm-slider w-24 sm:w-28" />
-              <span id="fmFoldPct" class="text-[11px] font-mono-num w-8 text-right text-[#0f0f0f]">100%</span>
-            </div>
-            <button id="fmMotionToggleBtn" type="button" class="px-2 py-1 rounded border border-black/15 bg-white/80 text-[11px] text-[#0f0f0f] hover:bg-white cursor-pointer">暂停脚印</button>
+          <div class="inline-flex items-center rounded-lg bg-black/5 p-0.5 self-start md:self-auto" aria-label="底图切换">
+            <button type="button" data-fmbasemap="paper" class="fm-basemap-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[#0f0f0f] text-white transition cursor-pointer">纸图</button>
+            <button type="button" data-fmbasemap="sat" class="fm-basemap-btn px-2.5 py-1 rounded-md text-xs font-medium text-[#525252] hover:text-[#0f0f0f] transition cursor-pointer">卫星</button>
+            <button type="button" data-fmbasemap="leaflet" class="fm-basemap-btn px-2.5 py-1 rounded-md text-xs font-medium text-[#525252] hover:text-[#0f0f0f] transition cursor-pointer">全校实景</button>
           </div>
         </div>
 
-        <!-- Split: Unobstructed Foldable Satellite Map + Right Inspector -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div class="lg:col-span-8">
-            <div id="fm-stage-wrap" class="rounded-xl bg-[#e9e8e3]/70 border border-black/10 p-2.5 sm:p-3">
-              <div class="flex items-center justify-between text-[11px] font-mono-num text-[#71717a] px-1 mb-1">
-                <span id="fmStageStatus">展开状态 · 点圆点在右侧看详情，底图无文字遮挡</span>
-                <span id="fmCursorCoord">24.3724°N, 118.0440°E</span>
-              </div>
+        <!-- Full-Width Free Pan/Zoom Interactive Map Stage -->
+        <div id="fm-stage-wrap">
+          <div id="fm-canvas-shell">
+            <!-- Top-Left Minimal Status & Live Coordinates Pill -->
+            <div class="fm-hud absolute top-3 left-3 z-30 rounded-full px-3 py-1 text-[11px] font-mono-num text-[#3f3f46] flex items-center gap-2 pointer-events-none max-w-[60%] sm:max-w-none">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#0f0f0f] breathe-dot shrink-0"></span>
+              <span id="fmStageStatus" class="truncate">拖拽平移 · 滚轮/双指缩放 · 点击编号看详情</span>
+              <span id="fmCursorCoord" class="hidden md:inline text-[#71717a] border-l border-black/15 pl-2">24.3724°N, 118.0440°E</span>
+            </div>
 
+            <!-- Pan & Zoom Transformable Inner Layer -->
+            <div id="fm-panzoom-inner">
               <div id="fm-viewport">
                 <div id="fm-tilt-wrapper">
                   <div id="fm-assembly">
@@ -789,80 +989,99 @@
                     </div>
 
                     <div id="fm-pocket-trigger" title="点击展开活点地图">
-                      <div class="px-3.5 py-2 rounded-full bg-black/85 text-white text-xs font-medium shadow-lg border border-white/25 backdrop-blur">点一下展开活点地图</div>
+                      <div class="px-4 py-2 rounded-full bg-black/85 text-white text-xs font-medium shadow-lg border border-white/25 backdrop-blur">点一下展开活点地图</div>
                     </div>
                   </div>
                 </div>
               </div>
+            </div>
 
-              <div class="mt-1 pt-2 border-t border-black/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#71717a]">
-                <div class="flex flex-wrap items-center gap-3">
-                  <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#0f0f0f] text-white text-[9px] font-mono-num inline-flex items-center justify-center">1</span>核心现场</span>
-                  <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full border border-[#0f0f0f] bg-white text-[#0f0f0f] text-[9px] font-mono-num inline-flex items-center justify-center">4</span>参照地标</span>
-                  <span class="inline-flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-[#0f0f0f] inline-block"></span>活点动线</span>
+            <!-- Floating Collapsible Detail Card (Top-Right on Desktop, Bottom Sheet on Mobile) -->
+            <div id="fmFloatingCard" class="fm-floating-card fm-hud rounded-xl p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span id="fmInspBadge" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-[#0f0f0f] text-white shrink-0">现状灰区 · 01</span>
+                  <span id="fmInspCoord" class="text-[10px] font-mono-num text-[#71717a] truncate hidden sm:inline">24.3723°N, 118.0451°E</span>
                 </div>
-                <div class="font-mono-num text-[10px]">N ↑ · 北渠 2m 巡检带 · 不设无人机坪</div>
+                <button id="fmCardCollapseBtn" type="button" class="w-6 h-6 rounded-md border border-black/10 bg-white/80 text-xs font-bold text-[#3f3f46] hover:text-[#0f0f0f] hover:border-black/30 flex items-center justify-center shrink-0 cursor-pointer" title="收起或展开详情卡片">−</button>
+              </div>
+
+              <div id="fmCardBody" class="mt-2 space-y-2.5">
+                <!-- Standard Point Inspector -->
+                <div id="fmStdListWrap">
+                  <h4 id="fmInspTitle" class="text-sm sm:text-[15px] font-bold text-[#0f0f0f]">东侧隐蔽转运边</h4>
+                  <p id="fmInspSummary" class="text-xs text-[#3f3f46] mt-1 leading-relaxed"></p>
+                  <div id="fmInspMeta" class="mt-2 pt-2 border-t border-black/10 space-y-1 text-[11px] text-[#71717a]"></div>
+                  <div class="mt-2.5 flex items-center justify-between gap-2">
+                    <button id="fmPrevPinBtn" type="button" class="px-2.5 py-1 rounded-lg border border-black/15 bg-white text-[11px] text-[#0f0f0f] hover:border-black/40 cursor-pointer">← 上一点</button>
+                    <span id="fmListCount" class="text-[10px] font-mono-num text-[#71717a]">1 / 6</span>
+                    <button id="fmNextPinBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#0f0f0f] text-white text-[11px] hover:bg-neutral-800 cursor-pointer">下一站 →</button>
+                  </div>
+                </div>
+
+                <!-- Field Pin Dropper (Visible in Layer 04) -->
+                <div id="fmFieldPinPanel" class="hidden space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-[#0f0f0f]">点击地图任意位置标点</span>
+                    <button id="fmExportPinsBtn" type="button" class="text-[11px] underline text-[#525252] hover:text-[#0f0f0f] cursor-pointer">复制 JSON</button>
+                  </div>
+                  <div class="text-[11px] font-mono-num bg-black/5 rounded-lg px-2.5 py-1 flex justify-between">
+                    <span>坐标</span><span id="fmDraftCoord">请先点击地图</span>
+                  </div>
+                  <select id="fmPinCatInput" class="w-full text-xs rounded-lg border border-black/15 bg-white px-2.5 py-1.5 outline-none focus:border-[#0f0f0f]">
+                    <option value="骑手歇脚/转运">骑手歇脚 / 转运点</option>
+                    <option value="保安劝离点">保安巡逻 / 劝离点</option>
+                    <option value="学生取餐痛点">学生绕路 / 取餐痛点</option>
+                    <option value="生态/积水观察">林地生态 / 积水观察</option>
+                  </select>
+                  <textarea id="fmPinNoteInput" rows="2" placeholder="写一句现场观察..." class="w-full text-xs rounded-lg border border-black/15 bg-white px-2.5 py-1.5 outline-none focus:border-[#0f0f0f] resize-none"></textarea>
+                  <button id="fmSavePinBtn" type="button" class="w-full py-1.5 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">保存现场标点</button>
+                  <div class="pt-1.5 border-t border-black/10">
+                    <div class="flex justify-between text-[11px] text-[#71717a] mb-1"><span>已标现场点</span><span id="fmUserPinCount" class="font-mono-num">1 条</span></div>
+                    <div id="fmUserPinList" class="space-y-1 max-h-28 overflow-y-auto"></div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div id="fm-leaflet-wrap">
-              <div class="px-3.5 py-2 bg-white/90 border-b border-black/10 flex items-center justify-between text-xs">
-                <span class="font-medium text-[#0f0f0f]">厦门大学漳州校区 · 实景卫星底图（可自由缩放）</span>
-                <button id="fmBackToFoldBtn" type="button" class="text-[11px] underline text-[#525252] hover:text-[#0f0f0f] cursor-pointer">返回折纸地图</button>
+            <!-- Bottom-Left Minimal Floating Tool Dock -->
+            <div class="fm-hud absolute bottom-3 left-3 z-30 rounded-full px-1.5 py-1 flex items-center gap-1">
+              <button id="fmFoldToggleBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer" title="3D折纸收折/展开">折纸</button>
+              <div class="hidden sm:flex items-center gap-1.5 px-1 border-l border-black/10">
+                <input id="fmFoldRange" type="range" min="0" max="100" value="100" class="fm-slider w-16" aria-label="折纸进度" />
+                <span id="fmFoldPct" class="text-[10px] font-mono-num w-7 text-[#525252]">100%</span>
               </div>
-              <div id="fm-leaflet-map"></div>
+              <button id="fmCleanViewBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer">纯净</button>
+              <button id="fmMotionToggleBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer">动线</button>
+              <button id="fmTiltToggleBtn" type="button" class="hidden sm:inline-flex px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer">3D斜视</button>
+              <button id="fmFullscreenBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#0f0f0f] text-white hover:bg-neutral-800 transition cursor-pointer">全屏</button>
+            </div>
+
+            <!-- Bottom-Right Free Zoom Controls -->
+            <div class="fm-hud absolute bottom-3 right-3 z-30 rounded-full px-1 py-1 flex items-center gap-0.5">
+              <button id="fmZoomOutBtn" type="button" class="w-7 h-7 rounded-full text-sm font-bold text-[#0f0f0f] hover:bg-black/8 flex items-center justify-center cursor-pointer" title="缩小 (−)">−</button>
+              <button id="fmZoomResetBtn" type="button" class="px-2 h-7 rounded-full text-[11px] font-mono-num text-[#3f3f46] hover:bg-black/8 cursor-pointer" title="重置视野 (0)">100%</button>
+              <button id="fmZoomInBtn" type="button" class="w-7 h-7 rounded-full text-sm font-bold text-[#0f0f0f] hover:bg-black/8 flex items-center justify-center cursor-pointer" title="放大 (+)">+</button>
             </div>
           </div>
 
-          <!-- Right Side Inspector & Numbered Index (Keeps all text OFF the satellite imagery) -->
-          <div class="lg:col-span-4 space-y-3">
-            <div class="rounded-xl bg-white/80 border border-black/10 p-4">
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span id="fmInspBadge" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-[#0f0f0f] text-white">现状灰区 · 01</span>
-                <span id="fmInspCoord" class="text-[10px] font-mono-num text-[#71717a]">24.3723°N, 118.0451°E</span>
-              </div>
-              <h4 id="fmInspTitle" class="text-base font-bold text-[#0f0f0f]">东侧隐蔽转运边</h4>
-              <p id="fmInspSummary" class="text-xs text-[#3f3f46] mt-1.5 leading-relaxed"></p>
-              <div id="fmInspMeta" class="mt-2.5 pt-2.5 border-t border-black/10 space-y-1 text-[11px] text-[#71717a]"></div>
-              <div class="mt-3 flex items-center justify-between gap-2">
-                <button id="fmPrevPinBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-black/15 bg-white text-xs text-[#0f0f0f] hover:border-black/40 cursor-pointer">← 上一点</button>
-                <button id="fmNextPinBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#0f0f0f] text-white text-xs hover:bg-neutral-800 cursor-pointer">下一站 →</button>
-              </div>
-            </div>
+          <!-- Compact Horizontal Quick-Index Strip (Zero Clutter) -->
+          <div class="mt-2.5 flex items-center justify-between gap-2">
+            <div id="fmPinQuickList" class="flex items-center gap-1.5 overflow-x-auto pb-1 flex-1"></div>
+            <span class="hidden sm:inline font-mono-num text-[10px] text-[#71717a] shrink-0">N ↑ · 北渠 2m 巡检带 · 快捷键 ←/→/+/-</span>
+          </div>
+        </div>
 
-            <div class="rounded-xl bg-white/80 border border-black/10 p-4">
-              <div id="fmStdListWrap">
-                <div class="flex items-center justify-between mb-2">
-                  <span id="fmListHeading" class="text-[11px] font-semibold text-[#71717a]">编号对照索引</span>
-                  <span id="fmListCount" class="text-[11px] font-mono-num text-[#71717a]">6 个点</span>
-                </div>
-                <div id="fmPinQuickList" class="space-y-1 max-h-56 overflow-y-auto pr-0.5"></div>
-              </div>
-
-              <div id="fmFieldPinPanel" class="hidden space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-[#0f0f0f]">在真实底图上补充标点</span>
-                  <button id="fmExportPinsBtn" type="button" class="text-[11px] underline text-[#525252] hover:text-[#0f0f0f] cursor-pointer">复制 JSON</button>
-                </div>
-                <p class="text-[11px] text-[#71717a] leading-relaxed">先点击左侧卫星地图任一位置，再写一句现场观察。</p>
-                <div class="text-[11px] font-mono-num bg-black/5 rounded-lg px-2.5 py-1.5 flex justify-between">
-                  <span>坐标</span><span id="fmDraftCoord">请先点击左侧地图</span>
-                </div>
-                <select id="fmPinCatInput" class="w-full text-xs rounded-lg border border-black/15 bg-white px-2.5 py-1.5 outline-none focus:border-[#0f0f0f]">
-                  <option value="骑手歇脚/转运">骑手歇脚 / 转运点</option>
-                  <option value="保安劝离点">保安巡逻 / 劝离点</option>
-                  <option value="学生取餐痛点">学生绕路 / 取餐痛点</option>
-                  <option value="生态/积水观察">林地生态 / 积水观察</option>
-                </select>
-                <textarea id="fmPinNoteInput" rows="2" placeholder="如：中午 12:10 东侧树荫下停了 4 辆电动车..." class="w-full text-xs rounded-lg border border-black/15 bg-white px-2.5 py-1.5 outline-none focus:border-[#0f0f0f] resize-none"></textarea>
-                <button id="fmSavePinBtn" type="button" class="w-full py-1.5 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">保存现场标点</button>
-                <div class="pt-2 border-t border-black/10">
-                  <div class="flex justify-between text-[11px] text-[#71717a] mb-1.5"><span>已标现场点</span><span id="fmUserPinCount" class="font-mono-num">1 条</span></div>
-                  <div id="fmUserPinList" class="space-y-1 max-h-32 overflow-y-auto"></div>
-                </div>
-              </div>
+        <!-- Real Full-Campus Esri Satellite Map (Leaflet) -->
+        <div id="fm-leaflet-wrap">
+          <div class="px-3.5 py-2 bg-white/90 border-b border-black/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-medium text-[#0f0f0f]">厦门大学漳州校区 · 实景卫星底图（可自由拖动缩放）</span>
+            <div class="flex items-center gap-2">
+              <button id="fmSatColorToggleBtn" type="button" class="px-2.5 py-1 rounded-md border border-black/15 bg-white text-[11px] font-medium text-[#0f0f0f] hover:border-black/40 cursor-pointer">切换彩色实景</button>
+              <button id="fmBackToFoldBtn" type="button" class="px-2.5 py-1 rounded-md bg-[#0f0f0f] text-white text-[11px] font-medium hover:bg-neutral-800 cursor-pointer">返回折纸图</button>
             </div>
           </div>
+          <div id="fm-leaflet-map" class="sat-mono"></div>
         </div>
       </div>
 
@@ -1119,7 +1338,31 @@
     </div>
   </footer>
 
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+  <!-- Floating Back-to-Top Button -->
+  <button id="backToTopBtn" type="button" class="hidden-btn fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40 w-10 h-10 rounded-full bg-[#0f0f0f] text-white shadow-lg flex items-center justify-center hover:bg-neutral-800 cursor-pointer" aria-label="回到顶部" title="回到顶部">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+  </button>
+
+  <!-- Mobile One-Thumb Bottom Navigation Bar -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 md:hidden grid grid-cols-5 px-1.5 pt-1.5 pb-1.5" aria-label="移动端快捷导航">
+    <button type="button" data-tab="overview" class="mb-tab-btn active flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] text-[#71717a] transition">
+      <span class="mb-pill px-2.5 py-0.5 rounded-full transition">总览</span>
+    </button>
+    <button type="button" data-tab="fieldlog" class="mb-tab-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] text-[#71717a] transition">
+      <span class="mb-pill px-2.5 py-0.5 rounded-full transition">地图</span>
+    </button>
+    <button type="button" data-tab="archive" class="mb-tab-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] text-[#71717a] transition">
+      <span class="mb-pill px-2.5 py-0.5 rounded-full transition">文献</span>
+    </button>
+    <button type="button" data-tab="interactive" class="mb-tab-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] text-[#71717a] transition">
+      <span class="mb-pill px-2.5 py-0.5 rounded-full transition">推演</span>
+    </button>
+    <button type="button" data-tab="suggestions" class="mb-tab-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] text-[#71717a] transition">
+      <span class="mb-pill px-2.5 py-0.5 rounded-full transition">建言</span>
+    </button>
+  </nav>
+
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-50 space-y-2 pointer-events-none"></div>
 
   <script>
     const STAGE_DATA = [
@@ -1379,7 +1622,14 @@
       state.activeTab = tabName;
       ["overview", "archive", "fieldlog", "interactive", "suggestions"].forEach(t => {
         const sec = document.getElementById("view-" + t);
-        if (sec) sec.classList.toggle("hidden", t !== tabName);
+        if (!sec) return;
+        const isTarget = t === tabName;
+        sec.classList.toggle("hidden", !isTarget);
+        if (isTarget) {
+          sec.classList.remove("view-enter");
+          void sec.offsetWidth;
+          sec.classList.add("view-enter");
+        }
       });
       document.querySelectorAll("#desktopNav .tab-btn").forEach(btn => {
         const act = btn.dataset.tab === tabName;
@@ -1395,6 +1645,9 @@
         btn.classList.toggle("text-[#0f0f0f]", act);
         btn.classList.toggle("text-[#525252]", !act);
       });
+      document.querySelectorAll("#mobileBottomNav .mb-tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
       document.getElementById("mobileNav").classList.add("hidden");
       requestAnimationFrame(updateNavGlide);
       if (tabName === "fieldlog" && typeof window.__onEnterFieldlogMap === "function") {
@@ -1403,7 +1656,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // ==================== GENERATIVE MONOCHROME BOUNDARY CANVAS ====================
+    // ==================== GENERATIVE MONOCHROME BOUNDARY CANVAS (HARD WALL <-> SOFT BOUNDARY) ====================
     function initBoundaryCanvas() {
       const canvas = document.getElementById("boundaryCanvas");
       const host = document.getElementById("heroStage");
@@ -1411,9 +1664,30 @@
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      let w = 0, h = 0;
+      let w = 0, h = 0, frame = 0;
+      let softMode = true;
       const pointer = { x: -999, y: -999, active: false };
       const dots = [];
+      const ripples = [];
+
+      const hardBtn = document.getElementById("heroWallHardBtn");
+      const softBtn = document.getElementById("heroWallSoftBtn");
+      const statusEl = document.getElementById("heroBoundaryStatus");
+
+      function updateWallModeUI() {
+        if (hardBtn && softBtn) {
+          hardBtn.className = "px-2.5 py-0.5 rounded-full font-medium transition cursor-pointer " + (!softMode ? "bg-[#0f0f0f] text-white" : "text-[#71717a] hover:text-[#0f0f0f]");
+          softBtn.className = "px-2.5 py-0.5 rounded-full font-medium transition cursor-pointer " + (softMode ? "bg-[#0f0f0f] text-white" : "text-[#71717a] hover:text-[#0f0f0f]");
+        }
+        if (statusEl) {
+          statusEl.textContent = softMode
+            ? "软边界演示：东侧弹性交接口开启，骑手流线平稳缓入"
+            : "硬围墙现状：全线阻断，骑手被迫在墙外反复折返";
+        }
+      }
+      if (hardBtn) hardBtn.addEventListener("click", () => { softMode = false; updateWallModeUI(); });
+      if (softBtn) softBtn.addEventListener("click", () => { softMode = true; updateWallModeUI(); });
+      updateWallModeUI();
 
       function resize() {
         const rect = host.getBoundingClientRect();
@@ -1425,13 +1699,14 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      for (let i = 0; i < 34; i++) {
+      for (let i = 0; i < 42; i++) {
         dots.push({
           x: Math.random() * 800,
           y: Math.random() * 400,
-          vx: 0.35 + Math.random() * 0.45,
-          vy: (Math.random() - 0.5) * 0.25,
-          r: 1.4 + Math.random() * 1.4
+          vx: 0.42 + Math.random() * 0.55,
+          vy: (Math.random() - 0.5) * 0.3,
+          r: 1.5 + Math.random() * 1.5,
+          crossed: false
         });
       }
 
@@ -1447,42 +1722,90 @@
       resize();
 
       function tick() {
+        frame += 1;
         ctx.clearRect(0, 0, w, h);
-        const wallX = w * 0.68;
+        const wallX = w * 0.72;
+        const portalY = (pointer.active && Math.abs(pointer.x - wallX) < 170)
+          ? pointer.y
+          : h * 0.5 + Math.sin(frame * 0.018) * (h * 0.16);
+        const hasPortal = softMode || (pointer.active && Math.abs(pointer.x - wallX) < 120);
+        const portalRadius = softMode ? 54 + Math.sin(frame * 0.04) * 6 : 44;
 
-        // Draw subtle architectural vertical boundary line with soft gap near pointer
-        ctx.strokeStyle = "rgba(15, 15, 15, 0.22)";
-        ctx.lineWidth = 1;
-        ctx.setLineDash([4, 6]);
+        // Architectural vertical boundary line
+        ctx.strokeStyle = softMode ? "rgba(15, 15, 15, 0.24)" : "rgba(15, 15, 15, 0.42)";
+        ctx.lineWidth = softMode ? 1.2 : 2.0;
+        ctx.setLineDash(softMode ? [4, 6] : []);
         ctx.beginPath();
-        if (pointer.active && Math.abs(pointer.x - wallX) < 120) {
-          const gapTop = Math.max(0, pointer.y - 46);
-          const gapBot = Math.min(h, pointer.y + 46);
+        if (hasPortal) {
+          const gapTop = Math.max(0, portalY - portalRadius);
+          const gapBot = Math.min(h, portalY + portalRadius);
           ctx.moveTo(wallX, 0); ctx.lineTo(wallX, gapTop);
           ctx.moveTo(wallX, gapBot); ctx.lineTo(wallX, h);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // Soft elastic portal arcs
+          ctx.strokeStyle = "rgba(15, 15, 15, 0.18)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(wallX, portalY, portalRadius * 0.65, -Math.PI * 0.42, Math.PI * 0.42);
+          ctx.stroke();
         } else {
           ctx.moveTo(wallX, 0); ctx.lineTo(wallX, h);
+          ctx.stroke();
+          ctx.setLineDash([]);
         }
-        ctx.stroke();
-        ctx.setLineDash([]);
 
-        // Animate minimal flow dots interacting with the soft/hard boundary
+        // Expanding ink ripples when particles cross or bounce
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 0.9;
+          rp.a *= 0.93;
+          if (rp.a < 0.02) { ripples.splice(i, 1); continue; }
+          ctx.strokeStyle = `rgba(15, 15, 15, ${rp.a.toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Flow particles interacting with Hard Wall vs Soft Boundary
         for (let i = 0; i < dots.length; i++) {
           const d = dots[i];
+          if (hasPortal && d.x < wallX && d.x > wallX - 160 && d.vx > 0) {
+            d.vy += (portalY - d.y) * 0.0014;
+            d.vy *= 0.96;
+          }
           d.x += d.vx;
           d.y += d.vy;
 
-          const nearGap = pointer.active && Math.abs(pointer.x - wallX) < 120 && Math.abs(d.y - pointer.y) < 46;
+          const nearGap = hasPortal && Math.abs(d.y - portalY) < portalRadius;
           if (!nearGap && d.x > wallX - 8 && d.x < wallX + 6 && d.vx > 0) {
-            d.vx *= -0.85;
+            d.vx *= -0.88;
             d.x = wallX - 8;
+            if (ripples.length < 18 && Math.random() < 0.25) {
+              ripples.push({ x: wallX - 4, y: d.y, r: 2, a: 0.28 });
+            }
+          } else if (nearGap && !d.crossed && d.x >= wallX) {
+            d.crossed = true;
+            if (ripples.length < 18 && Math.random() < 0.45) {
+              ripples.push({ x: wallX, y: d.y, r: 3, a: 0.32 });
+            }
           }
-          if (d.x < 0) { d.x = 0; d.vx = Math.abs(d.vx) + 0.15; }
-          if (d.x > w) { d.x = 0; d.y = Math.random() * h; d.vx = 0.35 + Math.random() * 0.45; }
-          if (d.y < 10 || d.y > h - 10) d.vy *= -1;
-          if (Math.abs(d.vx) < 0.25) d.vx = d.vx >= 0 ? 0.35 : -0.35;
 
-          ctx.fillStyle = d.x > wallX ? "rgba(15, 15, 15, 0.45)" : "rgba(15, 15, 15, 0.28)";
+          if (d.x < 0) { d.x = 0; d.vx = Math.abs(d.vx) + 0.18; d.crossed = false; }
+          if (d.x > w) { d.x = 0; d.y = Math.random() * h; d.vx = 0.42 + Math.random() * 0.52; d.vy = (Math.random() - 0.5) * 0.3; d.crossed = false; }
+          if (d.y < 10 || d.y > h - 10) d.vy *= -1;
+          if (Math.abs(d.vx) < 0.28) d.vx = d.vx >= 0 ? 0.4 : -0.4;
+
+          // Subtle motion tail
+          ctx.strokeStyle = d.x > wallX ? "rgba(15, 15, 15, 0.24)" : "rgba(15, 15, 15, 0.14)";
+          ctx.lineWidth = d.r * 0.7;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - d.vx * 7, d.y - d.vy * 7);
+          ctx.stroke();
+
+          ctx.fillStyle = d.x > wallX ? "rgba(15, 15, 15, 0.55)" : "rgba(15, 15, 15, 0.30)";
           ctx.beginPath();
           ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
           ctx.fill();
@@ -1493,8 +1816,9 @@
       canvasRaf = requestAnimationFrame(tick);
     }
 
-    // ==================== CURSOR SPOTLIGHT & MAGNETIC BUTTONS ====================
+    // ==================== CURSOR SPOTLIGHT, MAGNETIC BUTTONS, RIPPLES, 3D TILT & SCROLL UX ====================
     function initMicroInteractions() {
+      // Spotlight on frosted cards
       document.addEventListener("pointermove", (e) => {
         const card = e.target.closest(".glass-card");
         if (card) {
@@ -1504,15 +1828,92 @@
         }
       });
 
+      // Magnetic buttons + click ink ripple
       document.querySelectorAll(".mag-btn").forEach(btn => {
         btn.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
           const r = btn.getBoundingClientRect();
-          const dx = (e.clientX - (r.left + r.width / 2)) * 0.14;
-          const dy = (e.clientY - (r.top + r.height / 2)) * 0.18;
+          const dx = (e.clientX - (r.left + r.width / 2)) * 0.12;
+          const dy = (e.clientY - (r.top + r.height / 2)) * 0.16;
           btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
         });
         btn.addEventListener("pointerleave", () => {
           btn.style.transform = "translate(0px, 0px)";
+        });
+        btn.addEventListener("click", (e) => {
+          const r = btn.getBoundingClientRect();
+          const wave = document.createElement("span");
+          const size = Math.max(r.width, r.height) * 0.6;
+          const isLight = btn.classList.contains("bg-white/88") || btn.classList.contains("bg-white/85") || btn.classList.contains("bg-white");
+          wave.className = "btn-ripple-wave" + (isLight ? " dark" : "");
+          wave.style.width = wave.style.height = size + "px";
+          wave.style.left = (e.clientX - r.left - size / 2) + "px";
+          wave.style.top = (e.clientY - r.top - size / 2) + "px";
+          btn.appendChild(wave);
+          setTimeout(() => wave.remove(), 580);
+        });
+      });
+
+      // Subtle 3D tilt on key research cards (desktop mouse only)
+      document.querySelectorAll(".tilt-card").forEach(card => {
+        card.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg) translateY(-2px)`;
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.transform = "";
+        });
+      });
+
+      // Reading scroll progress bar + back-to-top button
+      const progressBar = document.getElementById("scrollProgressBar");
+      const backTopBtn = document.getElementById("backToTopBtn");
+      function updateScrollUI() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        if (progressBar) progressBar.style.width = Math.min(100, (scrollTop / maxScroll) * 100).toFixed(1) + "%";
+        if (backTopBtn) backTopBtn.classList.toggle("hidden-btn", scrollTop < 260);
+      }
+      window.addEventListener("scroll", updateScrollUI, { passive: true });
+      if (backTopBtn) backTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      updateScrollUI();
+
+      // Count-up animation for Hero metrics
+      document.querySelectorAll("[data-countup]").forEach(el => {
+        const target = Number(el.dataset.countup) || 0;
+        if (!target) return;
+        const t0 = performance.now(), dur = 700;
+        function tickCount(now) {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.max(1, Math.round(target * eased));
+          if (p < 1) requestAnimationFrame(tickCount);
+        }
+        requestAnimationFrame(tickCount);
+      });
+
+      // Quick jumps from 3-party conflict cards
+      document.querySelectorAll("[data-quick-map]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetLayer = btn.dataset.quickMap;
+          switchTab("fieldlog");
+          setTimeout(() => {
+            const layerBtn = document.querySelector(`.fm-layer-btn[data-fmlayer="${targetLayer}"]`);
+            if (layerBtn) layerBtn.click();
+          }, 80);
+        });
+      });
+      document.querySelectorAll("[data-quick-role]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetRole = btn.dataset.quickRole;
+          switchTab("interactive");
+          setTimeout(() => {
+            const roleBtn = document.querySelector(`.rp-role-btn[data-rprole="${targetRole}"]`);
+            if (roleBtn) roleBtn.click();
+          }, 80);
         });
       });
     }
@@ -2242,15 +2643,15 @@
         if (u >= 0.96) {
           overlay.classList.remove("hidden-folded");
           pocketTrig.classList.remove("visible");
-          foldBtn.textContent = "收折成口袋卡";
+          foldBtn.textContent = "折纸";
           statusEl.textContent = fm.cleanMap
-            ? "纯净底图模式 · 无标注与动线遮挡"
-            : (fm.layer === "fieldpin" ? "标点模式 · 点卫星图任意位置标记现场" : "展开状态 · 点编号圆点在右侧看详情，底图无文字遮挡");
+            ? "纯净底图 · 拖拽平移，滚轮/双指缩放"
+            : (fm.layer === "fieldpin" ? "标点模式 · 点击地图任意位置标记现场" : "拖拽平移 · 滚轮/双指缩放 · 点击编号看详情");
         } else {
           overlay.classList.add("hidden-folded");
           pocketTrig.classList.toggle("visible", u <= 0.18);
-          foldBtn.textContent = u < 0.5 ? "展开活点地图" : "收折成口袋卡";
-          statusEl.textContent = u <= 0.18 ? "口袋折页状态 · 点击卡片或拖动滑杆展开" : "折纸过渡中 (" + Math.round(u*100) + "%)";
+          foldBtn.textContent = u < 0.5 ? "展开" : "折纸";
+          statusEl.textContent = u <= 0.18 ? "口袋折页状态 · 点击卡片展开" : "折纸过渡中 (" + Math.round(u*100) + "%)";
         }
       }
 
@@ -2329,6 +2730,7 @@
       function renderQuickList(pins) {
         const stdWrap = document.getElementById("fmStdListWrap");
         const fieldWrap = document.getElementById("fmFieldPinPanel");
+        const ql = document.getElementById("fmPinQuickList");
         if (fm.layer === "fieldpin") {
           stdWrap.classList.add("hidden"); fieldWrap.classList.remove("hidden");
           const uList = document.getElementById("fmUserPinList");
@@ -2346,21 +2748,29 @@
             });
             uList.appendChild(row);
           });
+          if (ql) {
+            ql.innerHTML = '<span class="text-[11px] text-[#71717a] py-1">标点模式：直接点击上方地图任意位置即可落点（支持缩放后精准标点）</span>';
+          }
           return;
         }
         stdWrap.classList.remove("hidden"); fieldWrap.classList.add("hidden");
-        document.getElementById("fmListHeading").textContent = FM_LAYERS[fm.layer].label + " · 编号对照";
-        document.getElementById("fmListCount").textContent = pins.length + " 个点";
-        const ql = document.getElementById("fmPinQuickList");
+        const activeIdx = Math.max(0, pins.findIndex(x => x.id === fm.activePinId));
+        const listCountEl = document.getElementById("fmListCount");
+        if (listCountEl) listCountEl.textContent = (activeIdx + 1) + " / " + pins.length;
+        if (!ql) return;
         ql.innerHTML = "";
         pins.forEach(p => {
           const act = p.id === fm.activePinId;
           const b = document.createElement("button");
           b.type = "button";
-          b.className = "w-full text-left px-2.5 py-1.5 rounded-lg border text-xs flex items-center justify-between gap-2 transition cursor-pointer " +
-            (act ? "bg-[#0f0f0f] text-white border-[#0f0f0f]" : "bg-[#f9f9f7] text-[#0f0f0f] border-black/10 hover:bg-white");
-          b.innerHTML = '<span class="truncate"><span class="font-mono-num mr-1.5 opacity-75">0' + p.num + '</span>' + p.title + '</span><span class="text-[10px] font-mono-num opacity-70 shrink-0">' + (p.kind === "core" ? "核心" : "参照") + '</span>';
-          b.addEventListener("click", () => { fm.activePinId = p.id; renderPins(); });
+          b.className = "shrink-0 px-2.5 py-1 rounded-full border text-[11px] flex items-center gap-1.5 transition cursor-pointer " +
+            (act ? "bg-[#0f0f0f] text-white border-[#0f0f0f] font-medium" : "bg-white/80 text-[#3f3f46] border-black/10 hover:border-black/30 hover:text-[#0f0f0f]");
+          b.innerHTML = '<span class="font-mono-num opacity-70">0' + p.num + '</span><span>' + p.title + '</span>';
+          b.addEventListener("click", () => {
+            fm.activePinId = p.id;
+            renderPins();
+            if (typeof window.__fmFocusPin === "function") window.__fmFocusPin(p);
+          });
           ql.appendChild(b);
         });
       }
@@ -2463,14 +2873,179 @@
         });
       }
 
+      // ==================== FREE PAN, ZOOM, PINCH, FULLSCREEN & FLOATING CARD ENGINE ====================
+      const canvasShell = document.getElementById("fm-canvas-shell");
+      const panZoomInner = document.getElementById("fm-panzoom-inner");
+      const zoomResetBtn = document.getElementById("fmZoomResetBtn");
+      const zoomInBtn = document.getElementById("fmZoomInBtn");
+      const zoomOutBtn = document.getElementById("fmZoomOutBtn");
+      const fullscreenBtn = document.getElementById("fmFullscreenBtn");
+      const floatingCard = document.getElementById("fmFloatingCard");
+      const cardBody = document.getElementById("fmCardBody");
+      const cardCollapseBtn = document.getElementById("fmCardCollapseBtn");
+      const satColorBtn = document.getElementById("fmSatColorToggleBtn");
+      const leafletMapEl = document.getElementById("fm-leaflet-map");
+
+      const cam = { scale: 1, tx: 0, ty: 0, dragging: false, moved: false, startX: 0, startY: 0, startTx: 0, startTy: 0 };
+      const activePointers = new Map();
+      let pinchStartDist = 0, pinchStartScale = 1;
+
+      function clampCam() {
+        const maxPanX = Math.max(80, (canvasShell.clientWidth * 0.55) * (cam.scale - 0.65));
+        const maxPanY = Math.max(80, (canvasShell.clientHeight * 0.55) * (cam.scale - 0.65));
+        cam.scale = Math.max(0.85, Math.min(3.2, cam.scale));
+        cam.tx = Math.max(-maxPanX, Math.min(maxPanX, cam.tx));
+        cam.ty = Math.max(-maxPanY, Math.min(maxPanY, cam.ty));
+      }
+
+      function applyCamera(smooth) {
+        clampCam();
+        panZoomInner.classList.toggle("smooth-cam", !!smooth);
+        panZoomInner.style.transform = `translate3d(${cam.tx.toFixed(1)}px, ${cam.ty.toFixed(1)}px, 0) scale(${cam.scale.toFixed(3)})`;
+        if (zoomResetBtn) zoomResetBtn.textContent = Math.round(cam.scale * 100) + "%";
+      }
+
+      function resetCamera(smooth) {
+        cam.scale = 1; cam.tx = 0; cam.ty = 0;
+        applyCamera(smooth);
+      }
+
+      function zoomBy(factor, clientX, clientY, smooth) {
+        const oldScale = cam.scale;
+        const nextScale = Math.max(0.85, Math.min(3.2, oldScale * factor));
+        if (clientX != null && clientY != null && canvasShell) {
+          const rect = canvasShell.getBoundingClientRect();
+          const cx = clientX - (rect.left + rect.width / 2);
+          const cy = clientY - (rect.top + rect.height / 2);
+          const ratio = nextScale / oldScale;
+          cam.tx = cx - (cx - cam.tx) * ratio;
+          cam.ty = cy - (cy - cam.ty) * ratio;
+        }
+        cam.scale = nextScale;
+        applyCamera(smooth);
+      }
+
+      window.__fmFocusPin = (pin) => {
+        if (!pin || fm.basemap === "leaflet" || fm.foldProgress < 0.96) return;
+        if (floatingCard && floatingCard.classList.contains("collapsed")) {
+          floatingCard.classList.remove("collapsed");
+          cardBody.classList.remove("hidden");
+          cardCollapseBtn.textContent = "−";
+        }
+        if (cam.scale > 1.05) {
+          const r = assembly.getBoundingClientRect();
+          const baseW = r.width / cam.scale;
+          const baseH = r.height / cam.scale;
+          cam.tx = -((pin.x - 50) / 100) * baseW * cam.scale * 0.85;
+          cam.ty = -((pin.y - 50) / 100) * baseH * cam.scale * 0.85;
+          applyCamera(true);
+        }
+      };
+
+      // Mouse wheel zoom
+      canvasShell.addEventListener("wheel", (e) => {
+        if (e.target.closest(".fm-floating-card")) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+        zoomBy(factor, e.clientX, e.clientY, false);
+      }, { passive: false });
+
+      // Double-click to zoom in or reset
+      canvasShell.addEventListener("dblclick", (e) => {
+        if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin, #fm-pocket-trigger")) return;
+        if (cam.scale > 1.7) resetCamera(true);
+        else zoomBy(1.65, e.clientX, e.clientY, true);
+      });
+
+      // Pointer drag-to-pan + 2-finger pinch-to-zoom
+      canvasShell.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin, #fm-pocket-trigger, button, input, select, textarea")) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        canvasShell.setPointerCapture(e.pointerId);
+        if (activePointers.size === 1) {
+          cam.dragging = true;
+          cam.moved = false;
+          cam.startX = e.clientX; cam.startY = e.clientY;
+          cam.startTx = cam.tx; cam.startTy = cam.ty;
+          canvasShell.classList.add("is-dragging");
+        } else if (activePointers.size === 2) {
+          cam.dragging = false;
+          const pts = Array.from(activePointers.values());
+          pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          pinchStartScale = cam.scale;
+        }
+      });
+
+      canvasShell.addEventListener("pointermove", (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2 && pinchStartDist > 10) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          cam.scale = Math.max(0.85, Math.min(3.2, pinchStartScale * (dist / pinchStartDist)));
+          applyCamera(false);
+          cam.moved = true;
+          return;
+        }
+        if (!cam.dragging) return;
+        const dx = e.clientX - cam.startX;
+        const dy = e.clientY - cam.startY;
+        if (Math.hypot(dx, dy) > 4) cam.moved = true;
+        cam.tx = cam.startTx + dx;
+        cam.ty = cam.startTy + dy;
+        applyCamera(false);
+      });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size === 0) {
+          cam.dragging = false;
+          canvasShell.classList.remove("is-dragging");
+        }
+      }
+      canvasShell.addEventListener("pointerup", endPointer);
+      canvasShell.addEventListener("pointercancel", endPointer);
+
+      if (zoomInBtn) zoomInBtn.addEventListener("click", () => zoomBy(1.28, null, null, true));
+      if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => zoomBy(1 / 1.28, null, null, true));
+      if (zoomResetBtn) zoomResetBtn.addEventListener("click", () => resetCamera(true));
+
+      // Collapsible Floating Card
+      if (cardCollapseBtn) {
+        cardCollapseBtn.addEventListener("click", () => {
+          const isCollapsed = floatingCard.classList.toggle("collapsed");
+          cardBody.classList.toggle("hidden", isCollapsed);
+          cardCollapseBtn.textContent = isCollapsed ? "+" : "−";
+        });
+      }
+
+      // Fullscreen toggle
+      if (fullscreenBtn) {
+        fullscreenBtn.addEventListener("click", () => {
+          const isFs = canvasShell.classList.toggle("fm-fullscreen");
+          fullscreenBtn.textContent = isFs ? "退出全屏" : "全屏";
+          setTimeout(() => { resizeCanvas(); drawTrails(); }, 60);
+        });
+      }
+
+      // Leaflet monochrome / full-color satellite toggle
+      if (satColorBtn && leafletMapEl) {
+        satColorBtn.addEventListener("click", () => {
+          const isMono = leafletMapEl.classList.toggle("sat-mono");
+          satColorBtn.textContent = isMono ? "切换彩色实景" : "切换黑白底图";
+        });
+      }
+
       function setBasemap(mode) {
         fm.basemap = mode;
         document.querySelectorAll(".fm-basemap-btn").forEach(b => {
           const act = b.getAttribute("data-fmbasemap") === mode;
-          b.className = "fm-basemap-btn px-2 py-1 rounded text-[11px] font-medium cursor-pointer " +
-            (act ? "bg-[#0f0f0f] text-white" : "bg-white/80 border border-black/15 text-[#0f0f0f]");
+          b.className = "fm-basemap-btn px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer " +
+            (act ? "bg-[#0f0f0f] text-white" : "text-[#525252] hover:text-[#0f0f0f]");
         });
         if (mode === "leaflet") {
+          canvasShell.classList.remove("fm-fullscreen");
+          if (fullscreenBtn) fullscreenBtn.textContent = "全屏";
           stageWrap.style.display = "none"; leafletWrap.style.display = "block"; ensureLeaflet();
         } else {
           leafletWrap.style.display = "none"; stageWrap.style.display = "block";
@@ -2482,6 +3057,7 @@
       document.querySelectorAll(".fm-layer-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           fm.layer = btn.getAttribute("data-fmlayer");
+          canvasShell.classList.toggle("is-pinmode", fm.layer === "fieldpin");
           document.querySelectorAll(".fm-layer-btn").forEach(b => {
             const act = b.getAttribute("data-fmlayer") === fm.layer;
             b.className = "fm-layer-btn px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer " +
@@ -2489,8 +3065,11 @@
           });
           const pins = getPins();
           fm.activePinId = pins.length ? pins[0].id : null;
-          if (fm.cleanMap) { fm.cleanMap = false; overlay.classList.remove("clean-map"); cleanBtn.textContent = "纯净底图"; }
+          if (fm.cleanMap) { fm.cleanMap = false; overlay.classList.remove("clean-map"); cleanBtn.textContent = "纯净"; }
           if (fm.foldProgress < 0.96 && fm.basemap !== "leaflet") animateFoldTo(1.0, 620);
+          if (floatingCard && floatingCard.classList.contains("collapsed")) {
+            floatingCard.classList.remove("collapsed"); cardBody.classList.remove("hidden"); cardCollapseBtn.textContent = "−";
+          }
           renderPins(); drawTrails(); syncLeaflet();
         });
       });
@@ -2502,38 +3081,55 @@
 
       foldBtn.addEventListener("click", () => {
         if (fm.basemap === "leaflet") setBasemap("paper");
-        animateFoldTo(fm.foldProgress > 0.5 ? 0.0 : 1.0, 800);
+        if (cam.scale > 1.05) resetCamera(true);
+        animateFoldTo(fm.foldProgress > 0.5 ? 0.0 : 1.0, 760);
       });
-      pocketTrig.addEventListener("click", () => animateFoldTo(1.0, 800));
+      pocketTrig.addEventListener("click", () => animateFoldTo(1.0, 760));
       foldRange.addEventListener("input", (e) => { if (foldRaf) cancelAnimationFrame(foldRaf); applyFold(Number(e.target.value) / 100); });
 
       cleanBtn.addEventListener("click", () => {
         fm.cleanMap = !fm.cleanMap;
         overlay.classList.toggle("clean-map", fm.cleanMap);
-        cleanBtn.textContent = fm.cleanMap ? "显示编号点" : "纯净底图";
+        cleanBtn.textContent = fm.cleanMap ? "显点" : "纯净";
         applyFold(fm.foldProgress);
       });
 
       tiltBtn.addEventListener("click", () => {
         fm.isDeskTilt = !fm.isDeskTilt;
         tiltWrap.classList.toggle("desk-tilt", fm.isDeskTilt);
-        tiltBtn.textContent = fm.isDeskTilt ? "垂直俯视" : "桌案斜视";
+        tiltBtn.textContent = fm.isDeskTilt ? "俯视" : "3D斜视";
       });
 
       motionBtn.addEventListener("click", () => {
         fm.motionPlaying = !fm.motionPlaying;
-        motionBtn.textContent = fm.motionPlaying ? "暂停脚印" : "播放脚印";
+        motionBtn.textContent = fm.motionPlaying ? "动线" : "已停";
       });
 
-      document.getElementById("fmPrevPinBtn").addEventListener("click", () => {
+      function stepPin(dir) {
         const pins = getPins(); if (!pins.length) return;
         const i = pins.findIndex(x => x.id === fm.activePinId);
-        fm.activePinId = pins[(i - 1 + pins.length) % pins.length].id; renderPins();
-      });
-      document.getElementById("fmNextPinBtn").addEventListener("click", () => {
-        const pins = getPins(); if (!pins.length) return;
-        const i = pins.findIndex(x => x.id === fm.activePinId);
-        fm.activePinId = pins[(i + 1) % pins.length].id; renderPins();
+        const nextPin = pins[(i + dir + pins.length) % pins.length];
+        fm.activePinId = nextPin.id;
+        renderPins();
+        window.__fmFocusPin(nextPin);
+      }
+      document.getElementById("fmPrevPinBtn").addEventListener("click", () => stepPin(-1));
+      document.getElementById("fmNextPinBtn").addEventListener("click", () => stepPin(1));
+
+      // Keyboard shortcuts for effortless desktop exploration
+      document.addEventListener("keydown", (e) => {
+        if (state.activeTab !== "fieldlog") return;
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (e.key === "ArrowRight") { e.preventDefault(); stepPin(1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); stepPin(-1); }
+        else if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomBy(1.25, null, null, true); }
+        else if (e.key === "-") { e.preventDefault(); zoomBy(1 / 1.25, null, null, true); }
+        else if (e.key === "0") { e.preventDefault(); resetCamera(true); }
+        else if (e.key === "Escape" && canvasShell.classList.contains("fm-fullscreen")) {
+          canvasShell.classList.remove("fm-fullscreen");
+          if (fullscreenBtn) fullscreenBtn.textContent = "全屏";
+          setTimeout(() => { resizeCanvas(); drawTrails(); }, 60);
+        }
       });
 
       overlay.addEventListener("mousemove", (e) => {
@@ -2543,6 +3139,7 @@
       });
 
       overlay.addEventListener("click", (e) => {
+        if (cam.moved) { cam.moved = false; return; }
         if (fm.layer !== "fieldpin" || fm.foldProgress < 0.96 || fm.cleanMap) return;
         if (e.target.closest(".fm-pin")) return;
         const r = overlay.getBoundingClientRect();
@@ -2554,7 +3151,7 @@
       });
 
       document.getElementById("fmSavePinBtn").addEventListener("click", () => {
-        if (!fm.draftPoint) { showToast("请先点击左侧卫星地图选定位置"); return; }
+        if (!fm.draftPoint) { showToast("请先点击地图选定位置"); return; }
         const note = document.getElementById("fmPinNoteInput").value.trim();
         if (!note) { showToast("请写一句现场观察"); return; }
         const item = { id: "u-" + Date.now(), cat: document.getElementById("fmPinCatInput").value, x: fm.draftPoint.x, y: fm.draftPoint.y, note, time: "刚刚" };
@@ -2587,13 +3184,14 @@
           if (!fm.hasEnteredOnce) {
             fm.hasEnteredOnce = true;
             applyFold(0.28);
-            setTimeout(() => animateFoldTo(1.0, 880), 80);
+            setTimeout(() => animateFoldTo(1.0, 820), 80);
           }
         }, 40);
       };
 
       renderPins();
       applyFold(1.0);
+      applyCamera(false);
       loop();
     }
 
