@@ -71,28 +71,32 @@ function initFoldableCampusMap() {
         fm.foldProgress = u;
         foldRange.value = Math.round(u * 100);
         foldPct.textContent = Math.round(u * 100) + "%";
-        const ease = t => t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2;
+        const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         const a1 = -176 * (1 - ease(clamp01((u - 0.36) / 0.64)));
         const a2 =  176 * (1 - ease(clamp01((u - 0.18) / 0.54)));
         const a3 = -176 * (1 - ease(clamp01(u / 0.50)));
         p1.style.transform = "rotateY(" + a1.toFixed(2) + "deg)";
         p2.style.transform = "rotateY(" + a2.toFixed(2) + "deg)";
         p3.style.transform = "rotateY(" + a3.toFixed(2) + "deg)";
+
+        const lift = Math.sin(u * Math.PI);
         const shiftX = (1 - ease(u)) * 37.5;
-        const sc = 0.88 + 0.12 * ease(u);
-        assembly.style.transform = "translateX(" + shiftX.toFixed(2) + "%) scale(" + sc.toFixed(3) + ")";
+        const sc = 0.87 + 0.13 * ease(u);
+        const pitch = lift * 7.5;
+        assembly.style.transform = "translateX(" + shiftX.toFixed(2) + "%) scale(" + sc.toFixed(3) + ") rotateX(" + pitch.toFixed(2) + "deg)";
+        assembly.style.filter = "drop-shadow(0 " + (8 + lift * 18).toFixed(1) + "px " + (14 + lift * 22).toFixed(1) + "px rgba(0,0,0," + (0.08 + lift * 0.16).toFixed(2) + "))";
 
         const s1 = Math.sin(Math.abs(a1) * Math.PI / 180);
         const s2 = Math.sin(Math.abs(a2) * Math.PI / 180);
         const s3 = Math.sin(Math.abs(a3) * Math.PI / 180);
-        shades[0].style.background = "linear-gradient(90deg, transparent 40%, rgba(0,0,0," + (s1*0.28).toFixed(3) + ") 100%)";
-        shades[0].style.opacity = s1 > 0.01 ? 1 : 0; dithers[0].style.opacity = (s1*0.22).toFixed(3);
-        shades[1].style.background = "linear-gradient(90deg, rgba(0,0,0," + (s1*0.36).toFixed(3) + ") 0%, rgba(255,255,255," + (s2*0.12).toFixed(3) + ") 100%)";
-        shades[1].style.opacity = (s1+s2) > 0.01 ? 1 : 0; dithers[1].style.opacity = (Math.max(s1,s2)*0.34).toFixed(3);
-        shades[2].style.background = "linear-gradient(90deg, rgba(0,0,0," + (s2*0.34).toFixed(3) + ") 0%, rgba(0,0,0," + (s3*0.22).toFixed(3) + ") 100%)";
-        shades[2].style.opacity = (s2+s3) > 0.01 ? 1 : 0; dithers[2].style.opacity = (Math.max(s2,s3)*0.32).toFixed(3);
-        shades[3].style.background = "linear-gradient(90deg, rgba(0,0,0," + (s3*0.38).toFixed(3) + ") 0%, transparent 80%)";
-        shades[3].style.opacity = s3 > 0.01 ? 1 : 0; dithers[3].style.opacity = (s3*0.30).toFixed(3);
+        shades[0].style.background = "linear-gradient(90deg, rgba(255,255,255," + (s1 * 0.08).toFixed(3) + ") 0%, transparent 42%, rgba(0,0,0," + (s1 * 0.34).toFixed(3) + ") 100%)";
+        shades[0].style.opacity = s1 > 0.01 ? 1 : 0; dithers[0].style.opacity = (s1 * 0.24).toFixed(3);
+        shades[1].style.background = "linear-gradient(90deg, rgba(0,0,0," + (s1 * 0.42).toFixed(3) + ") 0%, rgba(255,255,255," + (s2 * 0.18).toFixed(3) + ") 100%)";
+        shades[1].style.opacity = (s1 + s2) > 0.01 ? 1 : 0; dithers[1].style.opacity = (Math.max(s1, s2) * 0.36).toFixed(3);
+        shades[2].style.background = "linear-gradient(90deg, rgba(0,0,0," + (s2 * 0.38).toFixed(3) + ") 0%, rgba(255,255,255," + (s2 * 0.08).toFixed(3) + ") 50%, rgba(0,0,0," + (s3 * 0.28).toFixed(3) + ") 100%)";
+        shades[2].style.opacity = (s2 + s3) > 0.01 ? 1 : 0; dithers[2].style.opacity = (Math.max(s2, s3) * 0.34).toFixed(3);
+        shades[3].style.background = "linear-gradient(90deg, rgba(0,0,0," + (s3 * 0.42).toFixed(3) + ") 0%, rgba(255,255,255," + (s3 * 0.10).toFixed(3) + ") 85%)";
+        shades[3].style.opacity = s3 > 0.01 ? 1 : 0; dithers[3].style.opacity = (s3 * 0.32).toFixed(3);
 
         if (u >= 0.96) {
           overlay.classList.remove("hidden-folded");
@@ -105,16 +109,17 @@ function initFoldableCampusMap() {
           overlay.classList.add("hidden-folded");
           pocketTrig.classList.toggle("visible", u <= 0.18);
           foldBtn.textContent = u < 0.5 ? "展开" : "折纸";
-          statusEl.textContent = u <= 0.18 ? "点击卡片展开" : "折纸 " + Math.round(u*100) + "%";
+          statusEl.textContent = u <= 0.18 ? "点击卡片展开" : "折纸 " + Math.round(u * 100) + "%";
         }
       }
 
       function animateFoldTo(target, dur) {
         if (foldRaf) cancelAnimationFrame(foldRaf);
-        const start = fm.foldProgress, t0 = performance.now(), ms = dur || 760;
+        const start = fm.foldProgress, t0 = performance.now(), ms = dur || 820;
         function step(now) {
           const p = clamp01((now - t0) / ms);
-          applyFold(start + (target - start) * (1 - Math.pow(1 - p, 3)));
+          const eased = 1 - Math.pow(1 - p, 4);
+          applyFold(start + (target - start) * eased);
           if (p < 1) foldRaf = requestAnimationFrame(step); else foldRaf = null;
         }
         foldRaf = requestAnimationFrame(step);
@@ -352,11 +357,59 @@ function initFoldableCampusMap() {
         cam.ty = Math.max(-maxPanY, Math.min(maxPanY, cam.ty));
       }
 
+      const scaleLineEl = document.getElementById("fmScaleLine");
+      const scaleLabelEl = document.getElementById("fmScaleLabel");
+      const legendPillEl = document.getElementById("fmLegendPill");
+
+      const LAYER_LEGENDS = {
+        grayzone: [
+          { sym: '<span class="inline-block w-2 h-2 rounded-full bg-[#111111]"></span>', text: "灰区实测点" },
+          { sym: '<span class="inline-block w-4 border-t-[1.5px] border-dashed border-[#111111]"></span>', text: "2m 北渠红线" }
+        ],
+        flows: [
+          { sym: '<span class="inline-block w-4 border-t-[2px] border-dashed border-[#111111]"></span>', text: "骑手脉冲线" },
+          { sym: '<span class="inline-block w-4 h-[3px] border-y border-[#111111]"></span>', text: "安保巡查线" },
+          { sym: '<span class="inline-block w-2 h-2 rounded-full bg-[#111111]/60"></span>', text: "步行脚印" }
+        ],
+        softborder: [
+          { sym: '<span class="inline-block w-2 h-2 rounded-full bg-[#111111]"></span>', text: "三级驿站节点" },
+          { sym: '<span class="inline-block w-4 border-t-[1.5px] border-dotted border-[#111111]"></span>', text: "接驳慢行环" }
+        ],
+        fieldpin: [
+          { sym: '<span class="inline-block w-2.5 h-2.5 rounded-[3px] bg-[#111111]"></span>', text: "点击地图任意处落点" }
+        ]
+      };
+
+      function renderLayerLegend() {
+        if (!legendPillEl) return;
+        const items = LAYER_LEGENDS[fm.layer] || LAYER_LEGENDS.grayzone;
+        legendPillEl.innerHTML = items.map(it =>
+          '<span class="inline-flex items-center gap-1.5">' + it.sym + '<span>' + it.text + '</span></span>'
+        ).join('<span class="text-black/15">·</span>');
+      }
+
+      function updateScaleBar() {
+        if (!scaleLineEl || !scaleLabelEl) return;
+        const basePx = assembly.offsetWidth || 680;
+        const metersPerPx = 764 / Math.max(100, basePx * cam.scale);
+        const steps = [25, 50, 100, 150, 200, 300];
+        let best = 100;
+        for (let i = 0; i < steps.length; i++) {
+          const px = steps[i] / metersPerPx;
+          if (px >= 34 && px <= 88) { best = steps[i]; break; }
+          if (px < 34) best = steps[Math.min(i + 1, steps.length - 1)];
+        }
+        const widthPx = Math.max(28, Math.min(92, Math.round(best / metersPerPx)));
+        scaleLineEl.style.width = widthPx + "px";
+        scaleLabelEl.textContent = best + "m";
+      }
+
       function applyCamera(smooth) {
         clampCam();
         panZoomInner.classList.toggle("smooth-cam", !!smooth);
         panZoomInner.style.transform = `translate3d(${cam.tx.toFixed(1)}px, ${cam.ty.toFixed(1)}px, 0) scale(${cam.scale.toFixed(3)})`;
         if (zoomResetBtn) zoomResetBtn.textContent = Math.round(cam.scale * 100) + "%";
+        updateScaleBar();
       }
 
       function resetCamera(smooth) {
@@ -524,7 +577,7 @@ function initFoldableCampusMap() {
           if (floatingCard && floatingCard.classList.contains("collapsed")) {
             floatingCard.classList.remove("collapsed"); cardBody.classList.remove("hidden"); cardCollapseBtn.textContent = "−";
           }
-          renderPins(); drawTrails(); syncLeaflet();
+          renderPins(); renderLayerLegend(); drawTrails(); syncLeaflet();
         });
       });
 
@@ -536,9 +589,9 @@ function initFoldableCampusMap() {
       foldBtn.addEventListener("click", () => {
         if (fm.basemap === "leaflet") setBasemap("paper");
         if (cam.scale > 1.05) resetCamera(true);
-        animateFoldTo(fm.foldProgress > 0.5 ? 0.0 : 1.0, 760);
+        animateFoldTo(fm.foldProgress > 0.5 ? 0.0 : 1.0, 820);
       });
-      pocketTrig.addEventListener("click", () => animateFoldTo(1.0, 760));
+      pocketTrig.addEventListener("click", () => animateFoldTo(1.0, 820));
       foldRange.addEventListener("input", (e) => { if (foldRaf) cancelAnimationFrame(foldRaf); applyFold(Number(e.target.value) / 100); });
 
       cleanBtn.addEventListener("click", () => {
@@ -582,7 +635,7 @@ function initFoldableCampusMap() {
         else if (e.key === "Escape" && canvasShell.classList.contains("fm-fullscreen")) {
           canvasShell.classList.remove("fm-fullscreen");
           if (fullscreenBtn) fullscreenBtn.textContent = "全屏";
-          setTimeout(() => { resizeCanvas(); drawTrails(); }, 60);
+          setTimeout(() => { resizeCanvas(); drawTrails(); updateScaleBar(); }, 60);
         }
       });
 
@@ -629,21 +682,23 @@ function initFoldableCampusMap() {
         showToast("已复制现场标点 JSON");
       });
 
-      window.addEventListener("resize", () => { resizeCanvas(); drawTrails(); });
+      window.addEventListener("resize", () => { resizeCanvas(); drawTrails(); updateScaleBar(); });
 
       window.__onEnterFieldlogMap = () => {
         setTimeout(() => {
           resizeCanvas();
           drawTrails();
+          updateScaleBar();
           if (!fm.hasEnteredOnce) {
             fm.hasEnteredOnce = true;
-            applyFold(0.28);
-            setTimeout(() => animateFoldTo(1.0, 820), 80);
+            applyFold(0.22);
+            setTimeout(() => animateFoldTo(1.0, 900), 80);
           }
         }, 40);
       };
 
       renderPins();
+      renderLayerLegend();
       applyFold(1.0);
       applyCamera(false);
       loop();

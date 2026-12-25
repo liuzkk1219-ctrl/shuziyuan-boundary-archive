@@ -240,22 +240,104 @@ a, button, input, select, textarea, .entry-tile {
   .group:hover .arrow-circle { transform: translate(2px, -2px); }
 }
 
-/* Kinetic Apple-Smooth Transitions */
+/* Cross-page & Directional View Transitions */
+@keyframes pageFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+body {
+  animation: pageFadeIn 0.32s var(--ease-apple) both;
+}
+
 @keyframes revealUp {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
 .reveal { animation: revealUp 0.52s var(--ease-apple) both; }
 .reveal-d1 { animation-delay: 0.05s; }
 .reveal-d2 { animation-delay: 0.11s; }
 .reveal-d3 { animation-delay: 0.17s; }
 
+@keyframes viewSlideFromRight {
+  from { opacity: 0; transform: translateX(18px) scale(0.996); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes viewSlideFromLeft {
+  from { opacity: 0; transform: translateX(-18px) scale(0.996); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
 @keyframes viewFadeIn {
   from { opacity: 0; transform: translateY(10px) scale(0.996); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .view-enter { animation: viewFadeIn 0.38s var(--ease-apple) both; }
+.view-slide-right { animation: viewSlideFromRight 0.4s var(--ease-apple) both; }
+.view-slide-left { animation: viewSlideFromLeft 0.4s var(--ease-apple) both; }
+
+::view-transition-old(root) {
+  animation: 180ms cubic-bezier(0.4, 0, 1, 1) both fade-out;
+}
+::view-transition-new(root) {
+  animation: 280ms var(--ease-apple) both fade-in;
+}
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Role-Play Choice Cards & Animated Feedback */
+.rp-opt-btn {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.24s var(--ease-apple), border-color 0.24s ease, box-shadow 0.28s ease;
+}
+.rp-opt-btn .rp-code {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: #f2f2f5;
+  color: #111111;
+  transition: background-color 0.22s ease, color 0.22s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rp-opt-btn:hover {
+    transform: translateX(4px);
+    border-color: rgba(17, 17, 17, 0.24);
+    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+  }
+  .rp-opt-btn:hover .rp-code {
+    background: #111111;
+    color: #ffffff;
+    transform: scale(1.06);
+  }
+}
+.rp-opt-btn.is-chosen {
+  background: #111111 !important;
+  color: #ffffff !important;
+  border-color: #111111 !important;
+  transform: scale(0.985) !important;
+}
+.rp-opt-btn.is-chosen .rp-code {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+.rp-opt-btn.is-chosen .rp-sub {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+@keyframes rpFeedbackPop {
+  0% { opacity: 0.4; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.rp-feedback-pop {
+  animation: rpFeedbackPop 0.34s var(--ease-apple) both;
+}
+
+.rp-ring-progress {
+  transition: stroke-dashoffset 0.9s var(--ease-apple);
+}
 
 /* Sliding Nav Indicator */
 .nav-wrap { position: relative; }
@@ -297,12 +379,12 @@ a, button, input, select, textarea, .entry-tile {
 
 /* Meters & Pop Animations */
 .stage-bar { transition: left 0.36s var(--ease-apple); }
-.meter-fill { transition: width 0.55s var(--ease-apple); }
+.meter-fill { transition: width 0.62s var(--ease-apple); }
 @keyframes popBadge {
-  0% { opacity: 0; transform: translateY(4px) scale(0.92); }
+  0% { opacity: 0; transform: translateY(5px) scale(0.88); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
-.delta-pop { animation: popBadge 0.3s var(--ease-apple) forwards; }
+.delta-pop { animation: popBadge 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 .toast-enter { animation: revealUp 0.26s var(--ease-apple) forwards; }
 
 @keyframes softBreathe {

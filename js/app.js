@@ -86,48 +86,70 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       document.getElementById("savedCountBadge").textContent = state.savedIds.length;
     }
 
-    const VALID_TABS = ["overview", "archive", "fieldlog", "interactive", "suggestions"];
+    const VALID_TABS = ["overview", "fieldlog", "archive", "interactive", "suggestions"];
 
     function switchTab(tabName, opts) {
       if (!VALID_TABS.includes(tabName)) tabName = "overview";
+      const prevTab = state.activeTab;
+      const prevIdx = VALID_TABS.indexOf(prevTab);
+      const nextIdx = VALID_TABS.indexOf(tabName);
+      const dirClass = prevTab === tabName
+        ? "view-enter"
+        : (nextIdx > prevIdx ? "view-slide-right" : "view-slide-left");
+
       state.activeTab = tabName;
-      VALID_TABS.forEach(t => {
-        const sec = document.getElementById("view-" + t);
-        if (!sec) return;
-        const isTarget = t === tabName;
-        sec.classList.toggle("hidden", !isTarget);
-        if (isTarget) {
-          sec.classList.remove("view-enter");
-          void sec.offsetWidth;
-          sec.classList.add("view-enter");
+
+      const applyDomSwitch = () => {
+        VALID_TABS.forEach(t => {
+          const sec = document.getElementById("view-" + t);
+          if (!sec) return;
+          const isTarget = t === tabName;
+          sec.classList.toggle("hidden", !isTarget);
+          sec.classList.remove("view-enter", "view-slide-right", "view-slide-left");
+          if (isTarget) {
+            void sec.offsetWidth;
+            sec.classList.add(dirClass);
+          }
+        });
+        document.querySelectorAll("#desktopNav .tab-btn").forEach(btn => {
+          const act = btn.dataset.tab === tabName;
+          btn.classList.toggle("active", act);
+          btn.classList.toggle("text-[#111111]", act);
+          btn.classList.toggle("font-semibold", act);
+          btn.classList.toggle("text-[#86868b]", !act);
+          if (act) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
+        });
+        document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
+          const act = btn.dataset.tab === tabName;
+          btn.classList.toggle("bg-[#f5f5f7]", act);
+          btn.classList.toggle("font-semibold", act);
+          btn.classList.toggle("text-[#111111]", act);
+          btn.classList.toggle("text-[#424245]", !act);
+        });
+        document.querySelectorAll("#mobileBottomNav .mb-tab-btn").forEach(btn => {
+          const act = btn.dataset.tab === tabName;
+          btn.classList.toggle("active", act);
+          if (act) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
+        });
+        const mobileNav = document.getElementById("mobileNav");
+        if (mobileNav) mobileNav.classList.add("hidden");
+        requestAnimationFrame(updateNavGlide);
+        if (tabName === "fieldlog" && typeof window.__onEnterFieldlogMap === "function") {
+          window.__onEnterFieldlogMap();
         }
-      });
-      document.querySelectorAll("#desktopNav .tab-btn").forEach(btn => {
-        const act = btn.dataset.tab === tabName;
-        btn.classList.toggle("active", act);
-        btn.classList.toggle("text-[#0f0f0f]", act);
-        btn.classList.toggle("font-semibold", act);
-        btn.classList.toggle("text-[#71717a]", !act);
-        if (act) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
-      });
-      document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
-        const act = btn.dataset.tab === tabName;
-        btn.classList.toggle("bg-[#f5f5f7]", act);
-        btn.classList.toggle("font-semibold", act);
-        btn.classList.toggle("text-[#111111]", act);
-        btn.classList.toggle("text-[#424245]", !act);
-      });
-      document.querySelectorAll("#mobileBottomNav .mb-tab-btn").forEach(btn => {
-        const act = btn.dataset.tab === tabName;
-        btn.classList.toggle("active", act);
-        if (act) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
-      });
-      const mobileNav = document.getElementById("mobileNav");
-      if (mobileNav) mobileNav.classList.add("hidden");
-      requestAnimationFrame(updateNavGlide);
-      if (tabName === "fieldlog" && typeof window.__onEnterFieldlogMap === "function") {
-        window.__onEnterFieldlogMap();
+      };
+
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (typeof document.startViewTransition === "function" && !prefersReduced && prevTab !== tabName && !(opts && opts.fromHash)) {
+        try {
+          document.startViewTransition(applyDomSwitch);
+        } catch (e) {
+          applyDomSwitch();
+        }
+      } else {
+        applyDomSwitch();
       }
+
       if (!(opts && opts.fromHash)) {
         const nextHash = "#" + tabName;
         if (window.location.hash !== nextHash) {
@@ -445,7 +467,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
     function renderRolePlay() {
       document.querySelectorAll(".rp-role-btn").forEach(btn => {
         const act = btn.dataset.rprole === state.rp.role;
-        btn.className = "rp-role-btn px-3 py-1.5 rounded-lg text-xs transition " + (act ? "font-semibold bg-[#0f0f0f] text-white" : "font-medium bg-white/80 border border-black/10 text-[#525252] hover:text-[#0f0f0f]");
+        btn.className = "rp-role-btn pressable px-3.5 py-1.5 rounded-full text-xs transition cursor-pointer " + (act ? "font-semibold bg-[#111111] text-white shadow-sm" : "font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed]");
       });
 
       document.getElementById("rpMeters").innerHTML = renderMetersHtml(state.rp.scores, state.rp.lastDelta);
@@ -453,11 +475,13 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       const stage = document.getElementById("rpStageContainer");
       const badge = document.getElementById("rpRoundBadge");
 
-      const dots = list.map((_, i) => `<span class="h-0.5 flex-1 transition-colors duration-300 ${i <= state.rp.round ? "bg-[#0f0f0f]" : "bg-black/15"}"></span>`).join("");
+      const dots = list.map((_, i) => `<span class="h-1 flex-1 rounded-full transition-all duration-300 ${i <= state.rp.round ? "bg-[#111111]" : "bg-black/10"}"></span>`).join("");
 
       if (state.rp.round >= list.length) {
         badge.textContent = "完成";
         const avg = Math.round((state.rp.scores.safety + state.rp.scores.rider + state.rp.scores.student + state.rp.scores.eco) / 4);
+        const circ = 213.6;
+        const targetOffset = (circ * (1 - Math.max(0, Math.min(100, avg)) / 100)).toFixed(1);
         let persona = "软边界平衡派";
         let summary = "你在安全、骑手时间、学生方便和树林保护之间找到了平衡。";
         if (state.rp.scores.safety >= 72 && state.rp.scores.rider < 55) {
@@ -472,37 +496,57 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         }
 
         stage.innerHTML = `
-          <div class="flex gap-1.5">${dots}</div>
-          <div class="glass-dark rounded-xl text-white p-5 sm:p-6 space-y-3 reveal">
-            <div class="font-mono-num text-[11px] text-neutral-400">RESULT / 平衡分 ${avg}</div>
-            <h3 class="font-editorial text-xl font-bold">${persona}</h3>
-            <p class="text-sm text-neutral-300 leading-relaxed">${summary}</p>
-            <div class="pt-2 flex flex-wrap gap-2">
-              <button id="rpToSugBtn" type="button" class="px-4 py-2 rounded-lg bg-white text-[#0f0f0f] text-xs font-semibold hover:bg-neutral-200 transition">发到「建言献策」→</button>
-              <button id="rpSwitchSandboxBtn" type="button" class="px-4 py-2 rounded-lg border border-white/25 text-white text-xs hover:bg-white/10 transition">试试「策略沙盘」</button>
+          <div class="flex gap-2">${dots}</div>
+          <div class="glass-dark rounded-3xl text-white p-6 sm:p-7 space-y-5 reveal">
+            <div class="flex items-center gap-5">
+              <div class="relative w-20 h-20 shrink-0">
+                <svg viewBox="0 0 80 80" class="w-full h-full -rotate-90">
+                  <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="5"/>
+                  <circle id="rpScoreRing" cx="40" cy="40" r="34" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" class="rp-ring-progress"/>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span class="font-mono-num text-xl font-bold leading-none">${avg}</span>
+                  <span class="text-[9px] text-white/55 tracking-wider mt-0.5">平衡分</span>
+                </div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-mono-num text-[10px] text-white/55 uppercase tracking-widest">VERDICT / 推演结论</div>
+                <h3 class="font-editorial text-xl sm:text-2xl font-bold mt-1">${persona}</h3>
+                <p class="text-xs sm:text-sm text-white/75 leading-relaxed mt-1.5">${summary}</p>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-white/10 flex flex-wrap gap-2.5">
+              <button id="rpToSugBtn" type="button" class="pressable px-5 py-2.5 rounded-full bg-white text-[#111111] text-xs font-semibold hover:bg-neutral-200 transition cursor-pointer">发到「建言献策」→</button>
+              <button id="rpSwitchSandboxBtn" type="button" class="pressable px-5 py-2.5 rounded-full border border-white/25 text-white text-xs hover:bg-white/10 transition cursor-pointer">试试「策略沙盘」</button>
             </div>
           </div>
         `;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const ring = document.getElementById("rpScoreRing");
+            if (ring) ring.style.strokeDashoffset = targetOffset;
+          });
+        });
         return;
       }
 
       badge.textContent = `${state.rp.round + 1} / ${list.length}`;
       const cur = list[state.rp.round];
       stage.innerHTML = `
-        <div class="flex gap-1.5">${dots}</div>
+        <div class="flex gap-2">${dots}</div>
         <div class="py-1 reveal">
-          <div class="font-mono-num text-[11px] text-[#71717a] mb-1">${escapeHtml(cur.tag)}</div>
-          <h3 class="font-editorial text-lg font-bold text-[#0f0f0f] leading-snug">${escapeHtml(cur.title)}</h3>
+          <div class="font-mono-num text-[11px] text-[#86868b] tracking-wider mb-1">${escapeHtml(cur.tag)}</div>
+          <h3 class="font-editorial text-lg sm:text-xl font-bold text-[#111111] leading-snug">${escapeHtml(cur.title)}</h3>
         </div>
-        <div class="space-y-2 reveal reveal-d1">
+        <div class="space-y-2.5">
           ${cur.options.map((opt, idx) => `
-            <button type="button" data-rpopt="${idx}" class="rp-opt-btn w-full text-left p-3.5 rounded-xl border border-black/12 bg-white/80 hover:border-[#0f0f0f] hover:bg-white hover:translate-x-1 transition-all duration-200 flex items-center gap-3">
-              <span class="font-mono-num w-7 h-7 rounded-md border border-black/15 flex items-center justify-center text-xs font-bold text-[#0f0f0f] shrink-0">${opt.code}</span>
+            <button type="button" data-rpopt="${idx}" class="rp-opt-btn pressable w-full text-left p-4 flex items-center gap-3.5 cursor-pointer reveal" style="animation-delay:${(idx * 0.055).toFixed(3)}s">
+              <span class="rp-code font-mono-num flex items-center justify-center text-xs font-bold shrink-0">${opt.code}</span>
               <div class="min-w-0 flex-1">
-                <div class="text-sm font-semibold text-[#0f0f0f]">${escapeHtml(opt.title)}</div>
-                <div class="text-xs text-[#71717a] mt-0.5">${escapeHtml(opt.sub)}</div>
+                <div class="text-sm font-semibold leading-snug">${escapeHtml(opt.title)}</div>
+                <div class="rp-sub text-xs text-[#86868b] mt-0.5 leading-relaxed">${escapeHtml(opt.sub)}</div>
               </div>
-              <span class="text-xs text-[#71717a] shrink-0">→</span>
+              <span class="text-xs opacity-55 shrink-0">→</span>
             </button>
           `).join("")}
         </div>
@@ -514,9 +558,9 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         const gKey = grp.dataset.sbgroup;
         grp.querySelectorAll(".sb-opt").forEach(btn => {
           const act = btn.dataset.sbval === state.sb[gKey];
-          btn.className = "sb-opt p-3 rounded-xl border text-left text-xs transition-all duration-200 " + (act ? "border-[#0f0f0f] bg-[#0f0f0f] text-white" : "border-black/10 bg-white/60 text-[#0f0f0f] hover:border-black/30");
+          btn.className = "sb-opt pressable p-3.5 rounded-2xl border text-left text-xs transition-all duration-200 cursor-pointer " + (act ? "border-[#111111] bg-[#111111] text-white shadow-sm" : "border-transparent bg-[#f5f5f7] text-[#111111] hover:bg-[#ebebef]");
           const sub = btn.querySelector("span");
-          if (sub) sub.className = act ? "opacity-70 text-[11px]" : "text-[#71717a] text-[11px]";
+          if (sub) sub.className = act ? "opacity-75 text-[11px]" : "text-[#86868b] text-[11px]";
         });
       });
 
@@ -552,9 +596,9 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       }
 
       document.getElementById("sbDiagnosisBox").innerHTML = `
-        <div class="font-semibold text-[#0f0f0f]">${headline}</div>
+        <div class="font-semibold text-[#111111]">${headline}</div>
         <div class="flex flex-wrap gap-1.5 pt-1">
-          ${chips.map(c => `<span class="px-2 py-0.5 rounded text-[11px] border ${c.ok ? "bg-[#0f0f0f] text-white border-[#0f0f0f]" : "bg-white text-[#525252] border-black/15"}">${c.ok ? "✓ " : "— "}${c.text}</span>`).join("")}
+          ${chips.map(c => `<span class="px-2.5 py-0.5 rounded-full text-[11px] border ${c.ok ? "bg-[#111111] text-white border-[#111111]" : "bg-[#f5f5f7] text-[#424245] border-black/8"}">${c.ok ? "✓ " : "— "}${c.text}</span>`).join("")}
         </div>
       `;
     }
@@ -858,19 +902,27 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         const btn = e.target.closest(".lab-mode-btn");
         if (!btn) return;
         const mode = btn.dataset.lab;
-        document.getElementById("lab-roleplay").classList.toggle("hidden", mode !== "roleplay");
-        document.getElementById("lab-sandbox").classList.toggle("hidden", mode !== "sandbox");
+        const rpSec = document.getElementById("lab-roleplay");
+        const sbSec = document.getElementById("lab-sandbox");
+        rpSec.classList.toggle("hidden", mode !== "roleplay");
+        sbSec.classList.toggle("hidden", mode !== "sandbox");
+        const activePanel = mode === "roleplay" ? rpSec : sbSec;
+        activePanel.classList.remove("view-enter");
+        void activePanel.offsetWidth;
+        activePanel.classList.add("view-enter");
         document.querySelectorAll(".lab-mode-btn").forEach(b => {
           const act = b.dataset.lab === mode;
-          b.className = "lab-mode-btn px-3.5 py-1.5 rounded-md text-xs transition " + (act ? "font-semibold bg-[#0f0f0f] text-white" : "font-medium text-[#525252] hover:text-[#0f0f0f]");
+          b.className = "lab-mode-btn px-4 py-1.5 rounded-full text-xs transition cursor-pointer " + (act ? "font-semibold bg-[#111111] text-white shadow-sm" : "font-medium text-[#86868b] hover:text-[#111111]");
         });
       });
 
       document.getElementById("rpRoleBar").addEventListener("click", (e) => {
         const btn = e.target.closest(".rp-role-btn");
         if (!btn) return;
-        state.rp = { role: btn.dataset.rprole, round: 0, scores: { safety: 50, rider: 45, student: 50, eco: 55 }, lastDelta: null };
-        document.getElementById("rpFeedbackBox").textContent = "已换身份，点一个选项开始。";
+        state.rp = { role: btn.dataset.rprole, round: 0, scores: { safety: 50, rider: 45, student: 50, eco: 55 }, lastDelta: null, transitioning: false };
+        const fb = document.getElementById("rpFeedbackBox");
+        fb.textContent = "已换身份，点一个选项开始。";
+        fb.classList.remove("rp-feedback-pop"); void fb.offsetWidth; fb.classList.add("rp-feedback-pop");
         renderRolePlay();
       });
 
@@ -878,23 +930,37 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         state.rp.round = 0;
         state.rp.scores = { safety: 50, rider: 45, student: 50, eco: 55 };
         state.rp.lastDelta = null;
-        document.getElementById("rpFeedbackBox").textContent = "已重来，点一个选项开始。";
+        state.rp.transitioning = false;
+        const fb = document.getElementById("rpFeedbackBox");
+        fb.textContent = "已重来，点一个选项开始。";
+        fb.classList.remove("rp-feedback-pop"); void fb.offsetWidth; fb.classList.add("rp-feedback-pop");
         renderRolePlay();
       });
 
       document.getElementById("rpStageContainer").addEventListener("click", (e) => {
         const optBtn = e.target.closest(".rp-opt-btn");
         if (optBtn) {
+          if (state.rp.transitioning) return;
           const cur = RP_SCENARIOS[state.rp.role][state.rp.round];
+          if (!cur) return;
           const chosen = cur.options[Number(optBtn.dataset.rpopt)];
+          if (!chosen) return;
+          state.rp.transitioning = true;
+          optBtn.classList.add("is-chosen");
           state.rp.lastDelta = chosen.delta;
           state.rp.scores.safety = clamp(state.rp.scores.safety + chosen.delta.safety);
           state.rp.scores.rider = clamp(state.rp.scores.rider + chosen.delta.rider);
           state.rp.scores.student = clamp(state.rp.scores.student + chosen.delta.student);
           state.rp.scores.eco = clamp(state.rp.scores.eco + chosen.delta.eco);
-          document.getElementById("rpFeedbackBox").innerHTML = `<strong class="text-[#0f0f0f]">结果：</strong>${escapeHtml(chosen.note)}`;
-          state.rp.round += 1;
-          renderRolePlay();
+          document.getElementById("rpMeters").innerHTML = renderMetersHtml(state.rp.scores, state.rp.lastDelta);
+          const fb = document.getElementById("rpFeedbackBox");
+          fb.innerHTML = `<strong class="text-[#111111]">结果：</strong>${escapeHtml(chosen.note)}`;
+          fb.classList.remove("rp-feedback-pop"); void fb.offsetWidth; fb.classList.add("rp-feedback-pop");
+          setTimeout(() => {
+            state.rp.round += 1;
+            state.rp.transitioning = false;
+            renderRolePlay();
+          }, 210);
           return;
         }
         if (e.target.closest("#rpToSugBtn")) {

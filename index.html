@@ -518,24 +518,37 @@
               </div>
             </div>
 
+            <!-- Cartographic Layer Legend + Dynamic Scale Bar (Mapbox / Architectural GIS Style) -->
+            <div class="hidden sm:flex items-center gap-2 absolute bottom-14 left-3 z-25 pointer-events-none">
+              <div id="fmLegendPill" class="fm-hud rounded-full px-3 py-1 text-[10px] font-mono-num text-[#424245] flex items-center gap-2.5"></div>
+            </div>
+            <div id="fmScaleHud" class="hidden sm:flex items-center gap-2 absolute bottom-14 right-3 z-25 fm-hud rounded-full px-2.5 py-1 text-[10px] font-mono-num text-[#424245] pointer-events-none">
+              <span class="inline-flex items-center gap-0.5 font-semibold text-[#111111]">N<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L19 21L12 17L5 21L12 2Z"/></svg></span>
+              <span class="w-px h-3 bg-black/15"></span>
+              <div class="flex items-center gap-1.5">
+                <span id="fmScaleLine" class="inline-block h-1.5 border-b-2 border-x border-[#111111] transition-all duration-200" style="width: 52px;"></span>
+                <span id="fmScaleLabel">100m</span>
+              </div>
+            </div>
+
             <!-- Bottom-Left Minimal Floating Tool Dock -->
             <div class="fm-hud absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 z-30 rounded-full px-1 sm:px-1.5 py-1 flex items-center gap-0.5 sm:gap-1">
-              <button id="fmFoldToggleBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer" title="3D折纸收折/展开">折纸</button>
+              <button id="fmFoldToggleBtn" type="button" class="pressable px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#111111] hover:bg-black/8 transition cursor-pointer" title="3D折纸收折/展开">折纸</button>
               <div class="hidden sm:flex items-center gap-1.5 px-1 border-l border-black/10">
                 <input id="fmFoldRange" type="range" min="0" max="100" value="100" class="fm-slider w-16" aria-label="折纸进度" />
                 <span id="fmFoldPct" class="text-[10px] font-mono-num w-7 text-[#525252]">100%</span>
               </div>
-              <button id="fmCleanViewBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer">纯净</button>
-              <button id="fmMotionToggleBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer">动线</button>
-              <button id="fmTiltToggleBtn" type="button" class="hidden sm:inline-flex px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer">3D斜视</button>
-              <button id="fmFullscreenBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#0f0f0f] text-white hover:bg-neutral-800 transition cursor-pointer">全屏</button>
+              <button id="fmCleanViewBtn" type="button" class="pressable px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#111111] hover:bg-black/8 transition cursor-pointer">纯净</button>
+              <button id="fmMotionToggleBtn" type="button" class="pressable px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#111111] hover:bg-black/8 transition cursor-pointer">动线</button>
+              <button id="fmTiltToggleBtn" type="button" class="pressable hidden sm:inline-flex px-2.5 py-1 rounded-full text-[11px] font-medium text-[#111111] hover:bg-black/8 transition cursor-pointer">3D斜视</button>
+              <button id="fmFullscreenBtn" type="button" class="pressable px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#111111] text-white hover:bg-neutral-800 transition cursor-pointer">全屏</button>
             </div>
 
             <!-- Bottom-Right Free Zoom Controls (Vertical on Mobile -> Zero Overlap) -->
             <div class="fm-hud absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 z-30 rounded-full p-1 flex flex-col sm:flex-row items-center gap-0.5">
-              <button id="fmZoomInBtn" type="button" class="w-7 h-7 rounded-full text-sm font-bold text-[#0f0f0f] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-3" title="放大 (+)">+</button>
-              <button id="fmZoomResetBtn" type="button" class="px-1.5 sm:px-2 h-6 sm:h-7 rounded-full text-[10px] sm:text-[11px] font-mono-num text-[#3f3f46] hover:bg-black/8 cursor-pointer sm:order-2" title="重置视野 (0)">100%</button>
-              <button id="fmZoomOutBtn" type="button" class="w-7 h-7 rounded-full text-sm font-bold text-[#0f0f0f] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-1" title="缩小 (−)">−</button>
+              <button id="fmZoomInBtn" type="button" class="pressable w-7 h-7 rounded-full text-sm font-bold text-[#111111] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-3" title="放大 (+)">+</button>
+              <button id="fmZoomResetBtn" type="button" class="pressable px-1.5 sm:px-2 h-6 sm:h-7 rounded-full text-[10px] sm:text-[11px] font-mono-num text-[#424245] hover:bg-black/8 cursor-pointer sm:order-2" title="重置视野 (0)">100%</button>
+              <button id="fmZoomOutBtn" type="button" class="pressable w-7 h-7 rounded-full text-sm font-bold text-[#111111] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-1" title="缩小 (−)">−</button>
             </div>
           </div>
 
@@ -702,38 +715,38 @@
     <section id="view-interactive" class="hidden space-y-5 reveal">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
-          <div class="font-mono-num text-[11px] text-[#71717a] uppercase tracking-widest">INTERACTIVE LAB</div>
-          <h2 class="font-editorial text-2xl font-bold text-[#0f0f0f] mt-0.5">换你来做决定</h2>
+          <div class="font-mono-num text-[11px] text-[#86868b] uppercase tracking-widest">INTERACTIVE LAB</div>
+          <h2 class="font-editorial text-2xl font-bold text-[#111111] mt-0.5">换你来做决定</h2>
         </div>
-        <div class="inline-flex rounded-lg bg-white/80 border border-black/15 p-0.5 self-start md:self-auto" id="labModeSwitch">
-          <button type="button" data-lab="roleplay" class="lab-mode-btn px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#0f0f0f] text-white transition">01 角色抉择</button>
-          <button type="button" data-lab="sandbox" class="lab-mode-btn px-3.5 py-1.5 rounded-md text-xs font-medium text-[#525252] hover:text-[#0f0f0f] transition">02 策略沙盘</button>
+        <div class="inline-flex rounded-full bg-white border border-black/[0.07] p-1 shadow-sm self-start md:self-auto" id="labModeSwitch">
+          <button type="button" data-lab="roleplay" class="lab-mode-btn pressable px-4 py-1.5 rounded-full text-xs font-semibold bg-[#111111] text-white transition cursor-pointer">01 角色抉择</button>
+          <button type="button" data-lab="sandbox" class="lab-mode-btn pressable px-4 py-1.5 rounded-full text-xs font-medium text-[#424245] hover:text-[#111111] transition cursor-pointer">02 策略沙盘</button>
         </div>
       </div>
 
       <!-- SUB-MODE 01: ROLE-PLAY -->
       <div id="lab-roleplay" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-8 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-black/10">
+        <div class="lg:col-span-8 glass-card p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.06]">
             <div class="flex items-center gap-1.5 flex-wrap" id="rpRoleBar">
-              <span class="text-xs text-[#71717a] mr-1">选身份</span>
-              <button type="button" data-rprole="rider" class="rp-role-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f0f0f] text-white">外卖骑手</button>
-              <button type="button" data-rprole="security" class="rp-role-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white/80 border border-black/10 text-[#525252]">校园保安</button>
-              <button type="button" data-rprole="student" class="rp-role-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white/80 border border-black/10 text-[#525252]">在校学生</button>
+              <span class="text-xs text-[#86868b] mr-1">视角</span>
+              <button type="button" data-rprole="rider" class="rp-role-btn pressable px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#111111] text-white cursor-pointer">外卖骑手</button>
+              <button type="button" data-rprole="security" class="rp-role-btn pressable px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">校园保安</button>
+              <button type="button" data-rprole="student" class="rp-role-btn pressable px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">在校学生</button>
             </div>
-            <button id="rpResetBtn" type="button" class="text-xs text-[#71717a] hover:text-[#0f0f0f] underline underline-offset-4">重来</button>
+            <button id="rpResetBtn" type="button" class="pressable px-3 py-1 rounded-full bg-[#f2f2f5] hover:bg-[#e8e8ed] text-xs text-[#424245] cursor-pointer">重来 ↺</button>
           </div>
-          <div id="rpStageContainer" class="space-y-3.5"></div>
+          <div id="rpStageContainer" class="space-y-4"></div>
         </div>
 
-        <div class="lg:col-span-4 glass-card rounded-2xl p-5 space-y-4 lg:sticky lg:top-20">
-          <div class="flex items-center justify-between border-b border-black/10 pb-2.5">
-            <h3 class="font-editorial font-bold text-sm text-[#0f0f0f]">四项平衡变化</h3>
-            <span id="rpRoundBadge" class="font-mono-num text-[11px] text-[#71717a]">1 / 3</span>
+        <div class="lg:col-span-4 glass-card p-5 sm:p-6 space-y-4 lg:sticky lg:top-20">
+          <div class="flex items-center justify-between border-b border-black/[0.06] pb-3">
+            <h3 class="font-editorial font-bold text-sm text-[#111111]">四项平衡指标</h3>
+            <span id="rpRoundBadge" class="font-mono-num text-[11px] px-2.5 py-0.5 rounded-full bg-[#f2f2f5] text-[#111111] font-medium">1 / 3</span>
           </div>
-          <div id="rpMeters" class="space-y-3"></div>
-          <div id="rpFeedbackBox" class="rounded-xl bg-white/80 border border-black/10 p-3.5 text-xs text-[#3f3f46] leading-relaxed">
-            点一个选项，马上看到它带来的连锁反应。
+          <div id="rpMeters" class="space-y-3.5"></div>
+          <div id="rpFeedbackBox" class="rounded-2xl bg-[#f5f5f7] p-4 text-xs text-[#424245] leading-relaxed">
+            选一个选项，立刻观察它在四方之间引发的连锁变化。
           </div>
         </div>
       </div>
