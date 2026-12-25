@@ -260,6 +260,28 @@ body {
 #portfolioDrawerPanel { transition: transform 0.4s var(--ease-apple); }
 #portfolioDrawerBackdrop.is-closed #portfolioDrawerPanel { transform: translateX(100%); }
 
+/* Apple Spotlight Global Quick Search Modal (Cmd+K) */
+#quickSearchBackdrop {
+  background: rgba(17, 17, 17, 0.32);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: opacity 0.22s ease;
+}
+#quickSearchBackdrop.is-closed { opacity: 0; pointer-events: none; }
+#quickSearchBox {
+  transition: transform 0.28s var(--ease-apple), opacity 0.22s ease;
+}
+#quickSearchBackdrop.is-closed #quickSearchBox {
+  transform: translateY(-10px) scale(0.98);
+  opacity: 0;
+}
+
+/* Accessible Apple Focus Ring */
+:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
 /* ==================== 3D FOLDABLE & FREE PAN/ZOOM CAMPUS MAPPING ==================== */
 #fm-canvas-shell {
   position: relative;

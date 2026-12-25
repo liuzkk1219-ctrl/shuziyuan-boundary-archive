@@ -43,28 +43,44 @@
         <div id="navGlideLine" style="left: 12px; width: 52px;"></div>
       </nav>
 
-      <!-- Portfolio Index Drawer Trigger (Extensible Multi-Project Catalog) -->
-      <button id="openPortfolioBtn" type="button" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-black/15 bg-white/75 hover:bg-[#0f0f0f] hover:text-white hover:border-[#0f0f0f] text-xs font-medium text-[#0f0f0f] transition cursor-pointer shrink-0">
-        <span class="font-mono-num text-[10px] opacity-70">01</span>
-        <span>作品集</span>
-      </button>
+      <!-- Desktop Right Utility Cluster: Quick Search (Cmd+K), Share, Portfolio -->
+      <div class="hidden md:flex items-center gap-1.5 shrink-0">
+        <button id="openSearchBtn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-xs text-[#424245] hover:text-[#111111] transition cursor-pointer" title="全局快捷搜索 (⌘K)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>搜索</span>
+          <kbd class="font-mono-num text-[10px] text-[#86868b] bg-[#f2f2f5] px-1.5 py-0.5 rounded">⌘K</kbd>
+        </button>
+        <button id="sharePageBtn" type="button" class="w-8 h-8 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-[#424245] hover:text-[#111111] flex items-center justify-center transition cursor-pointer" aria-label="分享当前页面链接" title="复制当前页面链接">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        </button>
+        <button id="openPortfolioBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111111] text-white hover:bg-neutral-800 text-xs font-medium transition cursor-pointer">
+          <span class="font-mono-num text-[10px] opacity-70">01</span>
+          <span>作品集</span>
+        </button>
+      </div>
 
-      <!-- Mobile Quick Map Shortcut + Menu Toggle -->
+      <!-- Mobile Quick Search + Menu Toggle -->
       <div class="md:hidden flex items-center gap-1.5">
-        <button type="button" data-jump="fieldlog" class="px-2.5 py-1.5 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium">地图</button>
-        <button id="mobileMenuBtn" type="button" class="px-3 py-1.5 rounded-lg border border-black/15 text-xs font-medium text-[#0f0f0f] bg-white/75" aria-label="目录">
+        <button id="mobileSearchBtn" type="button" class="w-8 h-8 rounded-full bg-white border border-black/[0.08] text-[#111111] flex items-center justify-center" aria-label="全局搜索">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button id="mobileMenuBtn" type="button" class="px-3 py-1.5 rounded-full border border-black/[0.08] text-xs font-medium text-[#111111] bg-white" aria-label="目录">
           目录
         </button>
       </div>
     </div>
 
     <!-- Mobile Dropdown -->
-    <div id="mobileNav" class="hidden md:hidden border-t border-black/10 bg-white/95 backdrop-blur px-4 py-2 space-y-1">
-      <button type="button" data-tab="overview" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-[#0f0f0f] bg-neutral-100">研究总览</button>
-      <button type="button" data-tab="fieldlog" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm text-[#525252]">地图与调研</button>
-      <button type="button" data-tab="archive" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm text-[#525252]">文献与媒体 (28)</button>
-      <button type="button" data-tab="interactive" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm text-[#525252]">互动推演</button>
-      <button type="button" data-tab="suggestions" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-lg text-sm text-[#525252]">建言献策</button>
+    <div id="mobileNav" class="hidden md:hidden border-t border-black/[0.06] bg-white/95 backdrop-blur px-4 py-2.5 space-y-1">
+      <button type="button" data-tab="overview" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#111111] bg-[#f5f5f7]">研究总览</button>
+      <button type="button" data-tab="fieldlog" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">地图与调研</button>
+      <button type="button" data-tab="archive" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">文献与媒体 (28)</button>
+      <button type="button" data-tab="interactive" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">互动推演</button>
+      <button type="button" data-tab="suggestions" class="mobile-tab-btn w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">建言献策</button>
+      <div class="pt-2 mt-1 border-t border-black/[0.06] flex items-center gap-2">
+        <button id="mobilePortfolioBtn" type="button" class="flex-1 py-2 rounded-xl bg-[#111111] text-white text-xs font-medium">01 作品集目录</button>
+        <button id="mobileShareBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#f5f5f7] text-[#111111] text-xs font-medium">分享链接</button>
+      </div>
     </div>
   </header>
 
@@ -287,39 +303,48 @@
 
         <div id="stageDetailPanel" class="rounded-xl bg-white/80 border border-black/10 p-5"></div>
       </div>
+
+      <!-- Guided Next-Step Continuation -->
+      <button type="button" data-jump="fieldlog" class="w-full glass-card glass-hover p-5 flex items-center justify-between gap-4 text-left cursor-pointer group">
+        <div>
+          <div class="font-mono-num text-[11px] text-[#86868b]">NEXT · 02</div>
+          <div class="font-editorial text-base font-bold text-[#111111] mt-0.5">进入校园自由地图与田野手记</div>
+        </div>
+        <span class="arrow-circle bg-[#111111] text-white shrink-0">→</span>
+      </button>
     </section>
 
     <!-- ==================== VIEW 2: ARCHIVE (28 VERIFIED SOURCES) ==================== -->
     <section id="view-archive" class="hidden space-y-5 reveal">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
-          <div class="font-mono-num text-[11px] text-[#71717a] uppercase tracking-widest">ARCHIVE / 28 VERIFIED LINKS</div>
-          <h2 class="font-editorial text-2xl font-bold text-[#0f0f0f] mt-0.5">论文与媒体资料库</h2>
+          <div class="font-mono-num text-[11px] text-[#86868b] uppercase tracking-widest">ARCHIVE / 28 VERIFIED LINKS</div>
+          <h2 class="font-editorial text-2xl font-bold text-[#111111] mt-0.5">论文与媒体资料库</h2>
         </div>
-        <button id="copySavedCitationsBtn" type="button" class="mag-btn px-3.5 py-2 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800 self-start md:self-auto">
+        <button id="copySavedCitationsBtn" type="button" class="mag-btn px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800 self-start md:self-auto cursor-pointer">
           复制收藏引文 (<span id="savedCountBadge">3</span>)
         </button>
       </div>
 
       <!-- Monochrome 3-Card Quick Start -->
-      <div class="glass-dark rounded-2xl p-5 text-white">
+      <div class="glass-dark p-5 text-white">
         <div class="font-mono-num text-[11px] text-neutral-400 uppercase tracking-widest mb-3">3 篇必读 · 30 秒看懂背景</div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <a href="https://m.bjnews.com.cn/detail/1725589361168567.html" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-white/5 hover:bg-white/12 border border-white/10 p-3.5 transition flex flex-col justify-between group">
+          <a href="https://m.bjnews.com.cn/detail/1725589361168567.html" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-3.5 transition flex flex-col justify-between group">
             <div>
               <div class="font-mono-num text-[11px] text-neutral-400">01 · 为什么总起冲突</div>
               <div class="font-editorial font-bold text-sm mt-1">孙萍《过渡劳动》专访</div>
             </div>
             <div class="mt-2.5 text-xs text-neutral-300 group-hover:translate-x-1 transition-transform">打开原文 ↗</div>
           </a>
-          <a href="https://m.dzplus.dzng.com/share/general/0/NEWS1634824RNRXVYLLAMBBV" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-white/5 hover:bg-white/12 border border-white/10 p-3.5 transition flex flex-col justify-between group">
+          <a href="https://m.dzplus.dzng.com/share/general/0/NEWS1634824RNRXVYLLAMBBV" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-3.5 transition flex flex-col justify-between group">
             <div>
               <div class="font-mono-num text-[11px] text-neutral-400">02 · 别人怎么试的</div>
               <div class="font-editorial font-bold text-sm mt-1">北大 287 格双面取餐柜</div>
             </div>
             <div class="mt-2.5 text-xs text-neutral-300 group-hover:translate-x-1 transition-transform">打开原文 ↗</div>
           </a>
-          <a href="https://news.ifeng.com/c/8wHTDAExUMR" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-white/5 hover:bg-white/12 border border-white/10 p-3.5 transition flex flex-col justify-between group">
+          <a href="https://news.ifeng.com/c/8wHTDAExUMR" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-3.5 transition flex flex-col justify-between group">
             <div>
               <div class="font-mono-num text-[11px] text-neutral-400">03 · 什么做法会翻车</div>
               <div class="font-editorial font-bold text-sm mt-1">高校专营驿站涨价争议</div>
@@ -330,27 +355,42 @@
       </div>
 
       <!-- Search & Filters -->
-      <div class="glass-card rounded-2xl p-4 space-y-3">
+      <div class="glass-card p-4 space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="archiveSearchInput" type="text" placeholder="搜关键词：孙萍、双面柜、围墙、无人车、垄断、海绵..." class="flex-1 px-3.5 py-2 rounded-lg bg-white/85 border border-black/15 text-sm text-[#0f0f0f] placeholder:text-[#71717a] focus:outline-none focus:border-[#0f0f0f]">
+          <input id="archiveSearchInput" type="search" placeholder="搜关键词：孙萍、双面柜、围墙、无人车、垄断、海绵..." class="flex-1 px-4 py-2 rounded-full bg-[#f5f5f7] border border-transparent text-sm text-[#111111] placeholder:text-[#86868b] focus:bg-white focus:border-black/20 focus:outline-none transition">
           <div class="flex items-center gap-1.5 flex-wrap" id="archiveTypeFilters">
-            <button type="button" data-type="all" class="atype-btn px-3 py-2 rounded-lg text-xs font-semibold bg-[#0f0f0f] text-white">全部 (28)</button>
-            <button type="button" data-type="paper" class="atype-btn px-3 py-2 rounded-lg text-xs font-medium bg-white/70 border border-black/10 text-[#525252]">论文 (13)</button>
-            <button type="button" data-type="media" class="atype-btn px-3 py-2 rounded-lg text-xs font-medium bg-white/70 border border-black/10 text-[#525252]">报道 (15)</button>
-            <button type="button" data-type="saved" class="atype-btn px-3 py-2 rounded-lg text-xs font-medium bg-white/70 border border-black/10 text-[#525252]">收藏</button>
+            <button type="button" data-type="all" class="atype-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white cursor-pointer">全部 (28)</button>
+            <button type="button" data-type="paper" class="atype-btn px-3.5 py-2 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">论文 (13)</button>
+            <button type="button" data-type="media" class="atype-btn px-3.5 py-2 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">报道 (15)</button>
+            <button type="button" data-type="saved" class="atype-btn px-3.5 py-2 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">收藏</button>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 flex-wrap pt-2 border-t border-black/10" id="archiveStageFilters">
-          <span class="text-xs text-[#71717a] mr-1">阶段：</span>
-          <button type="button" data-astage="all" class="astage-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0f0f0f] text-white">全部</button>
-          <button type="button" data-astage="发现问题" class="astage-btn px-2.5 py-1 rounded-md text-xs text-[#525252] bg-white/70 border border-black/10">01 真问题</button>
-          <button type="button" data-astage="分析问题" class="astage-btn px-2.5 py-1 rounded-md text-xs text-[#525252] bg-white/70 border border-black/10">02 各方难点</button>
-          <button type="button" data-astage="尝试解决" class="astage-btn px-2.5 py-1 rounded-md text-xs text-[#525252] bg-white/70 border border-black/10">03 怎么试</button>
-          <button type="button" data-astage="可行性反思" class="astage-btn px-2.5 py-1 rounded-md text-xs text-[#525252] bg-white/70 border border-black/10">04 行不行</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-black/[0.06]">
+          <div class="flex items-center gap-1.5 flex-wrap" id="archiveStageFilters">
+            <span class="text-xs text-[#86868b] mr-1">阶段</span>
+            <button type="button" data-astage="all" class="astage-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#111111] text-white cursor-pointer">全部</button>
+            <button type="button" data-astage="发现问题" class="astage-btn px-3 py-1 rounded-full text-xs text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed] cursor-pointer">01 真问题</button>
+            <button type="button" data-astage="分析问题" class="astage-btn px-3 py-1 rounded-full text-xs text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed] cursor-pointer">02 各方难点</button>
+            <button type="button" data-astage="尝试解决" class="astage-btn px-3 py-1 rounded-full text-xs text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed] cursor-pointer">03 怎么试</button>
+            <button type="button" data-astage="可行性反思" class="astage-btn px-3 py-1 rounded-full text-xs text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed] cursor-pointer">04 行不行</button>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span id="archiveResultCount" class="font-mono-num text-[#86868b]">28 / 28 篇</span>
+            <button id="archiveResetBtn" type="button" class="hidden px-2.5 py-1 rounded-full bg-[#f2f2f5] hover:bg-[#111111] hover:text-white text-[11px] font-medium text-[#111111] transition cursor-pointer">清除筛选</button>
+          </div>
         </div>
       </div>
 
       <div id="archiveList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+      <!-- Guided Next-Step Continuation -->
+      <button type="button" data-jump="interactive" class="w-full glass-card glass-hover p-5 flex items-center justify-between gap-4 text-left cursor-pointer group">
+        <div>
+          <div class="font-mono-num text-[11px] text-[#86868b]">NEXT · 04</div>
+          <div class="font-editorial text-base font-bold text-[#111111] mt-0.5">进入 1 分钟三方博弈推演与策略沙盘</div>
+        </div>
+        <span class="arrow-circle bg-[#111111] text-white shrink-0">→</span>
+      </button>
     </section>
 
     <!-- ==================== VIEW 3: FIELD LOG & FREE MAPPING ==================== -->
@@ -643,6 +683,15 @@
 
         <div id="fieldLogList" class="relative pl-5 sm:pl-7 space-y-4 before:content-[''] before:absolute before:left-1.5 sm:before:left-2.5 before:top-3 before:bottom-3 before:w-px before:bg-black/15"></div>
       </div>
+
+      <!-- Guided Next-Step Continuation -->
+      <button type="button" data-jump="archive" class="w-full glass-card glass-hover p-5 flex items-center justify-between gap-4 text-left cursor-pointer group">
+        <div>
+          <div class="font-mono-num text-[11px] text-[#86868b]">NEXT · 03</div>
+          <div class="font-editorial text-base font-bold text-[#111111] mt-0.5">查看 28 篇实证论文与媒体报道</div>
+        </div>
+        <span class="arrow-circle bg-[#111111] text-white shrink-0">→</span>
+      </button>
     </section>
 
     <!-- ==================== VIEW 4: INTERACTIVE MODE ==================== -->
@@ -898,6 +947,22 @@
         <span>MODULAR ARCHIVE v2</span>
       </div>
     </aside>
+  </div>
+
+  <!-- Apple Spotlight Global Quick Search Modal (Cmd+K) -->
+  <div id="quickSearchBackdrop" class="is-closed fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4" role="dialog" aria-modal="true" aria-label="全站快捷搜索">
+    <div id="quickSearchBox" class="w-full max-w-xl rounded-[24px] bg-white/95 backdrop-blur-xl border border-black/[0.08] shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3.5 border-b border-black/[0.06]">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#86868b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="quickSearchInput" type="search" autocomplete="off" placeholder="搜索页面、地图点位、28 篇文献或田野手记..." class="flex-1 bg-transparent text-sm text-[#111111] placeholder:text-[#86868b] focus:outline-none" />
+        <button id="closeSearchBtn" type="button" class="px-2 py-0.5 rounded-md bg-[#f2f2f5] text-[11px] font-mono-num text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">ESC</button>
+      </div>
+      <div id="quickSearchResults" class="max-h-[55vh] overflow-y-auto p-2 space-y-1"></div>
+      <div class="px-4 py-2 bg-[#f5f5f7] border-t border-black/[0.05] flex items-center justify-between text-[11px] text-[#86868b]">
+        <span>↑↓ 选择 · Enter 跳转</span>
+        <span class="font-mono-num">DIGITAL OASIS SPOTLIGHT</span>
+      </div>
+    </div>
   </div>
 
   <!-- Modular Data & Reusable Component Scripts (Zero Build Step) -->

@@ -86,9 +86,12 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       document.getElementById("savedCountBadge").textContent = state.savedIds.length;
     }
 
-    function switchTab(tabName) {
+    const VALID_TABS = ["overview", "archive", "fieldlog", "interactive", "suggestions"];
+
+    function switchTab(tabName, opts) {
+      if (!VALID_TABS.includes(tabName)) tabName = "overview";
       state.activeTab = tabName;
-      ["overview", "archive", "fieldlog", "interactive", "suggestions"].forEach(t => {
+      VALID_TABS.forEach(t => {
         const sec = document.getElementById("view-" + t);
         if (!sec) return;
         const isTarget = t === tabName;
@@ -105,23 +108,35 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         btn.classList.toggle("text-[#0f0f0f]", act);
         btn.classList.toggle("font-semibold", act);
         btn.classList.toggle("text-[#71717a]", !act);
+        if (act) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
       });
       document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
         const act = btn.dataset.tab === tabName;
-        btn.classList.toggle("bg-neutral-100", act);
+        btn.classList.toggle("bg-[#f5f5f7]", act);
         btn.classList.toggle("font-semibold", act);
-        btn.classList.toggle("text-[#0f0f0f]", act);
-        btn.classList.toggle("text-[#525252]", !act);
+        btn.classList.toggle("text-[#111111]", act);
+        btn.classList.toggle("text-[#424245]", !act);
       });
       document.querySelectorAll("#mobileBottomNav .mb-tab-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
+        const act = btn.dataset.tab === tabName;
+        btn.classList.toggle("active", act);
+        if (act) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
       });
-      document.getElementById("mobileNav").classList.add("hidden");
+      const mobileNav = document.getElementById("mobileNav");
+      if (mobileNav) mobileNav.classList.add("hidden");
       requestAnimationFrame(updateNavGlide);
       if (tabName === "fieldlog" && typeof window.__onEnterFieldlogMap === "function") {
         window.__onEnterFieldlogMap();
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!(opts && opts.fromHash)) {
+        const nextHash = "#" + tabName;
+        if (window.location.hash !== nextHash) {
+          try { history.pushState(null, "", nextHash); } catch (e) { window.location.hash = nextHash; }
+        }
+      }
+      if (!(opts && opts.noScroll)) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
 
 // ==================== CURSOR SPOTLIGHT, MAGNETIC BUTTONS, RIPPLES, 3D TILT & SCROLL UX ====================
@@ -265,6 +280,12 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         if (q && !(item.title + " " + item.source + " " + item.summary + " " + item.stage).toLowerCase().includes(q)) return false;
         return true;
       });
+
+      const countEl = document.getElementById("archiveResultCount");
+      if (countEl) countEl.textContent = `${filtered.length} / ${ARCHIVE_DATA.length} 篇`;
+      const resetBtn = document.getElementById("archiveResetBtn");
+      const hasFilter = Boolean(q || state.archiveType !== "all" || state.archiveStage !== "all");
+      if (resetBtn) resetBtn.classList.toggle("hidden", !hasFilter);
 
       const container = document.getElementById("archiveList");
       if (filtered.length === 0) {
@@ -975,14 +996,218 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       return `<div class="rounded-xl border border-dashed border-black/15 bg-white/45 p-4 opacity-80">${inner}</div>`;
     }).join("");
 
-    const open = () => backdrop.classList.remove("is-closed");
+    const open = () => {
+      const mobileNav = document.getElementById("mobileNav");
+      if (mobileNav) mobileNav.classList.add("hidden");
+      backdrop.classList.remove("is-closed");
+    };
     const close = () => backdrop.classList.add("is-closed");
     if (openBtn) openBtn.addEventListener("click", open);
+    const mobilePortfolioBtn = document.getElementById("mobilePortfolioBtn");
+    if (mobilePortfolioBtn) mobilePortfolioBtn.addEventListener("click", open);
     if (closeBtn) closeBtn.addEventListener("click", close);
     backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !backdrop.classList.contains("is-closed")) close(); });
   }
 
+  // ==================== APPLE SPOTLIGHT GLOBAL QUICK SEARCH (Cmd+K) ====================
+  function initQuickSearch() {
+    const backdrop = document.getElementById("quickSearchBackdrop");
+    const input = document.getElementById("quickSearchInput");
+    const resultsEl = document.getElementById("quickSearchResults");
+    const openBtn = document.getElementById("openSearchBtn");
+    const mobileOpenBtn = document.getElementById("mobileSearchBtn");
+    const closeBtn = document.getElementById("closeSearchBtn");
+    if (!backdrop || !input || !resultsEl) return;
+
+    let items = [], activeIdx = 0;
+
+    function buildIndex(query) {
+      const q = (query || "").trim().toLowerCase();
+      const out = [];
+
+      const navEntries = [
+        { kind: "页面", title: "研究总览 · 核心问题与 24 小时围墙", sub: "首页", action: () => switchTab("overview") },
+        { kind: "页面", title: "校园自由地图与田野观察手记", sub: "3D 折纸 · 卫星底图 · 田野档案", action: () => switchTab("fieldlog") },
+        { kind: "页面", title: "论文与媒体资料库（28 篇原文）", sub: "实证资料检索与引文复制", action: () => switchTab("archive") },
+        { kind: "页面", title: "1 分钟三方博弈推演与策略沙盘", sub: "骑手 · 保安 · 学生视角", action: () => switchTab("interactive") },
+        { kind: "页面", title: "公众建言与议题讨论", sub: "留下你的观点", action: () => switchTab("suggestions") }
+      ];
+      navEntries.forEach(e => {
+        if (!q || (e.title + " " + e.sub).toLowerCase().includes(q)) out.push(e);
+      });
+
+      const layers = window.FM_LAYERS || {};
+      Object.keys(layers).forEach(lk => {
+        const layer = layers[lk];
+        if (!layer || !Array.isArray(layer.pins)) return;
+        layer.pins.forEach(pin => {
+          const hay = (pin.title + " " + pin.loc + " " + pin.summary + " " + layer.label).toLowerCase();
+          if (q && hay.includes(q)) {
+            out.push({
+              kind: "地图点位",
+              title: pin.title,
+              sub: `${layer.label} · ${pin.loc}`,
+              action: () => {
+                switchTab("fieldlog");
+                setTimeout(() => {
+                  const lb = document.querySelector(`.fm-layer-btn[data-fmlayer="${lk}"]`);
+                  if (lb) lb.click();
+                  setTimeout(() => {
+                    const pinBtn = document.querySelector(`#fm-pins-layer .fm-pin[aria-label="${pin.title}"]`);
+                    if (pinBtn) pinBtn.click();
+                  }, 60);
+                }, 60);
+              }
+            });
+          }
+        });
+      });
+
+      ARCHIVE_DATA.forEach(a => {
+        const hay = (a.title + " " + a.source + " " + a.summary + " " + a.stage).toLowerCase();
+        if (q && hay.includes(q)) {
+          out.push({
+            kind: a.type === "paper" ? "论文" : "报道",
+            title: a.title,
+            sub: `${a.source} · ${a.year}`,
+            action: () => {
+              state.archiveQuery = a.title.slice(0, 8);
+              const si = document.getElementById("archiveSearchInput");
+              if (si) si.value = state.archiveQuery;
+              renderArchive();
+              switchTab("archive");
+            }
+          });
+        }
+      });
+
+      state.fieldLogs.forEach(l => {
+        const hay = (l.title + " " + l.content + " " + (l.quote || "") + " " + (l.tags || []).join(" ")).toLowerCase();
+        if (q && hay.includes(q)) {
+          out.push({
+            kind: "田野手记",
+            title: l.title,
+            sub: `${l.date} · ${l.location}`,
+            action: () => {
+              state.logQuery = l.title.slice(0, 6);
+              const lsi = document.getElementById("logSearchInput");
+              if (lsi) lsi.value = state.logQuery;
+              renderFieldLogs();
+              switchTab("fieldlog");
+            }
+          });
+        }
+      });
+
+      return out.slice(0, 10);
+    }
+
+    function renderResults() {
+      if (!items.length) {
+        resultsEl.innerHTML = `<div class="py-8 text-center text-xs text-[#86868b]">没有找到匹配内容，试试“孙萍”、“雨水花园”或“双面柜”</div>`;
+        return;
+      }
+      resultsEl.innerHTML = items.map((it, i) => `
+        <button type="button" data-qs-idx="${i}" class="w-full text-left px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 transition cursor-pointer ${i === activeIdx ? "bg-[#111111] text-white" : "hover:bg-[#f5f5f7] text-[#111111]"}">
+          <div class="min-w-0">
+            <div class="text-xs sm:text-[13px] font-medium truncate">${escapeHtml(it.title)}</div>
+            <div class="text-[11px] truncate ${i === activeIdx ? "text-white/65" : "text-[#86868b]"}">${escapeHtml(it.sub)}</div>
+          </div>
+          <span class="shrink-0 text-[10px] font-mono-num px-2 py-0.5 rounded-full ${i === activeIdx ? "bg-white/15 text-white" : "bg-[#f2f2f5] text-[#424245]"}">${escapeHtml(it.kind)}</span>
+        </button>
+      `).join("");
+    }
+
+    function openSearch() {
+      backdrop.classList.remove("is-closed");
+      input.value = "";
+      activeIdx = 0;
+      items = buildIndex("");
+      renderResults();
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function closeSearch() {
+      backdrop.classList.add("is-closed");
+    }
+
+    function runItem(idx) {
+      const target = items[idx];
+      if (!target) return;
+      closeSearch();
+      target.action();
+    }
+
+    if (openBtn) openBtn.addEventListener("click", openSearch);
+    if (mobileOpenBtn) mobileOpenBtn.addEventListener("click", openSearch);
+    if (closeBtn) closeBtn.addEventListener("click", closeSearch);
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeSearch(); });
+
+    input.addEventListener("input", () => {
+      activeIdx = 0;
+      items = buildIndex(input.value);
+      renderResults();
+    });
+
+    resultsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-qs-idx]");
+      if (btn) runItem(Number(btn.dataset.qsIdx));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (backdrop.classList.contains("is-closed")) openSearch(); else closeSearch();
+        return;
+      }
+      if (backdrop.classList.contains("is-closed")) return;
+      if (e.key === "Escape") { e.preventDefault(); closeSearch(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); activeIdx = (activeIdx + 1) % Math.max(1, items.length); renderResults(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = (activeIdx - 1 + Math.max(1, items.length)) % Math.max(1, items.length); renderResults(); }
+      else if (e.key === "Enter") { e.preventDefault(); runItem(activeIdx); }
+    });
+  }
+
+  function initShareAndArchiveReset() {
+    const shareHandler = () => {
+      const url = window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: document.title, url }).catch(() => copyText(url, "已复制当前页面链接"));
+      } else {
+        copyText(url, "已复制当前页面链接");
+      }
+    };
+    const shareBtn = document.getElementById("sharePageBtn");
+    const mobileShareBtn = document.getElementById("mobileShareBtn");
+    if (shareBtn) shareBtn.addEventListener("click", shareHandler);
+    if (mobileShareBtn) mobileShareBtn.addEventListener("click", () => {
+      const mobileNav = document.getElementById("mobileNav");
+      if (mobileNav) mobileNav.classList.add("hidden");
+      shareHandler();
+    });
+
+    const resetBtn = document.getElementById("archiveResetBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.archiveQuery = "";
+        state.archiveType = "all";
+        state.archiveStage = "all";
+        const si = document.getElementById("archiveSearchInput");
+        if (si) si.value = "";
+        document.querySelectorAll(".atype-btn").forEach(b => {
+          const act = b.dataset.type === "all";
+          b.className = "atype-btn px-3.5 py-2 rounded-full text-xs cursor-pointer " + (act ? "font-semibold bg-[#111111] text-white" : "font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed]");
+        });
+        document.querySelectorAll(".astage-btn").forEach(b => {
+          const act = b.dataset.astage === "all";
+          b.className = "astage-btn px-3 py-1 rounded-full text-xs cursor-pointer " + (act ? "font-semibold bg-[#111111] text-white" : "text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed]");
+        });
+        renderArchive();
+        showToast("已清除所有筛选");
+      });
+    }
+  }
 
   window.__appState = state;
   window.showToast = showToast;
@@ -990,9 +1215,21 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
   function boot() {
     initApp();
     initPortfolioDrawer();
+    initQuickSearch();
+    initShareAndArchiveReset();
     if (typeof window.initFoldableCampusMap === "function") {
       window.initFoldableCampusMap();
     }
+    const initHash = (window.location.hash || "").replace(/^#/, "");
+    if (VALID_TABS.includes(initHash) && initHash !== "overview") {
+      switchTab(initHash, { fromHash: true, noScroll: true });
+    }
+    window.addEventListener("hashchange", () => {
+      const h = (window.location.hash || "").replace(/^#/, "") || "overview";
+      if (VALID_TABS.includes(h) && h !== state.activeTab) {
+        switchTab(h, { fromHash: true });
+      }
+    });
   }
 
   if (document.readyState === "loading") {
