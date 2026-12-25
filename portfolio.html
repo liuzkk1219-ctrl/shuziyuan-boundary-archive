@@ -2,108 +2,12 @@
 <html lang="zh-Hans">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f5f5f7" />
-  <title>柳志锟 · 设计作品集</title>
-  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./styles/design-system.css" />
+  <meta http-equiv="refresh" content="0; url=https://liuzkk1219-ctrl.github.io/" />
+  <link rel="canonical" href="https://liuzkk1219-ctrl.github.io/" />
+  <title>正在前往柳志锟设计作品集…</title>
+  <script>window.location.replace("https://liuzkk1219-ctrl.github.io/");</script>
 </head>
-<body class="min-h-screen flex flex-col">
-  <div class="ambient-canvas" aria-hidden="true"></div>
-  <div class="paper-grain" aria-hidden="true"></div>
-
-  <!-- Minimal Apple Monochrome Header -->
-  <header class="sticky top-0 z-40 glass-header">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-      <a href="./portfolio.html" class="flex items-center gap-2.5">
-        <span class="w-7 h-7 rounded-lg bg-[#111111] text-white flex items-center justify-center font-editorial font-bold text-xs">柳</span>
-        <span class="font-editorial font-bold text-sm text-[#111111]">设计作品集</span>
-      </a>
-      <a href="./index.html" class="pressable inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">
-        <span>进入当前专题</span>
-        <span>↗</span>
-      </a>
-    </div>
-  </header>
-
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-8">
-    <!-- Author Hero -->
-    <section class="glass-card p-6 sm:p-10 reveal">
-      <div class="text-[11px] font-mono-num tracking-widest uppercase text-[#86868b]">PORTFOLIO HUB · 多站点作品集合</div>
-      <h1 id="hubAuthorName" class="mt-3 font-editorial text-3xl sm:text-4xl font-bold text-[#111111] tracking-tight">柳志锟 · 空间与社会研究</h1>
-      <p id="hubAuthorStatement" class="mt-3 text-sm sm:text-[15px] text-[#424245] leading-[1.85] max-w-2xl"></p>
-      <div id="hubAuthorMeta" class="mt-6 pt-5 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs text-[#86868b] font-mono-num"></div>
-    </section>
-
-    <!-- Published Sites Grid -->
-    <section class="space-y-3.5 reveal reveal-d1">
-      <div class="flex items-center justify-between px-1">
-        <h2 class="text-xs font-semibold tracking-wider uppercase text-[#111111]">已收录专题网站</h2>
-        <span id="hubProjectCount" class="text-xs font-mono-num text-[#86868b]">1 个站点</span>
-      </div>
-
-      <div id="hubProjectGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-      <!-- Honest Minimal Pending State (Zero Pre-filled Fake Titles) -->
-      <div class="rounded-[24px] border border-dashed border-black/15 bg-white/55 p-6 text-center space-y-1.5">
-        <div class="text-xs font-medium text-[#424245]">更多独立作品网站待收录</div>
-        <div class="text-[11px] text-[#86868b]">后续完成新专题站点后，在 <code class="font-mono-num bg-black/5 px-1.5 py-0.5 rounded">data/project.config.js</code> 追加链接即可自动聚合于此。</div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="border-t border-black/[0.06] bg-white/60 backdrop-blur mt-8">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between gap-1 text-[11px] text-[#86868b]">
-      <span>柳志锟 · 厦门大学嘉庚学院风景园林</span>
-      <span class="font-mono-num">PORTFOLIO COLLECTION HUB</span>
-    </div>
-  </footer>
-
-  <script src="./data/project.config.js"></script>
-  <script>
-    (function () {
-      const cfg = window.PORTFOLIO_CONFIG || {};
-      const author = cfg.author || {};
-      const projects = cfg.projects || [];
-
-      const nameEl = document.getElementById("hubAuthorName");
-      const stmtEl = document.getElementById("hubAuthorStatement");
-      const metaEl = document.getElementById("hubAuthorMeta");
-      const countEl = document.getElementById("hubProjectCount");
-      const gridEl = document.getElementById("hubProjectGrid");
-
-      if (nameEl && author.name) nameEl.textContent = author.name + " · 空间与社会研究";
-      if (stmtEl && author.statement) stmtEl.textContent = author.statement;
-      if (metaEl) {
-        metaEl.innerHTML = `<span>${author.school || ""}</span><span>${author.id || ""}</span>`;
-      }
-      if (countEl) countEl.textContent = projects.length + " 个站点";
-
-      if (gridEl) {
-        gridEl.innerHTML = projects.map((p, idx) => {
-          const isExternal = /^https?:\/\//i.test(p.url || "");
-          const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
-          const tags = (p.tags || []).map(t => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-num ${idx === 0 ? "bg-white/12 text-white/80" : "bg-[#f2f2f5] text-[#424245]"}">${t}</span>`).join("");
-          return `
-            <a href="${p.url || "./index.html"}"${targetAttr} class="entry-tile ${idx === 0 ? "is-active" : ""} p-6 flex flex-col justify-between min-h-[210px] group">
-              <div>
-                <div class="flex items-center justify-between text-[11px] font-mono-num tile-meta">
-                  <span>FOLIO ${p.folio || String(idx + 1).padStart(2, "0")}</span>
-                  <span>${p.year || ""}</span>
-                </div>
-                <h3 class="mt-4 font-editorial text-xl font-bold">${p.title || ""}</h3>
-                <p class="mt-2 text-xs leading-relaxed tile-desc">${p.subtitle || ""}</p>
-              </div>
-              <div class="mt-6 flex items-center justify-between gap-3">
-                <div class="flex flex-wrap gap-1.5">${tags}</div>
-                <span class="tile-arrow shrink-0">↗</span>
-              </div>
-            </a>
-          `;
-        }).join("");
-      }
-    })();
-  </script>
+<body style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f5f5f7;color:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
+  <p style="font-size:14px;">作品集集合入口已迁移至独立网址：<a href="https://liuzkk1219-ctrl.github.io/" style="color:#111;font-weight:600;">https://liuzkk1219-ctrl.github.io/</a></p>
 </body>
 </html>
