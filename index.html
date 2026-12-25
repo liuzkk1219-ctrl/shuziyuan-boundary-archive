@@ -537,19 +537,16 @@
       width: auto;
     }
     @media (max-width: 640px) {
-      #fm-canvas-shell { height: 420px; }
-      #fm-leaflet-map { height: 420px; }
+      #fm-canvas-shell { height: 390px; }
+      #fm-leaflet-map { height: 400px; }
       .fm-floating-card {
-        top: auto;
-        bottom: 54px;
-        right: 10px;
-        left: 10px;
-        width: auto;
-        max-width: none;
+        position: static;
+        width: 100%;
+        max-width: 100%;
+        margin-top: 10px;
       }
       .fm-floating-card.collapsed {
-        left: auto;
-        width: auto;
+        width: 100%;
       }
     }
 
@@ -904,7 +901,7 @@
         </div>
 
         <!-- Full-Width Free Pan/Zoom Interactive Map Stage -->
-        <div id="fm-stage-wrap">
+        <div id="fm-stage-wrap" class="relative">
           <div id="fm-canvas-shell">
             <!-- Top-Left Minimal Status & Live Coordinates Pill -->
             <div class="fm-hud absolute top-3 left-3 z-30 rounded-full px-3 py-1 text-[11px] font-mono-num text-[#3f3f46] flex items-center gap-2 pointer-events-none max-w-[60%] sm:max-w-none">
@@ -996,72 +993,72 @@
               </div>
             </div>
 
-            <!-- Floating Collapsible Detail Card (Top-Right on Desktop, Bottom Sheet on Mobile) -->
-            <div id="fmFloatingCard" class="fm-floating-card fm-hud rounded-xl p-3.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span id="fmInspBadge" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-[#0f0f0f] text-white shrink-0">现状灰区 · 01</span>
-                  <span id="fmInspCoord" class="text-[10px] font-mono-num text-[#71717a] truncate hidden sm:inline">24.3723°N, 118.0451°E</span>
-                </div>
-                <button id="fmCardCollapseBtn" type="button" class="w-6 h-6 rounded-md border border-black/10 bg-white/80 text-xs font-bold text-[#3f3f46] hover:text-[#0f0f0f] hover:border-black/30 flex items-center justify-center shrink-0 cursor-pointer" title="收起或展开详情卡片">−</button>
-              </div>
-
-              <div id="fmCardBody" class="mt-2 space-y-2.5">
-                <!-- Standard Point Inspector -->
-                <div id="fmStdListWrap">
-                  <h4 id="fmInspTitle" class="text-sm sm:text-[15px] font-bold text-[#0f0f0f]">东侧隐蔽转运边</h4>
-                  <p id="fmInspSummary" class="text-xs text-[#3f3f46] mt-1 leading-relaxed"></p>
-                  <div id="fmInspMeta" class="mt-2 pt-2 border-t border-black/10 space-y-1 text-[11px] text-[#71717a]"></div>
-                  <div class="mt-2.5 flex items-center justify-between gap-2">
-                    <button id="fmPrevPinBtn" type="button" class="px-2.5 py-1 rounded-lg border border-black/15 bg-white text-[11px] text-[#0f0f0f] hover:border-black/40 cursor-pointer">← 上一点</button>
-                    <span id="fmListCount" class="text-[10px] font-mono-num text-[#71717a]">1 / 6</span>
-                    <button id="fmNextPinBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#0f0f0f] text-white text-[11px] hover:bg-neutral-800 cursor-pointer">下一站 →</button>
-                  </div>
-                </div>
-
-                <!-- Field Pin Dropper (Visible in Layer 04) -->
-                <div id="fmFieldPinPanel" class="hidden space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-[#0f0f0f]">点击地图任意位置标点</span>
-                    <button id="fmExportPinsBtn" type="button" class="text-[11px] underline text-[#525252] hover:text-[#0f0f0f] cursor-pointer">复制 JSON</button>
-                  </div>
-                  <div class="text-[11px] font-mono-num bg-black/5 rounded-lg px-2.5 py-1 flex justify-between">
-                    <span>坐标</span><span id="fmDraftCoord">请先点击地图</span>
-                  </div>
-                  <select id="fmPinCatInput" class="w-full text-xs rounded-lg border border-black/15 bg-white px-2.5 py-1.5 outline-none focus:border-[#0f0f0f]">
-                    <option value="骑手歇脚/转运">骑手歇脚 / 转运点</option>
-                    <option value="保安劝离点">保安巡逻 / 劝离点</option>
-                    <option value="学生取餐痛点">学生绕路 / 取餐痛点</option>
-                    <option value="生态/积水观察">林地生态 / 积水观察</option>
-                  </select>
-                  <textarea id="fmPinNoteInput" rows="2" placeholder="写一句现场观察..." class="w-full text-xs rounded-lg border border-black/15 bg-white px-2.5 py-1.5 outline-none focus:border-[#0f0f0f] resize-none"></textarea>
-                  <button id="fmSavePinBtn" type="button" class="w-full py-1.5 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">保存现场标点</button>
-                  <div class="pt-1.5 border-t border-black/10">
-                    <div class="flex justify-between text-[11px] text-[#71717a] mb-1"><span>已标现场点</span><span id="fmUserPinCount" class="font-mono-num">1 条</span></div>
-                    <div id="fmUserPinList" class="space-y-1 max-h-28 overflow-y-auto"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             <!-- Bottom-Left Minimal Floating Tool Dock -->
-            <div class="fm-hud absolute bottom-3 left-3 z-30 rounded-full px-1.5 py-1 flex items-center gap-1">
-              <button id="fmFoldToggleBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer" title="3D折纸收折/展开">折纸</button>
+            <div class="fm-hud absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 z-30 rounded-full px-1 sm:px-1.5 py-1 flex items-center gap-0.5 sm:gap-1">
+              <button id="fmFoldToggleBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer" title="3D折纸收折/展开">折纸</button>
               <div class="hidden sm:flex items-center gap-1.5 px-1 border-l border-black/10">
                 <input id="fmFoldRange" type="range" min="0" max="100" value="100" class="fm-slider w-16" aria-label="折纸进度" />
                 <span id="fmFoldPct" class="text-[10px] font-mono-num w-7 text-[#525252]">100%</span>
               </div>
-              <button id="fmCleanViewBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer">纯净</button>
-              <button id="fmMotionToggleBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer">动线</button>
+              <button id="fmCleanViewBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer">纯净</button>
+              <button id="fmMotionToggleBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer">动线</button>
               <button id="fmTiltToggleBtn" type="button" class="hidden sm:inline-flex px-2.5 py-1 rounded-full text-[11px] font-medium text-[#0f0f0f] hover:bg-black/8 transition cursor-pointer">3D斜视</button>
-              <button id="fmFullscreenBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#0f0f0f] text-white hover:bg-neutral-800 transition cursor-pointer">全屏</button>
+              <button id="fmFullscreenBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#0f0f0f] text-white hover:bg-neutral-800 transition cursor-pointer">全屏</button>
             </div>
 
-            <!-- Bottom-Right Free Zoom Controls -->
-            <div class="fm-hud absolute bottom-3 right-3 z-30 rounded-full px-1 py-1 flex items-center gap-0.5">
-              <button id="fmZoomOutBtn" type="button" class="w-7 h-7 rounded-full text-sm font-bold text-[#0f0f0f] hover:bg-black/8 flex items-center justify-center cursor-pointer" title="缩小 (−)">−</button>
-              <button id="fmZoomResetBtn" type="button" class="px-2 h-7 rounded-full text-[11px] font-mono-num text-[#3f3f46] hover:bg-black/8 cursor-pointer" title="重置视野 (0)">100%</button>
-              <button id="fmZoomInBtn" type="button" class="w-7 h-7 rounded-full text-sm font-bold text-[#0f0f0f] hover:bg-black/8 flex items-center justify-center cursor-pointer" title="放大 (+)">+</button>
+            <!-- Bottom-Right Free Zoom Controls (Vertical on Mobile -> Zero Overlap) -->
+            <div class="fm-hud absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 z-30 rounded-full p-1 flex flex-col sm:flex-row items-center gap-0.5">
+              <button id="fmZoomInBtn" type="button" class="w-7 h-7 rounded-full text-sm font-bold text-[#0f0f0f] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-3" title="放大 (+)">+</button>
+              <button id="fmZoomResetBtn" type="button" class="px-1.5 sm:px-2 h-6 sm:h-7 rounded-full text-[10px] sm:text-[11px] font-mono-num text-[#3f3f46] hover:bg-black/8 cursor-pointer sm:order-2" title="重置视野 (0)">100%</button>
+              <button id="fmZoomOutBtn" type="button" class="w-7 h-7 rounded-full text-sm font-bold text-[#0f0f0f] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-1" title="缩小 (−)">−</button>
+            </div>
+          </div>
+
+          <!-- Floating Collapsible Detail Card (Top-Right on Desktop, Docked Below Map on Mobile) -->
+          <div id="fmFloatingCard" class="fm-floating-card fm-hud rounded-xl p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="fmInspBadge" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-[#0f0f0f] text-white shrink-0">现状灰区 · 01</span>
+                <span id="fmInspCoord" class="text-[10px] font-mono-num text-[#71717a] truncate hidden sm:inline">24.3723°N, 118.0451°E</span>
+              </div>
+              <button id="fmCardCollapseBtn" type="button" class="w-6 h-6 rounded-md border border-black/10 bg-white/80 text-xs font-bold text-[#3f3f46] hover:text-[#0f0f0f] hover:border-black/30 flex items-center justify-center shrink-0 cursor-pointer" title="收起或展开详情卡片">−</button>
+            </div>
+
+            <div id="fmCardBody" class="mt-2 space-y-2.5">
+              <!-- Standard Point Inspector -->
+              <div id="fmStdListWrap">
+                <h4 id="fmInspTitle" class="text-sm sm:text-[15px] font-bold text-[#0f0f0f]">东侧隐蔽转运边</h4>
+                <p id="fmInspSummary" class="text-xs text-[#3f3f46] mt-1 leading-relaxed"></p>
+                <div id="fmInspMeta" class="mt-2 pt-2 border-t border-black/10 space-y-1 text-[11px] text-[#71717a]"></div>
+                <div class="mt-2.5 flex items-center justify-between gap-2">
+                  <button id="fmPrevPinBtn" type="button" class="px-2.5 py-1 rounded-lg border border-black/15 bg-white text-[11px] text-[#0f0f0f] hover:border-black/40 cursor-pointer">← 上一点</button>
+                  <span id="fmListCount" class="text-[10px] font-mono-num text-[#71717a]">1 / 6</span>
+                  <button id="fmNextPinBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#0f0f0f] text-white text-[11px] hover:bg-neutral-800 cursor-pointer">下一站 →</button>
+                </div>
+              </div>
+
+              <!-- Field Pin Dropper (Visible in Layer 04) -->
+              <div id="fmFieldPinPanel" class="hidden space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#0f0f0f]">点击地图任意位置标点</span>
+                  <button id="fmExportPinsBtn" type="button" class="text-[11px] underline text-[#525252] hover:text-[#0f0f0f] cursor-pointer">复制 JSON</button>
+                </div>
+                <div class="text-[11px] font-mono-num bg-black/5 rounded-lg px-2.5 py-1 flex justify-between">
+                  <span>坐标</span><span id="fmDraftCoord">请先点击地图</span>
+                </div>
+                <select id="fmPinCatInput" class="w-full text-xs rounded-lg border border-black/15 bg-white px-2.5 py-1.5 outline-none focus:border-[#0f0f0f]">
+                  <option value="骑手歇脚/转运">骑手歇脚 / 转运点</option>
+                  <option value="保安劝离点">保安巡逻 / 劝离点</option>
+                  <option value="学生取餐痛点">学生绕路 / 取餐痛点</option>
+                  <option value="生态/积水观察">林地生态 / 积水观察</option>
+                </select>
+                <textarea id="fmPinNoteInput" rows="2" placeholder="写一句现场观察..." class="w-full text-xs rounded-lg border border-black/15 bg-white px-2.5 py-1.5 outline-none focus:border-[#0f0f0f] resize-none"></textarea>
+                <button id="fmSavePinBtn" type="button" class="w-full py-1.5 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">保存现场标点</button>
+                <div class="pt-1.5 border-t border-black/10">
+                  <div class="flex justify-between text-[11px] text-[#71717a] mb-1"><span>已标现场点</span><span id="fmUserPinCount" class="font-mono-num">1 条</span></div>
+                  <div id="fmUserPinList" class="space-y-1 max-h-28 overflow-y-auto"></div>
+                </div>
+              </div>
             </div>
           </div>
 
