@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f5f5f7">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo-k.svg">
   <title>围墙内外的“隐形边界” · 数字园社会学田野档案</title>
   <link rel="preconnect" href="https://cdn.tailwindcss.com">
   <link rel="preconnect" href="https://unpkg.com">
@@ -20,44 +21,44 @@
 
   <!-- Minimal Monochrome Frosted Header with Gliding Indicator -->
   <header class="sticky top-0 z-40 glass-header">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-15 flex items-center justify-between gap-4">
       <button id="brandHomeBtn" type="button" class="pressable flex items-center gap-2.5 text-left shrink-0 group cursor-pointer">
-        <span class="w-7 h-7 rounded-lg bg-[#111111] text-white flex items-center justify-center font-editorial font-bold text-xs transition-transform duration-300 group-hover:rotate-6">数</span>
+        <img src="./assets/logo-k.svg" alt="K Logo" class="w-8 h-8 rounded-[9px] shadow-sm transition-transform duration-300 group-hover:scale-105" />
         <div>
-          <div class="font-editorial font-bold text-sm leading-tight text-[#111111]">数字园 · 边界档案</div>
-          <div class="text-[10px] text-[#86868b] tracking-widest hidden sm:block uppercase">Digital Oasis Archive</div>
+          <div class="font-bold text-sm leading-tight text-[#111111]">数字园 · 边界档案</div>
         </div>
       </button>
 
       <!-- Desktop Gliding Nav -->
-      <nav id="desktopNav" class="nav-wrap hidden md:flex items-center gap-1 h-full" aria-label="主导航">
-        <button type="button" data-tab="overview" class="tab-btn active h-full px-3 text-[13px] text-[#111111] font-semibold transition cursor-pointer">研究总览</button>
-        <button type="button" data-tab="fieldlog" class="tab-btn h-full px-3 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
+      <nav id="desktopNav" class="nav-wrap hidden md:flex items-center gap-1.5 h-full" aria-label="主导航">
+        <button type="button" data-tab="overview" class="tab-btn active h-full px-3.5 text-[13px] text-[#111111] font-semibold transition cursor-pointer">研究总览</button>
+        <button type="button" data-tab="fieldlog" class="tab-btn h-full px-3.5 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
           地图与调研 <span id="navLogCount" class="font-mono-num ml-1 text-[11px]">3</span>
         </button>
-        <button type="button" data-tab="archive" class="tab-btn h-full px-3 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
+        <button type="button" data-tab="archive" class="tab-btn h-full px-3.5 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
           文献与媒体 <span id="navArchiveCount" class="font-mono-num ml-1 text-[11px]">28</span>
         </button>
-        <button type="button" data-tab="interactive" class="tab-btn h-full px-3 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
+        <button type="button" data-tab="interactive" class="tab-btn h-full px-3.5 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
           互动推演
         </button>
-        <button type="button" data-tab="suggestions" class="tab-btn h-full px-3 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
+        <button type="button" data-tab="suggestions" class="tab-btn h-full px-3.5 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
           建言献策 <span id="navSugCount" class="font-mono-num ml-1 text-[11px]">4</span>
         </button>
         <div id="navGlideLine" style="left: 12px; width: 52px;"></div>
       </nav>
 
-      <!-- Desktop Right Utility Cluster: Quick Search (Cmd+K), Share, Standalone Portfolio Hub -->
-      <div class="hidden md:flex items-center gap-1.5 shrink-0">
-        <button id="openSearchBtn" type="button" class="pressable inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-xs text-[#424245] hover:text-[#111111] transition cursor-pointer" title="全局快捷搜索 (⌘K)">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span>搜索</span>
-          <kbd class="font-mono-num text-[10px] text-[#86868b] bg-[#f2f2f5] px-1.5 py-0.5 rounded">⌘K</kbd>
+      <!-- Desktop Right Utility Cluster: Quick Search (Cmd+K), Share, Drawing Gallery & Portfolio Hub -->
+      <div class="hidden md:flex items-center gap-2 shrink-0">
+        <button id="openSearchBtn" type="button" class="pressable w-8 h-8 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-[#424245] hover:text-[#111111] flex items-center justify-center transition cursor-pointer" title="全局快捷搜索 (⌘K)" aria-label="全局快捷搜索">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
         <button id="sharePageBtn" type="button" class="pressable w-8 h-8 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-[#424245] hover:text-[#111111] flex items-center justify-center transition cursor-pointer" aria-label="分享当前页面链接" title="复制当前页面链接">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
         </button>
-        <a id="portfolioHubLink" href="https://liuzkk1219-ctrl.github.io/" class="pressable inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#111111] text-white hover:bg-neutral-800 text-xs font-medium transition">
+        <a href="https://liuzkk1219-ctrl.github.io/gallery.html?project=shuziyuan-01" class="pressable inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-[#111111] text-xs font-medium transition">
+          <span>A1 图纸</span>
+        </a>
+        <a id="portfolioHubLink" href="https://liuzkk1219-ctrl.github.io/" class="pressable inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#111111] text-white hover:bg-neutral-800 text-xs font-medium transition">
           <span>作品集</span>
           <span class="text-[11px] opacity-75">↗</span>
         </a>
@@ -83,13 +84,14 @@
       <button type="button" data-tab="suggestions" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">建言献策</button>
       <div class="pt-2 mt-1 border-t border-black/[0.06] flex items-center gap-2">
         <a href="https://liuzkk1219-ctrl.github.io/" class="pressable flex-1 py-2 rounded-xl bg-[#111111] text-white text-xs font-medium text-center">作品集集合页 ↗</a>
-        <button id="mobileShareBtn" type="button" class="pressable px-3.5 py-2 rounded-xl bg-[#f5f5f7] text-[#111111] text-xs font-medium">分享链接</button>
+        <a href="https://liuzkk1219-ctrl.github.io/gallery.html?project=shuziyuan-01" class="pressable px-3 py-2 rounded-xl bg-[#f5f5f7] text-[#111111] text-xs font-medium">A1 图纸</a>
+        <button id="mobileShareBtn" type="button" class="pressable px-3 py-2 rounded-xl bg-[#f5f5f7] text-[#111111] text-xs font-medium">分享</button>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 pb-24 md:pb-12 sm:pt-8">
+  <main class="flex-1 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-5 pb-24 md:pb-12 sm:pt-8">
 
     <!-- ==================== VIEW 1: OVERVIEW ==================== -->
     <section id="view-overview" class="space-y-6">
