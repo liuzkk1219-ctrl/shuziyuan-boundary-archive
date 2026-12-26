@@ -2,7 +2,7 @@
  * 社会学田野调研互动地图引擎
  * - 3D 折纸展开作为进入地图时的流畅开场动画（无冗余手动折纸控件）
  * - 自由平移/缩放/捏合 + 全校实景卫星切换
- * - 自由社会调研标注：一键开启落点、4 种社会学符号（●/◆/▲/★）、自定义标签与时段、编辑/删除与导出
+ * - 自由标点（●/◆/▲/★）+ 自由点击折线画轨迹（实线/虚线/点线、撤销折点、高亮与删除）+ 统一 Markdown 导出
  */
 (function () {
   function initFoldableCampusMap() {
@@ -19,27 +19,32 @@
       const d = new Date();
       return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     };
+    const STYLE_LABELS = { solid: "实线", dashed: "虚线", dotted: "点线" };
 
     const FM_LAYERS = window.FM_LAYERS || {};
-    const FM_STORE = "digital_oasis_archive_fm_pins_v2";
+    const FM_STORE_PINS = "digital_oasis_archive_fm_pins_v2";
+    const FM_STORE_PATHS = "digital_oasis_archive_fm_paths_v1";
 
     const fm = {
-      layer: "grayzone",
-      basemap: "paper",
+      layer: "grayzone",     // "grayzone" | "fieldpin"
+      tool: "view",          // "view" | "pin" | "path"
+      basemap: "paper",      // "paper" | "leaflet"
       foldProgress: 1.0,
-      motionPlaying: true,
-      dropMode: false,
       activeSymbol: "●",
       editingPinId: null,
       activePinId: "gz-1",
       draftPoint: null,
+      pathStyle: "solid",    // "solid" | "dashed" | "dotted"
+      draftPath: [],         // [[px, py], ...]
+      activePathId: null,
       hasEnteredOnce: false,
-      userPins: []
+      userPins: [],
+      userPaths: []
     };
 
-    // Load saved field pins (migrate v1 if present)
+    // Load saved field pins
     try {
-      const raw = localStorage.getItem(FM_STORE) || localStorage.getItem("digital_oasis_archive_fm_pins_v1");
+      const raw = localStorage.getItem(FM_STORE_PINS) || localStorage.getItem("digital_oasis_archive_fm_pins_v1");
       if (raw) fm.userPins = JSON.parse(raw);
     } catch (e) { fm.userPins = []; }
     if (!Array.isArray(fm.userPins) || !fm.userPins.length) {
@@ -54,8 +59,18 @@
       }];
     }
 
+    // Load saved user-drawn trajectories
+    try {
+      const rawP = localStorage.getItem(FM_STORE_PATHS);
+      if (rawP) fm.userPaths = JSON.parse(rawP);
+    } catch (e) { fm.userPaths = []; }
+    if (!Array.isArray(fm.userPaths)) fm.userPaths = [];
+
     function savePins() {
-      try { localStorage.setItem(FM_STORE, JSON.stringify(fm.userPins)); } catch (e) {}
+      try { localStorage.setItem(FM_STORE_PINS, JSON.stringify(fm.userPins)); } catch (e) {}
+    }
+    function savePaths() {
+      try { localStorage.setItem(FM_STORE_PATHS, JSON.stringify(fm.userPaths)); } catch (e) {}
     }
 
     const assembly = document.getElementById("fm-assembly");
@@ -68,15 +83,15 @@
     const p3 = document.getElementById("fm-panel-3");
     const shades = [0, 1, 2, 3].map(i => document.getElementById("fm-shade-" + i));
     const dithers = [0, 1, 2, 3].map(i => document.getElementById("fm-dither-" + i));
-    const motionBtn = document.getElementById("fmMotionToggleBtn");
     const coordEl = document.getElementById("fmCursorCoord");
     const modeDotEl = document.getElementById("fmModeDot");
     const stageWrap = document.getElementById("fm-stage-wrap");
     const leafletWrap = document.getElementById("fm-leaflet-wrap");
     const dropModeBtn = document.getElementById("fmDropModeBtn");
+    const drawPathBtn = document.getElementById("fmDrawPathBtn");
     const myPinsBadge = document.getElementById("fmMyPinsBadge");
 
-    let lMap = null, lGroup = null, foldRaf = null, mTick = 0;
+    let lMap = null, lGroup = null, foldRaf = null;
 
     document.querySelectorAll(".fm-bg-img").forEach(el => {
       el.style.backgroundImage = 'url("' + FM_IMG_SRC + '")';
@@ -125,15 +140,15 @@
         const p = clamp01((now - t0) / ms);
         const eased = 1 - Math.pow(1 - p, 4);
         applyFold(start + (target - start) * eased);
-        if (p < 1) foldRaf = requestAnimationFrame(step); else foldRaf = null;
+        if (p < 1) foldRaf = requestAnimationFrame(step); else { foldRaf = null; drawMapOverlay(); }
       }
       foldRaf = requestAnimationFrame(step);
     }
 
-    // ==================== PINS & FREE ANNOTATION ENGINE ====================
+    // ==================== PINS & POLYLINE TRAJECTORY ENGINE ====================
     function getPins() {
-      if (fm.layer === "fieldpin" || fm.dropMode) {
-        return fm.userPins.map((u, i) => ({
+      if (fm.layer === "fieldpin" || fm.tool === "pin" || fm.tool === "path") {
+        return fm.userPins.map(u => ({
           id: u.id,
           num: u.sym || "●",
           title: u.cat || "现场观察",
@@ -141,7 +156,7 @@
           y: u.y,
           kind: "user",
           time: u.time || "",
-          role: "调研标注",
+          role: "调研标点",
           loc: fmtCoord.apply(null, pctToLatLng(u.x, u.y)),
           summary: u.note
         }));
@@ -150,21 +165,36 @@
       return (layerObj && layerObj.pins ? layerObj.pins : []).map((p, i) => Object.assign({ num: String(i + 1) }, p));
     }
 
-    function updateDropModeUI() {
-      if (myPinsBadge) myPinsBadge.textContent = String(fm.userPins.length);
-      canvasShell.classList.toggle("is-pinmode", fm.dropMode || fm.layer === "fieldpin");
+    function updateToolButtonsUI() {
+      const totalCustom = fm.userPins.length + fm.userPaths.length;
+      if (myPinsBadge) myPinsBadge.textContent = String(totalCustom);
+      const isEditing = fm.tool === "pin" || fm.tool === "path";
+      canvasShell.classList.toggle("is-pinmode", isEditing);
+
       if (dropModeBtn) {
+        const act = fm.tool === "pin";
         dropModeBtn.className = "pressable px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer " +
-          (fm.dropMode
+          (act
             ? "bg-[#111111] text-white border border-[#111111] shadow-sm"
             : "border border-[#111111] text-[#111111] bg-white hover:bg-[#111111] hover:text-white");
-        dropModeBtn.textContent = fm.dropMode ? "完成标注 ✓" : "+ 自由标注";
+        dropModeBtn.textContent = act ? "完成标点 ✓" : "+ 自由标点";
       }
+
+      if (drawPathBtn) {
+        const act = fm.tool === "path";
+        drawPathBtn.className = "pressable px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer " +
+          (act
+            ? "bg-[#111111] text-white border border-[#111111] shadow-sm"
+            : "border border-[#111111] text-[#111111] bg-white hover:bg-[#111111] hover:text-white");
+        drawPathBtn.textContent = act ? "完成画线 ✓" : "✎ 画轨迹";
+      }
+
       if (modeDotEl) {
-        modeDotEl.className = "w-1.5 h-1.5 rounded-full shrink-0 " + (fm.dropMode ? "bg-[#111111] breathe-dot" : "bg-[#111111]");
+        modeDotEl.className = "w-1.5 h-1.5 rounded-full shrink-0 " + (isEditing ? "bg-[#111111] breathe-dot" : "bg-[#111111]");
       }
-      if (coordEl && fm.dropMode && !fm.draftPoint) {
-        coordEl.textContent = "点击地图任意位置落点";
+      if (coordEl) {
+        if (fm.tool === "pin" && !fm.draftPoint) coordEl.textContent = "点击地图任意位置落点";
+        else if (fm.tool === "path") coordEl.textContent = fm.draftPath.length ? ("已添 " + fm.draftPath.length + " 个折点 · 继续点击绘制") : "依次点击地图添轨迹折点";
       }
     }
 
@@ -177,7 +207,19 @@
       });
     }
 
+    function setPathStyleUI(st) {
+      fm.pathStyle = st || "solid";
+      document.querySelectorAll(".fm-pstyle-btn").forEach(b => {
+        const act = b.dataset.pstyle === fm.pathStyle;
+        b.className = "fm-pstyle-btn py-1 rounded-lg text-[11px] font-medium cursor-pointer " +
+          (act ? "bg-[#111111] text-white" : "bg-[#f2f2f5] text-[#424245] hover:bg-[#e5e5ea]");
+      });
+      drawMapOverlay();
+    }
+
     function startEditPin(u) {
+      fm.tool = "pin";
+      fm.layer = "fieldpin";
       fm.editingPinId = u.id;
       fm.draftPoint = { x: u.x, y: u.y };
       setSymbolUI(u.sym || "●");
@@ -185,22 +227,43 @@
       document.getElementById("fmPinTimeInput").value = u.time || "";
       document.getElementById("fmPinNoteInput").value = u.note || "";
       document.getElementById("fmDraftCoord").textContent = fmtCoord.apply(null, pctToLatLng(u.x, u.y));
-      document.getElementById("fmAnnotModeTitle").textContent = "编辑标注（点地图可微调位置）";
-      document.getElementById("fmSavePinBtn").textContent = "更新标注";
+      document.getElementById("fmAnnotModeTitle").textContent = "编辑标点（点地图可微调位置）";
+      document.getElementById("fmSavePinBtn").textContent = "更新标点";
       document.getElementById("fmCancelEditBtn").classList.remove("hidden");
-      renderPins();
+      renderAll();
     }
 
-    function resetComposer() {
+    function resetPinComposer() {
       fm.editingPinId = null;
       fm.draftPoint = null;
-      document.getElementById("fmPinLabelInput").value = "";
-      document.getElementById("fmPinTimeInput").value = nowHM();
-      document.getElementById("fmPinNoteInput").value = "";
-      document.getElementById("fmDraftCoord").textContent = "请在地图上点选";
-      document.getElementById("fmAnnotModeTitle").textContent = "点击地图任意处自由落点";
-      document.getElementById("fmSavePinBtn").textContent = "保存标注";
-      document.getElementById("fmCancelEditBtn").classList.add("hidden");
+      const lbl = document.getElementById("fmPinLabelInput");
+      const tm = document.getElementById("fmPinTimeInput");
+      const nt = document.getElementById("fmPinNoteInput");
+      if (lbl) lbl.value = "";
+      if (tm) tm.value = nowHM();
+      if (nt) nt.value = "";
+      const dc = document.getElementById("fmDraftCoord");
+      if (dc) dc.textContent = "请在地图上点选";
+      const mt = document.getElementById("fmAnnotModeTitle");
+      if (mt) mt.textContent = "点击地图任意处自由落点";
+      const sb = document.getElementById("fmSavePinBtn");
+      if (sb) sb.textContent = "保存标点";
+      const cb = document.getElementById("fmCancelEditBtn");
+      if (cb) cb.classList.add("hidden");
+    }
+
+    function resetPathComposer() {
+      fm.draftPath = [];
+      const nm = document.getElementById("fmPathNameInput");
+      const tm = document.getElementById("fmPathTimeInput");
+      if (nm) nm.value = "";
+      if (tm) tm.value = nowHM();
+      updateDraftPathUI();
+    }
+
+    function updateDraftPathUI() {
+      const el = document.getElementById("fmDraftPathCount");
+      if (el) el.textContent = "已添 " + fm.draftPath.length + " 个折点";
     }
 
     function renderPins() {
@@ -217,12 +280,21 @@
         btn.innerHTML = '<span class="' + badgeCls + '">' + p.num + '</span><span class="fm-pin-tip">' + p.title + '</span>';
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
+          if (fm.tool === "path") {
+            // Allow snapping a polyline vertex onto an existing pin if desired
+            fm.draftPath.push([p.x, p.y]);
+            updateDraftPathUI();
+            drawMapOverlay();
+            updateToolButtonsUI();
+            return;
+          }
           fm.activePinId = p.id;
-          renderPins();
+          renderAll();
         });
         pinsLayer.appendChild(btn);
       });
-      if ((fm.layer === "fieldpin" || fm.dropMode) && fm.draftPoint) {
+
+      if (fm.tool === "pin" && fm.draftPoint) {
         const d = document.createElement("div");
         d.className = "fm-pin active";
         d.style.left = fm.draftPoint.x + "%";
@@ -232,8 +304,8 @@
         pinsLayer.appendChild(d);
       }
       renderInspector(pins);
-      renderQuickList(pins);
-      updateDropModeUI();
+      renderPanelAndQuickList(pins);
+      updateToolButtonsUI();
     }
 
     function renderInspector(pins) {
@@ -242,9 +314,14 @@
       const title = document.getElementById("fmInspTitle");
       const summary = document.getElementById("fmInspSummary");
       const meta = document.getElementById("fmInspMeta");
-      const isAnnotMode = fm.layer === "fieldpin" || fm.dropMode;
-      if (isAnnotMode) {
-        badge.textContent = "自由标注 · " + fm.userPins.length;
+
+      if (fm.tool === "path") {
+        badge.textContent = "自由画轨迹 · " + fm.userPaths.length;
+        coord.textContent = fm.draftPath.length ? (fm.draftPath.length + " 折点") : "点击地图添折点";
+        return;
+      }
+      if (fm.tool === "pin" || fm.layer === "fieldpin") {
+        badge.textContent = "自由标点 · " + fm.userPins.length;
         coord.textContent = fm.draftPoint ? fmtCoord.apply(null, pctToLatLng(fm.draftPoint.x, fm.draftPoint.y)) : "点击地图落点";
         return;
       }
@@ -266,15 +343,75 @@
       meta.innerHTML = '<div class="flex justify-between gap-2"><span>位置</span><span class="text-[#111111] font-medium text-right">' + pin.loc + '</span></div>';
     }
 
-    function renderQuickList(pins) {
+    function renderPanelAndQuickList(pins) {
       const stdWrap = document.getElementById("fmStdListWrap");
-      const fieldWrap = document.getElementById("fmFieldPinPanel");
+      const pinPanel = document.getElementById("fmFieldPinPanel");
+      const pathPanel = document.getElementById("fmPathDrawPanel");
       const ql = document.getElementById("fmPinQuickList");
-      const isAnnotMode = fm.layer === "fieldpin" || fm.dropMode;
 
-      if (isAnnotMode) {
+      if (fm.tool === "path") {
         stdWrap.classList.add("hidden");
-        fieldWrap.classList.remove("hidden");
+        pinPanel.classList.add("hidden");
+        pathPanel.classList.remove("hidden");
+        updateDraftPathUI();
+
+        const pList = document.getElementById("fmUserPathList");
+        const pCount = document.getElementById("fmUserPathCount");
+        if (pCount) pCount.textContent = fm.userPaths.length + " 条";
+        if (pList) {
+          pList.innerHTML = "";
+          if (!fm.userPaths.length) {
+            pList.innerHTML = '<div class="text-[11px] text-[#86868b] py-1">暂无轨迹，点击地图即可开始绘制</div>';
+          }
+          fm.userPaths.forEach(tr => {
+            const act = tr.id === fm.activePathId;
+            const row = document.createElement("div");
+            row.className = "p-2 rounded-xl text-xs flex items-center justify-between gap-2 border transition " +
+              (act ? "bg-[#111111] text-white border-[#111111]" : "bg-[#f5f5f7] text-[#111111] border-black/[0.06]");
+            row.innerHTML =
+              '<div class="min-w-0 cursor-pointer flex-1">' +
+                '<div class="font-semibold flex items-center gap-1.5">' +
+                  '<span class="font-mono-num text-[10px] opacity-75">[' + (STYLE_LABELS[tr.style] || "实线") + ']</span>' +
+                  '<span class="truncate">' + tr.name + '</span>' +
+                '</div>' +
+                '<div class="text-[10px] font-mono-num opacity-65 mt-0.5">' + (tr.time || "") + ' · ' + tr.points.length + ' 折点</div>' +
+              '</div>' +
+              '<button type="button" class="fm-path-del text-[11px] opacity-75 hover:opacity-100 cursor-pointer shrink-0">删</button>';
+            row.querySelector(".flex-1").addEventListener("click", () => {
+              fm.activePathId = fm.activePathId === tr.id ? null : tr.id;
+              renderAll();
+            });
+            row.querySelector(".fm-path-del").addEventListener("click", () => {
+              fm.userPaths = fm.userPaths.filter(x => x.id !== tr.id);
+              if (fm.activePathId === tr.id) fm.activePathId = null;
+              savePaths();
+              renderAll();
+              syncLeaflet();
+            });
+            pList.appendChild(row);
+          });
+        }
+        if (ql) {
+          ql.innerHTML = fm.userPaths.map(tr => {
+            const act = tr.id === fm.activePathId;
+            return '<button type="button" data-upath="' + tr.id + '" class="shrink-0 px-3 py-1 rounded-full text-xs flex items-center gap-1.5 transition cursor-pointer ' +
+              (act ? 'bg-[#111111] text-white font-medium' : 'bg-[#f2f2f5] text-[#424245] hover:bg-[#e5e5ea]') + '">' +
+              '<span>✎</span><span>' + tr.name + '</span></button>';
+          }).join("");
+          ql.querySelectorAll("[data-upath]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              fm.activePathId = btn.dataset.upath;
+              renderAll();
+            });
+          });
+        }
+        return;
+      }
+
+      if (fm.tool === "pin" || fm.layer === "fieldpin") {
+        stdWrap.classList.add("hidden");
+        pathPanel.classList.add("hidden");
+        pinPanel.classList.remove("hidden");
         const uList = document.getElementById("fmUserPinList");
         document.getElementById("fmUserPinCount").textContent = fm.userPins.length + " 条";
         uList.innerHTML = "";
@@ -295,15 +432,15 @@
             '</div>';
           row.querySelector(".flex-1").addEventListener("click", () => {
             fm.activePinId = u.id;
-            renderPins();
+            renderAll();
             if (typeof window.__fmFocusPin === "function") window.__fmFocusPin(u);
           });
           row.querySelector(".fm-edit").addEventListener("click", () => startEditPin(u));
           row.querySelector(".fm-del").addEventListener("click", () => {
             fm.userPins = fm.userPins.filter(x => x.id !== u.id);
-            if (fm.editingPinId === u.id) resetComposer();
+            if (fm.editingPinId === u.id) resetPinComposer();
             savePins();
-            renderPins();
+            renderAll();
             syncLeaflet();
           });
           uList.appendChild(row);
@@ -313,12 +450,12 @@
             const act = u.id === fm.activePinId;
             return '<button type="button" data-upin="' + u.id + '" class="shrink-0 px-3 py-1 rounded-full text-xs flex items-center gap-1.5 transition cursor-pointer ' +
               (act ? 'bg-[#111111] text-white font-medium' : 'bg-[#f2f2f5] text-[#424245] hover:bg-[#e5e5ea]') + '">' +
-              '<span>' + (u.sym || "●") + '</span><span>' + (u.cat || "标注") + '</span></button>';
+              '<span>' + (u.sym || "●") + '</span><span>' + (u.cat || "标点") + '</span></button>';
           }).join("");
           ql.querySelectorAll("[data-upin]").forEach(btn => {
             btn.addEventListener("click", () => {
               const found = fm.userPins.find(x => x.id === btn.dataset.upin);
-              if (found) { fm.activePinId = found.id; renderPins(); window.__fmFocusPin(found); }
+              if (found) { fm.activePinId = found.id; renderAll(); window.__fmFocusPin(found); }
             });
           });
         }
@@ -326,7 +463,8 @@
       }
 
       stdWrap.classList.remove("hidden");
-      fieldWrap.classList.add("hidden");
+      pinPanel.classList.add("hidden");
+      pathPanel.classList.add("hidden");
       const activeIdx = Math.max(0, pins.findIndex(x => x.id === fm.activePinId));
       const listCountEl = document.getElementById("fmListCount");
       if (listCountEl) listCountEl.textContent = (activeIdx + 1) + " / " + pins.length;
@@ -341,14 +479,19 @@
         b.innerHTML = '<span class="font-mono-num opacity-70">0' + p.num + '</span><span>' + p.title + '</span>';
         b.addEventListener("click", () => {
           fm.activePinId = p.id;
-          renderPins();
+          renderAll();
           if (typeof window.__fmFocusPin === "function") window.__fmFocusPin(p);
         });
         ql.appendChild(b);
       });
     }
 
-    // ==================== TRAILS CANVAS ====================
+    function renderAll() {
+      renderPins();
+      drawMapOverlay();
+    }
+
+    // ==================== ARCHITECTURAL CANVAS OVERLAY (SITE BOUNDARY + USER POLYLINES) ====================
     function resizeCanvas() {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -358,67 +501,107 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function drawFootprint(x, y, ang, side, alpha) {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-      ctx.fillStyle = "rgba(17,17,17," + alpha.toFixed(2) + ")";
-      ctx.beginPath(); ctx.ellipse(0, side * 3.2, 4, 1.9, 0, 0, Math.PI * 2); ctx.fill();
+    function strokePolyline(pts, style, isActive, isDraft, labelText) {
+      if (!pts.length) return;
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (pts.length >= 2) {
+        // White halo for crisp legibility over satellite/map texture
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.strokeStyle = "rgba(255,255,255,0.88)";
+        ctx.lineWidth = isActive ? 6.2 : 5;
+        ctx.setLineDash([]);
+        ctx.stroke();
+
+        // Main monochrome architectural stroke
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.strokeStyle = isDraft ? "#111111" : (isActive ? "#000000" : "rgba(17,17,17,0.82)");
+        ctx.lineWidth = isActive ? 3.0 : 2.2;
+        if (style === "dashed") ctx.setLineDash([8, 6]);
+        else if (style === "dotted") ctx.setLineDash([2.2, 5.5]);
+        else ctx.setLineDash([]);
+        ctx.stroke();
+
+        // Subtle direction arrowhead at the final segment
+        const pPrev = pts[pts.length - 2];
+        const pEnd = pts[pts.length - 1];
+        const ang = Math.atan2(pEnd[1] - pPrev[1], pEnd[0] - pPrev[0]);
+        const headLen = isActive ? 9 : 7.5;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(pEnd[0], pEnd[1]);
+        ctx.lineTo(pEnd[0] - headLen * Math.cos(ang - 0.45), pEnd[1] - headLen * Math.sin(ang - 0.45));
+        ctx.moveTo(pEnd[0], pEnd[1]);
+        ctx.lineTo(pEnd[0] - headLen * Math.cos(ang + 0.45), pEnd[1] - headLen * Math.sin(ang + 0.45));
+        ctx.stroke();
+      }
+
+      // Draw vertex nodes
+      ctx.setLineDash([]);
+      pts.forEach((pt, idx) => {
+        const isTerminal = idx === 0 || idx === pts.length - 1;
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], isDraft ? 4.2 : (isTerminal ? 3.8 : 2.6), 0, Math.PI * 2);
+        ctx.fillStyle = isDraft || isTerminal ? "#111111" : "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = isDraft || isTerminal ? "#ffffff" : "#111111";
+        ctx.stroke();
+      });
+
+      // Draw crisp label pill at midpoint for saved paths
+      if (labelText && pts.length >= 2) {
+        const mid = pts[Math.floor(pts.length / 2)];
+        ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        const tw = ctx.measureText(labelText).width;
+        const padX = 7, boxH = 20, rx = mid[0] - (tw / 2 + padX), ry = mid[1] - 24;
+        ctx.fillStyle = isActive ? "#111111" : "rgba(255,255,255,0.92)";
+        ctx.strokeStyle = "rgba(17,17,17,0.22)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(rx, ry, tw + padX * 2, boxH, 10);
+        else ctx.rect(rx, ry, tw + padX * 2, boxH);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isActive ? "#ffffff" : "#111111";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labelText, mid[0], ry + boxH / 2 + 0.5);
+      }
       ctx.restore();
     }
 
-    function drawTrails() {
+    function drawMapOverlay() {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const w = rect.width, h = rect.height;
       ctx.clearRect(0, 0, w, h);
 
+      // Subtle site boundary & north 2m canal hairline
       ctx.save();
-      ctx.strokeStyle = "rgba(17,17,17,0.48)"; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "rgba(17,17,17,0.38)"; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
       ctx.strokeRect(w * 0.30, h * 0.42, w * 0.35, h * 0.24);
-      ctx.strokeStyle = "rgba(17,17,17,0.78)"; ctx.lineWidth = 1.6; ctx.setLineDash([2, 3]);
+      ctx.strokeStyle = "rgba(17,17,17,0.68)"; ctx.lineWidth = 1.5; ctx.setLineDash([2, 3]);
       ctx.beginPath(); ctx.moveTo(w * 0.30, h * 0.408); ctx.lineTo(w * 0.66, h * 0.408); ctx.stroke();
       ctx.restore();
 
-      const trails = (FM_LAYERS[fm.layer] && FM_LAYERS[fm.layer].trails) || [];
-      trails.forEach((tr, ti) => {
-        const pts = tr.points.map(([px, py]) => [w * px / 100, h * py / 100]);
-        if (pts.length < 2) return;
-        ctx.save(); ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-        if (tr.style === "dashed") {
-          ctx.strokeStyle = "rgba(17,17,17,0.72)"; ctx.lineWidth = 1.9; ctx.setLineDash([7, 6]);
-          ctx.lineDashOffset = -mTick * tr.speed * 1.4; ctx.stroke();
-        } else if (tr.style === "double") {
-          ctx.strokeStyle = "rgba(17,17,17,0.38)"; ctx.lineWidth = 4.2; ctx.stroke();
-          ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.4; ctx.setLineDash([8, 6]);
-          ctx.lineDashOffset = -mTick * tr.speed * 1.2; ctx.stroke();
-        } else {
-          ctx.strokeStyle = "rgba(17,17,17,0.34)"; ctx.lineWidth = 1.4; ctx.setLineDash([2, 5]); ctx.stroke();
-        }
-        ctx.restore();
-
-        let segs = [], total = 0;
-        for (let i = 0; i < pts.length - 1; i++) {
-          const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], len = Math.hypot(dx, dy);
-          segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len, ang: Math.atan2(dy, dx), start: total });
-          total += len;
-        }
-        if (total < 1) return;
-        const head = ((mTick * tr.speed * 1.35) + ti * 60) % total;
-        for (let k = 0; k < 6; k++) {
-          const d = (head - k * 14 + total) % total;
-          const sg = segs.find(s => d >= s.start && d <= s.start + s.len) || segs[0];
-          const f = (d - sg.start) / (sg.len || 1);
-          drawFootprint(sg.x1 + sg.dx * f, sg.y1 + sg.dy * f, sg.ang, k % 2 === 0 ? 1 : -1, Math.max(0.12, 0.85 - k * 0.13));
-        }
+      // Render saved user-drawn trajectories
+      fm.userPaths.forEach(tr => {
+        const pts = (tr.points || []).map(([px, py]) => [w * px / 100, h * py / 100]);
+        strokePolyline(pts, tr.style || "solid", tr.id === fm.activePathId, false, tr.name);
       });
-    }
 
-    function loop() {
-      if (fm.motionPlaying && fm.foldProgress > 0.9 && (window.__appState && window.__appState.activeTab) === "fieldlog") {
-        mTick += 1;
-        drawTrails();
+      // Render in-progress draft trajectory when drawing
+      if (fm.tool === "path" && fm.draftPath.length) {
+        const dPts = fm.draftPath.map(([px, py]) => [w * px / 100, h * py / 100]);
+        strokePolyline(dPts, fm.pathStyle, true, true, "");
       }
-      requestAnimationFrame(loop);
     }
 
     // ==================== LEAFLET REAL SATELLITE ====================
@@ -443,6 +626,13 @@
         const [lat, lon] = pctToLatLng(p.x, p.y);
         const m = L.circleMarker([lat, lon], { radius: 6, color: "#fff", weight: 2, fillColor: "#111111", fillOpacity: 1 }).addTo(lGroup);
         m.bindPopup("<strong>" + p.num + " " + p.title + "</strong><br/><span style='font-size:12px'>" + p.summary + "</span>");
+      });
+      fm.userPaths.forEach(tr => {
+        const latlngs = (tr.points || []).map(([px, py]) => pctToLatLng(px, py));
+        if (latlngs.length < 2) return;
+        const dash = tr.style === "dashed" ? "8,6" : (tr.style === "dotted" ? "2,6" : null);
+        L.polyline(latlngs, { color: "#111111", weight: 3, dashArray: dash }).addTo(lGroup)
+          .bindPopup("<strong>" + tr.name + "</strong><br/><span style='font-size:11px'>" + (tr.time || "") + " · " + (STYLE_LABELS[tr.style] || "实线") + "</span>");
       });
     }
 
@@ -541,31 +731,47 @@
 
     canvasShell.addEventListener("dblclick", (e) => {
       if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin")) return;
-      if (fm.dropMode || fm.layer === "fieldpin") return;
+      if (fm.tool === "pin" || fm.tool === "path" || fm.layer === "fieldpin") return;
       if (cam.scale > 1.7) resetCamera(true);
       else zoomBy(1.65, e.clientX, e.clientY, true);
     });
 
-    let lastPinDropTs = 0;
-    function dropPinAtClientXY(clientX, clientY) {
-      if (!(fm.layer === "fieldpin" || fm.dropMode) || fm.foldProgress < 0.96) return;
+    // Unified map tap handler (works reliably with pointer capture & mobile touch)
+    let lastMapTapTs = 0;
+    function handleMapTapAtClientXY(clientX, clientY) {
+      if (fm.foldProgress < 0.96) return;
+      if (fm.tool !== "pin" && fm.tool !== "path" && fm.layer !== "fieldpin") return;
       const now = Date.now();
-      if (now - lastPinDropTs < 120) return;
+      if (now - lastMapTapTs < 120) return;
       const r = overlay.getBoundingClientRect();
       if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return;
-      lastPinDropTs = now;
+      lastMapTapTs = now;
       const px = Number((clamp01((clientX - r.left) / r.width) * 100).toFixed(1));
       const py = Number((clamp01((clientY - r.top) / r.height) * 100).toFixed(1));
-      fm.draftPoint = { x: px, y: py };
-      document.getElementById("fmDraftCoord").textContent = fmtCoord.apply(null, pctToLatLng(px, py));
-      const tInput = document.getElementById("fmPinTimeInput");
-      if (tInput && !tInput.value) tInput.value = nowHM();
+
       if (floatingCard && floatingCard.classList.contains("collapsed")) {
         floatingCard.classList.remove("collapsed");
         cardBody.classList.remove("hidden");
         cardCollapseBtn.textContent = "−";
       }
-      renderPins();
+
+      if (fm.tool === "path") {
+        fm.draftPath.push([px, py]);
+        const tInput = document.getElementById("fmPathTimeInput");
+        if (tInput && !tInput.value) tInput.value = nowHM();
+        updateDraftPathUI();
+        drawMapOverlay();
+        updateToolButtonsUI();
+        return;
+      }
+
+      // Pin drop mode
+      fm.tool = "pin";
+      fm.draftPoint = { x: px, y: py };
+      document.getElementById("fmDraftCoord").textContent = fmtCoord.apply(null, pctToLatLng(px, py));
+      const tInput = document.getElementById("fmPinTimeInput");
+      if (tInput && !tInput.value) tInput.value = nowHM();
+      renderAll();
     }
 
     canvasShell.addEventListener("pointerdown", (e) => {
@@ -613,7 +819,7 @@
         cam.dragging = false;
         canvasShell.classList.remove("is-dragging");
         if (wasDraggingSingle && !cam.moved) {
-          dropPinAtClientXY(e.clientX, e.clientY);
+          handleMapTapAtClientXY(e.clientX, e.clientY);
         }
         cam.moved = false;
       }
@@ -622,7 +828,7 @@
     canvasShell.addEventListener("pointercancel", endPointer);
     canvasShell.addEventListener("click", (e) => {
       if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin, button, input, select, textarea")) return;
-      if (!cam.moved) dropPinAtClientXY(e.clientX, e.clientY);
+      if (!cam.moved) handleMapTapAtClientXY(e.clientX, e.clientY);
     });
 
     if (zoomInBtn) zoomInBtn.addEventListener("click", () => zoomBy(1.28, null, null, true));
@@ -641,7 +847,7 @@
       fullscreenBtn.addEventListener("click", () => {
         const isFs = canvasShell.classList.toggle("fm-fullscreen");
         fullscreenBtn.textContent = isFs ? "退出全屏" : "全屏";
-        setTimeout(() => { resizeCanvas(); drawTrails(); updateScaleBar(); }, 60);
+        setTimeout(() => { resizeCanvas(); drawMapOverlay(); updateScaleBar(); }, 60);
       });
     }
 
@@ -668,18 +874,22 @@
       } else {
         leafletWrap.style.display = "none";
         stageWrap.style.display = "block";
-        resizeCanvas(); drawTrails(); updateScaleBar();
+        resizeCanvas(); drawMapOverlay(); updateScaleBar();
       }
     }
 
-    function setActiveLayer(layerKey) {
-      fm.layer = layerKey;
-      fm.dropMode = (layerKey === "fieldpin");
+    function syncLayerPills() {
       document.querySelectorAll(".fm-layer-btn").forEach(b => {
         const act = b.getAttribute("data-fmlayer") === fm.layer;
         b.className = "fm-layer-btn pressable px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer " +
           (act ? "bg-[#111111] text-white" : "bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed]");
       });
+    }
+
+    function setActiveLayer(layerKey, toolOverride) {
+      fm.layer = layerKey === "fieldpin" ? "fieldpin" : "grayzone";
+      fm.tool = toolOverride || (fm.layer === "fieldpin" ? "pin" : "view");
+      syncLayerPills();
       if (floatingCard && floatingCard.classList.contains("collapsed")) {
         floatingCard.classList.remove("collapsed");
         cardBody.classList.remove("hidden");
@@ -687,11 +897,15 @@
       }
       const pins = getPins();
       fm.activePinId = pins.length ? pins[0].id : null;
-      if (fm.dropMode) {
+      if (fm.tool === "pin") {
         const tInput = document.getElementById("fmPinTimeInput");
         if (tInput && !tInput.value) tInput.value = nowHM();
+      } else if (fm.tool === "path") {
+        const tInput = document.getElementById("fmPathTimeInput");
+        if (tInput && !tInput.value) tInput.value = nowHM();
       }
-      renderPins(); drawTrails(); syncLeaflet();
+      renderAll();
+      syncLeaflet();
     }
 
     document.querySelectorAll(".fm-layer-btn").forEach(btn => {
@@ -701,12 +915,28 @@
     if (dropModeBtn) {
       dropModeBtn.addEventListener("click", () => {
         if (fm.basemap === "leaflet") setBasemap("paper");
-        if (fm.dropMode) {
-          setActiveLayer("grayzone");
+        if (fm.tool === "pin") {
+          setActiveLayer("grayzone", "view");
         } else {
-          setActiveLayer("fieldpin");
-          resetComposer();
-          showToast("自由标注已开启：点击地图任意处落点");
+          setActiveLayer("fieldpin", "pin");
+          resetPinComposer();
+          renderAll();
+          showToast("自由标点已开启：点击地图任意处落点");
+        }
+      });
+    }
+
+    if (drawPathBtn) {
+      drawPathBtn.addEventListener("click", () => {
+        if (fm.basemap === "leaflet") setBasemap("paper");
+        if (fm.tool === "path") {
+          setActiveLayer("grayzone", "view");
+        } else {
+          setActiveLayer("fieldpin", "path");
+          const tInput = document.getElementById("fmPathTimeInput");
+          if (tInput && !tInput.value) tInput.value = nowHM();
+          renderAll();
+          showToast("画轨迹已开启：依次点击地图添加折点");
         }
       });
     }
@@ -717,25 +947,18 @@
     const backBtn = document.getElementById("fmBackToFoldBtn");
     if (backBtn) backBtn.addEventListener("click", () => setBasemap("paper"));
 
-    if (motionBtn) {
-      motionBtn.addEventListener("click", () => {
-        fm.motionPlaying = !fm.motionPlaying;
-        motionBtn.textContent = fm.motionPlaying ? "动线" : "已停";
-      });
-    }
-
     function stepPin(dir) {
       const pins = getPins(); if (!pins.length) return;
       const i = pins.findIndex(x => x.id === fm.activePinId);
       const nextPin = pins[(i + dir + pins.length) % pins.length];
       fm.activePinId = nextPin.id;
-      renderPins();
+      renderAll();
       window.__fmFocusPin(nextPin);
     }
     document.getElementById("fmPrevPinBtn").addEventListener("click", () => stepPin(-1));
     document.getElementById("fmNextPinBtn").addEventListener("click", () => stepPin(1));
 
-    // Symbol picker & quick tags
+    // Pin composer controls
     document.getElementById("fmSymbolPicker").addEventListener("click", (e) => {
       const btn = e.target.closest(".fm-sym-btn");
       if (btn) setSymbolUI(btn.dataset.sym);
@@ -747,8 +970,51 @@
       if (input) { input.value = btn.dataset.qtag; input.focus(); }
     });
     document.getElementById("fmCancelEditBtn").addEventListener("click", () => {
-      resetComposer();
-      renderPins();
+      resetPinComposer();
+      renderAll();
+    });
+
+    // Polyline trajectory composer controls
+    document.getElementById("fmPathStylePicker").addEventListener("click", (e) => {
+      const btn = e.target.closest(".fm-pstyle-btn");
+      if (btn) setPathStyleUI(btn.dataset.pstyle);
+    });
+    document.getElementById("fmPathQuickTags").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-ptag]");
+      if (!btn) return;
+      const input = document.getElementById("fmPathNameInput");
+      if (input) { input.value = btn.dataset.ptag; input.focus(); }
+    });
+    document.getElementById("fmUndoVertexBtn").addEventListener("click", () => {
+      if (!fm.draftPath.length) return;
+      fm.draftPath.pop();
+      updateDraftPathUI();
+      drawMapOverlay();
+      updateToolButtonsUI();
+    });
+    document.getElementById("fmClearDraftPathBtn").addEventListener("click", () => {
+      resetPathComposer();
+      drawMapOverlay();
+      updateToolButtonsUI();
+    });
+    document.getElementById("fmSavePathBtn").addEventListener("click", () => {
+      if (fm.draftPath.length < 2) { showToast("请至少在地图上点击 2 个折点"); return; }
+      const name = (document.getElementById("fmPathNameInput").value || "").trim() || ("调研轨迹 " + (fm.userPaths.length + 1));
+      const time = (document.getElementById("fmPathTimeInput").value || "").trim() || nowHM();
+      const tr = {
+        id: "tr-" + Date.now(),
+        name,
+        time,
+        style: fm.pathStyle,
+        points: fm.draftPath.slice()
+      };
+      fm.userPaths.unshift(tr);
+      fm.activePathId = tr.id;
+      savePaths();
+      resetPathComposer();
+      renderAll();
+      syncLeaflet();
+      showToast("已保存调研轨迹：" + name);
     });
 
     document.addEventListener("keydown", (e) => {
@@ -762,14 +1028,14 @@
       else if (e.key === "Escape" && canvasShell.classList.contains("fm-fullscreen")) {
         canvasShell.classList.remove("fm-fullscreen");
         if (fullscreenBtn) fullscreenBtn.textContent = "全屏";
-        setTimeout(() => { resizeCanvas(); drawTrails(); updateScaleBar(); }, 60);
+        setTimeout(() => { resizeCanvas(); drawMapOverlay(); updateScaleBar(); }, 60);
       }
     });
 
     overlay.addEventListener("mousemove", (e) => {
       const r = overlay.getBoundingClientRect();
       const [lat, lon] = pctToLatLng(clamp01((e.clientX - r.left) / r.width) * 100, clamp01((e.clientY - r.top) / r.height) * 100);
-      if (coordEl) coordEl.textContent = fmtCoord(lat, lon);
+      if (coordEl && fm.tool === "view") coordEl.textContent = fmtCoord(lat, lon);
     });
 
     document.getElementById("fmSavePinBtn").addEventListener("click", () => {
@@ -788,7 +1054,7 @@
           });
           fm.activePinId = fm.userPins[idx].id;
         }
-        showToast("已更新调研标注");
+        showToast("已更新调研标点");
       } else {
         const item = {
           id: "u-" + Date.now(),
@@ -801,35 +1067,49 @@
         };
         fm.userPins.unshift(item);
         fm.activePinId = item.id;
-        showToast("已保存到我的调研标注");
+        showToast("已保存到我的调研标点");
       }
       savePins();
-      resetComposer();
-      renderPins();
+      resetPinComposer();
+      renderAll();
       syncLeaflet();
     });
 
-    document.getElementById("fmExportPinsBtn").addEventListener("click", () => {
-      const md = "# 社会调研地图标注记录\n\n" + fm.userPins.map((u, i) => {
+    function exportAllAnnotations() {
+      const pinMd = fm.userPins.map((u, i) => {
         const [lat, lon] = pctToLatLng(u.x, u.y);
-        return `## ${i + 1}. ${u.sym || "●"} ${u.cat}（${u.time || "未注时段"}）\n- 坐标：${lat.toFixed(5)}°N, ${lon.toFixed(5)}°E\n- 观察：${u.note}\n`;
+        return `### ${i + 1}. ${u.sym || "●"} ${u.cat}（${u.time || "未注时段"}）\n- 坐标：${lat.toFixed(5)}°N, ${lon.toFixed(5)}°E\n- 观察：${u.note}\n`;
       }).join("\n");
+
+      const pathMd = fm.userPaths.map((tr, i) => {
+        const coords = (tr.points || []).map(([px, py]) => {
+          const [lat, lon] = pctToLatLng(px, py);
+          return `(${lat.toFixed(5)}°N, ${lon.toFixed(5)}°E)`;
+        }).join(" → ");
+        return `### ${i + 1}. ✎ ${tr.name}（${tr.time || "未注时段"} · ${STYLE_LABELS[tr.style] || "实线"}）\n- 折点数：${(tr.points || []).length}\n- 轨迹坐标：${coords}\n`;
+      }).join("\n");
+
+      const md = `# 社会调研地图点线标注记录\n\n## 一、调研标点（${fm.userPins.length} 条）\n\n${pinMd || "_暂无标点_"}\n\n## 二、调研轨迹（${fm.userPaths.length} 条）\n\n${pathMd || "_暂无轨迹_"}\n`;
       const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = "调研地图标注.md";
+      a.href = url; a.download = "调研地图点线标注.md";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("已导出调研标注 Markdown");
-    });
+      showToast("已导出点线标注 Markdown");
+    }
 
-    window.addEventListener("resize", () => { resizeCanvas(); drawTrails(); updateScaleBar(); });
+    document.getElementById("fmExportPinsBtn").addEventListener("click", exportAllAnnotations);
+    const expPathBtn = document.getElementById("fmExportAllFromPathBtn");
+    if (expPathBtn) expPathBtn.addEventListener("click", exportAllAnnotations);
+
+    window.addEventListener("resize", () => { resizeCanvas(); drawMapOverlay(); updateScaleBar(); });
 
     // Smooth 3D origami unfold plays automatically as the opening transition on entering the map
     window.__onEnterFieldlogMap = () => {
       setTimeout(() => {
         resizeCanvas();
-        drawTrails();
+        drawMapOverlay();
         updateScaleBar();
         if (!fm.hasEnteredOnce && fm.basemap === "paper") {
           fm.hasEnteredOnce = true;
@@ -840,10 +1120,10 @@
     };
 
     setSymbolUI("●");
-    renderPins();
+    setPathStyleUI("solid");
+    renderAll();
     applyFold(1.0);
     applyCamera(false);
-    loop();
   }
 
   window.initFoldableCampusMap = initFoldableCampusMap;

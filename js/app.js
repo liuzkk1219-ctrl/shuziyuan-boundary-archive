@@ -77,13 +77,25 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
     }
 
     function updateCounts() {
-      document.getElementById("navArchiveCount").textContent = ARCHIVE_DATA.length;
+      const total = ARCHIVE_DATA.length;
+      const paperCount = ARCHIVE_DATA.filter(x => x.type === "paper").length;
+      const mediaCount = ARCHIVE_DATA.filter(x => x.type === "media").length;
+      document.getElementById("navArchiveCount").textContent = total;
       document.getElementById("navLogCount").textContent = state.fieldLogs.length;
       document.getElementById("navSugCount").textContent = state.suggestions.length;
-      document.getElementById("statArchive").textContent = ARCHIVE_DATA.length;
+      const statArch = document.getElementById("statArchive");
+      if (statArch) { statArch.textContent = total; statArch.dataset.countup = String(total); }
       document.getElementById("statLogs").textContent = state.fieldLogs.length;
       document.getElementById("statSugs").textContent = state.suggestions.length;
       document.getElementById("savedCountBadge").textContent = state.savedIds.length;
+      const btnAll = document.querySelector('.atype-btn[data-type="all"]');
+      const btnPaper = document.querySelector('.atype-btn[data-type="paper"]');
+      const btnMedia = document.querySelector('.atype-btn[data-type="media"]');
+      if (btnAll) btnAll.textContent = `全部 (${total})`;
+      if (btnPaper) btnPaper.textContent = `权威论文 (${paperCount})`;
+      if (btnMedia) btnMedia.textContent = `报道与讲座 (${mediaCount})`;
+      const mobileArch = document.querySelector('.mobile-tab-btn[data-tab="archive"]');
+      if (mobileArch) mobileArch.textContent = `文献与媒体 (${total})`;
     }
 
     const VALID_TABS = ["overview", "fieldlog", "archive", "interactive", "suggestions"];
@@ -371,28 +383,39 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
 
       container.innerHTML = filtered.map((item, i) => {
         const isSaved = state.savedIds.includes(item.id);
+        const isPaper = item.type === "paper";
+        const hasDistinctJournal = isPaper && item.cnkiUrl && item.url && item.url !== item.cnkiUrl;
+        const primaryHref = isPaper && item.url ? item.url : item.url;
+        const linkCluster = isPaper
+          ? `<div class="flex items-center gap-3">
+               ${hasDistinctJournal ? `<a href="${escapeHtml(item.cnkiUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#515154] hover:text-[#111111] hover:underline underline-offset-4">知网直达 ↗</a>` : ""}
+               <a href="${escapeHtml(primaryHref)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#111111] hover:underline underline-offset-4">${hasDistinctJournal ? "期刊原文 ↗" : "知网查看 ↗"}</a>
+             </div>`
+          : `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#111111] hover:underline underline-offset-4">打开原文 ↗</a>`;
+
         return `
           <article class="glass-card glass-hover rounded-2xl p-5 flex flex-col justify-between gap-3.5 reveal" style="animation-delay:${Math.min(i * 0.025, 0.25)}s">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
-                <div class="flex items-center gap-1.5 text-[11px]">
-                  <span class="px-2 py-0.5 rounded bg-[#0f0f0f] text-white font-medium">${item.type === "paper" ? "论文" : "报道"}</span>
-                  <span class="px-2 py-0.5 rounded bg-black/5 text-[#3f3f46]">${escapeHtml(item.stage)}</span>
-                  <span class="font-mono-num text-[#71717a]">${escapeHtml(item.year)}</span>
+                <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+                  <span class="px-2 py-0.5 rounded-full font-medium ${isPaper ? "bg-[#111111] text-white" : "bg-[#e8e8ed] text-[#111111]"}">${isPaper ? "权威论文" : "报道/讲座"}</span>
+                  ${item.tier ? `<span class="px-2 py-0.5 rounded-full border border-black/20 text-[#111111] font-mono-num font-medium">${escapeHtml(item.tier)}</span>` : ""}
+                  <span class="px-2 py-0.5 rounded-full bg-black/[0.04] text-[#515154]">${escapeHtml(item.stage)}</span>
+                  <span class="font-mono-num text-[#6e6e73]">${escapeHtml(item.year)}</span>
                 </div>
-                <button type="button" data-save-id="${item.id}" class="save-archive-btn text-[11px] px-2 py-0.5 rounded border transition ${isSaved ? "bg-[#0f0f0f] text-white border-[#0f0f0f]" : "border-black/15 text-[#71717a] hover:text-[#0f0f0f]"}">
+                <button type="button" data-save-id="${item.id}" class="save-archive-btn text-[11px] px-2.5 py-0.5 rounded-full border transition cursor-pointer ${isSaved ? "bg-[#111111] text-white border-[#111111]" : "border-black/15 text-[#6e6e73] hover:text-[#111111]"}">
                   ${isSaved ? "已藏" : "收藏"}
                 </button>
               </div>
-              <h3 class="font-editorial font-bold text-[15px] text-[#0f0f0f] leading-snug">
-                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="hover:underline underline-offset-4">${escapeHtml(item.title)}</a>
+              <h3 class="font-editorial font-bold text-[15px] text-[#111111] leading-snug">
+                <a href="${escapeHtml(primaryHref)}" target="_blank" rel="noopener noreferrer" class="hover:underline underline-offset-4">${escapeHtml(item.title)}</a>
               </h3>
-              <div class="text-xs text-[#71717a] mt-1">${escapeHtml(item.source)}</div>
-              <p class="mt-2 text-[13px] text-[#3f3f46] leading-relaxed">${escapeHtml(item.summary)}</p>
+              <div class="text-xs text-[#6e6e73] mt-1">${escapeHtml(item.source)}</div>
+              <p class="mt-2 text-[13px] text-[#424245] leading-relaxed">${escapeHtml(item.summary)}</p>
             </div>
-            <div class="pt-2.5 border-t border-black/10 flex items-center justify-between text-xs">
-              <button type="button" data-cite-id="${item.id}" class="copy-cite-btn text-[#71717a] hover:text-[#0f0f0f]">复制引文</button>
-              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#0f0f0f] hover:underline underline-offset-4">打开原文 ↗</a>
+            <div class="pt-2.5 border-t border-black/[0.08] flex items-center justify-between gap-2 text-xs">
+              <button type="button" data-cite-id="${item.id}" class="copy-cite-btn text-[#6e6e73] hover:text-[#111111] cursor-pointer">复制引文</button>
+              ${linkCluster}
             </div>
           </article>
         `;
@@ -691,7 +714,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         state.archiveType = btn.dataset.type;
         document.querySelectorAll(".atype-btn").forEach(b => {
           const act = b.dataset.type === state.archiveType;
-          b.className = "atype-btn px-3 py-2 rounded-lg text-xs " + (act ? "font-semibold bg-[#0f0f0f] text-white" : "font-medium bg-white/70 border border-black/10 text-[#525252]");
+          b.className = "atype-btn px-3.5 py-2 rounded-full text-xs transition cursor-pointer " + (act ? "font-semibold bg-[#111111] text-white" : "font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed]");
         });
         renderArchive();
       });
@@ -701,7 +724,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         state.archiveStage = btn.dataset.astage;
         document.querySelectorAll(".astage-btn").forEach(b => {
           const act = b.dataset.astage === state.archiveStage;
-          b.className = "astage-btn px-2.5 py-1 rounded-md text-xs " + (act ? "font-semibold bg-[#0f0f0f] text-white" : "text-[#525252] bg-white/70 border border-black/10");
+          b.className = "astage-btn px-3 py-1 rounded-full text-xs transition cursor-pointer " + (act ? "font-semibold bg-[#111111] text-white" : "text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed]");
         });
         renderArchive();
       });
