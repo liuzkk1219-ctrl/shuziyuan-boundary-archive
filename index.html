@@ -12,7 +12,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <link rel="stylesheet" href="./styles/design-system.css" />
+  <link rel="stylesheet" href="./styles/design-system.css?v=20261226c" />
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="scrollProgressBar" aria-hidden="true"></div>
@@ -36,10 +36,10 @@
           地图与调研 <span id="navLogCount" class="font-mono-num ml-1 text-[11px]">3</span>
         </button>
         <button type="button" data-tab="archive" class="tab-btn h-full px-3.5 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
-          文献与媒体 <span id="navArchiveCount" class="font-mono-num ml-1 text-[11px]">30</span>
+          文献与媒体 <span id="navArchiveCount" class="font-mono-num ml-1 text-[11px]">26</span>
         </button>
         <button type="button" data-tab="interactive" class="tab-btn h-full px-3.5 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
-          互动推演
+          互动问卷
         </button>
         <button type="button" data-tab="suggestions" class="tab-btn h-full px-3.5 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
           建言献策 <span id="navSugCount" class="font-mono-num ml-1 text-[11px]">4</span>
@@ -79,8 +79,8 @@
     <div id="mobileNav" class="hidden md:hidden border-t border-black/[0.06] bg-white/95 backdrop-blur px-4 py-2.5 space-y-1">
       <button type="button" data-tab="overview" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#111111] bg-[#f5f5f7]">研究总览</button>
       <button type="button" data-tab="fieldlog" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">地图与调研</button>
-      <button type="button" data-tab="archive" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">文献与媒体 (30)</button>
-      <button type="button" data-tab="interactive" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">互动推演</button>
+      <button type="button" data-tab="archive" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">文献与媒体 (26)</button>
+      <button type="button" data-tab="interactive" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">互动问卷</button>
       <button type="button" data-tab="suggestions" class="mobile-tab-btn pressable w-full text-left px-3 py-2 rounded-xl text-sm text-[#424245]">建言献策</button>
       <div class="pt-2 mt-1 border-t border-black/[0.06] flex items-center gap-2">
         <a href="https://liuzkk1219-ctrl.github.io/" class="pressable flex-1 py-2 rounded-xl bg-[#111111] text-white text-xs font-medium text-center">作品集集合页 ↗</a>
@@ -122,15 +122,15 @@
               打开调研地图 →
             </button>
             <button type="button" data-jump="interactive" class="mag-btn px-5 py-2.5 rounded-full bg-[#f2f2f5] text-[#111111] text-xs sm:text-sm font-medium hover:bg-[#e8e8ed] cursor-pointer">
-              1 分钟角色推演
+              1 分钟互动问卷
             </button>
           </div>
 
           <!-- Minimal 3-Column Telemetry Strip -->
           <div class="mt-8 pt-6 border-t border-black/[0.06] grid grid-cols-3 gap-4 sm:gap-8 max-w-xl">
             <button type="button" data-jump="archive" class="text-left group cursor-pointer">
-              <div class="text-xs text-[#6e6e73]">实证文献</div>
-              <div class="font-mono-num text-lg sm:text-xl font-bold text-[#111111] mt-0.5"><span id="statArchive" data-countup="30">30</span> <span class="text-xs font-normal font-sans text-[#6e6e73]">篇</span></div>
+              <div class="text-xs text-[#6e6e73]">实证资料</div>
+              <div class="font-mono-num text-lg sm:text-xl font-bold text-[#111111] mt-0.5"><span id="statArchive" data-countup="26">26</span> <span class="text-xs font-normal font-sans text-[#6e6e73]">篇</span></div>
             </button>
             <button type="button" data-jump="fieldlog" class="text-left group cursor-pointer">
               <div class="text-xs text-[#6e6e73]">田野手记</div>
@@ -292,8 +292,8 @@
       <div class="glass-dark p-5 text-white">
         <div class="text-xs text-neutral-400 mb-3">精选必读</div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <a href="https://m.bjnews.com.cn/detail/1725589361168567.html" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-4 transition flex flex-col justify-between group">
-            <div class="font-editorial font-bold text-sm">孙萍《过渡劳动》专访</div>
+          <a href="http://sociologyol.ruc.edu.cn/shxyj/fzshx/jjshx/7da504cc704649719f1f9dfe49ed801f.htm" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-4 transition flex flex-col justify-between group">
+            <div class="font-editorial font-bold text-sm">陈龙《数字控制下的劳动秩序》</div>
             <div class="mt-2.5 text-xs text-neutral-400 group-hover:text-white transition">打开原文 ↗</div>
           </a>
           <a href="https://m.dzplus.dzng.com/share/general/0/NEWS1634824RNRXVYLLAMBBV" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-4 transition flex flex-col justify-between group">
@@ -312,9 +312,9 @@
         <div class="flex flex-col sm:flex-row gap-2.5">
           <input id="archiveSearchInput" type="search" placeholder="搜索关键词..." class="flex-1 px-4 py-2 rounded-full bg-[#f5f5f7] border border-transparent text-sm text-[#111111] placeholder:text-[#6e6e73] focus:bg-white focus:border-black/20 focus:outline-none transition">
           <div class="flex items-center gap-1.5 flex-wrap" id="archiveTypeFilters">
-            <button type="button" data-type="all" class="atype-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white cursor-pointer">全部 (30)</button>
-            <button type="button" data-type="paper" class="atype-btn px-3.5 py-2 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">权威论文 (12)</button>
-            <button type="button" data-type="media" class="atype-btn px-3.5 py-2 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">报道与讲座 (18)</button>
+            <button type="button" data-type="all" class="atype-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white cursor-pointer">全部 (26)</button>
+            <button type="button" data-type="paper" class="atype-btn px-3.5 py-2 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">论文 (9)</button>
+            <button type="button" data-type="media" class="atype-btn px-3.5 py-2 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">新闻 (17)</button>
             <button type="button" data-type="saved" class="atype-btn px-3.5 py-2 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">收藏</button>
           </div>
         </div>
@@ -327,7 +327,7 @@
             <button type="button" data-astage="可行性反思" class="astage-btn px-3 py-1 rounded-full text-xs text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed] cursor-pointer">04 行不行</button>
           </div>
           <div class="flex items-center gap-2 text-xs">
-            <span id="archiveResultCount" class="font-mono-num text-[#6e6e73]">30 / 30 篇</span>
+            <span id="archiveResultCount" class="font-mono-num text-[#6e6e73]">26 / 26 篇</span>
             <button id="archiveResetBtn" type="button" class="hidden px-2.5 py-1 rounded-full bg-[#f2f2f5] hover:bg-[#111111] hover:text-white text-xs font-medium text-[#111111] transition cursor-pointer">清除筛选</button>
           </div>
         </div>
@@ -337,7 +337,7 @@
 
       <!-- Guided Next-Step Continuation -->
       <button type="button" data-jump="interactive" class="w-full glass-card glass-hover p-5 flex items-center justify-between gap-4 text-left cursor-pointer group">
-        <div class="font-editorial text-base font-bold text-[#111111]">进入 1 分钟三方博弈推演与策略沙盘</div>
+        <div class="font-editorial text-base font-bold text-[#111111]">进入 1 分钟互动问卷与校园边界测试</div>
         <span class="arrow-circle bg-[#111111] text-white shrink-0">→</span>
       </button>
     </section>
@@ -351,10 +351,10 @@
 
       <!-- ==================== CLEAN, FREE SOCIAL-RESEARCH MAPPING TOOL ==================== -->
       <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-3">
-        <!-- Single Minimal Top Bar: 2 Lenses + Free Pin & Free Polyline Drawing Tools + 2-Way Basemap -->
+        <!-- Single Minimal Top Bar: Compare Lens + My Research + Free Pin & Free Polyline Tools + 2-Way Basemap -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="调研图层">
-            <button type="button" data-fmlayer="grayzone" class="fm-layer-btn pressable px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#111111] text-white transition cursor-pointer">现状灰区</button>
+            <button type="button" data-fmlayer="grayzone" class="fm-layer-btn pressable px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#111111] text-white transition cursor-pointer">现状 ↔ 软边界</button>
             <button type="button" data-fmlayer="fieldpin" class="fm-layer-btn pressable px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">
               我的调研 <span id="fmMyPinsBadge" class="font-mono-num opacity-70 ml-0.5">1</span>
             </button>
@@ -432,6 +432,9 @@
                     <div id="fm-overlay">
                       <canvas id="fm-motion-canvas"></canvas>
                       <div id="fm-pins-layer"></div>
+                      <div id="fm-compare-divider" title="左右拖动对比现状与软边界方案" aria-label="现状与软边界方案对比拉杆">
+                        <span id="fm-compare-knob">↔</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -448,9 +451,11 @@
               </div>
             </div>
 
-            <!-- Bottom-Left Minimal Fullscreen Control -->
-            <div class="fm-hud absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 z-30 rounded-full p-1 flex items-center">
-              <button id="fmFullscreenBtn" type="button" class="pressable px-3 py-1 rounded-full text-xs font-medium bg-[#111111] text-white hover:bg-neutral-800 transition cursor-pointer">全屏</button>
+            <!-- Bottom-Left Swipe Curtain Legend Pill (Replaces Fullscreen Button) -->
+            <div id="fmCompareSideHint" class="fm-hud absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 z-30 rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] text-[#424245] pointer-events-none">
+              <span class="font-medium text-[#111111]">← 现状灰区</span>
+              <span class="opacity-35">|</span>
+              <span class="font-medium text-[#111111]">软边界方案 →</span>
             </div>
 
             <!-- Bottom-Right Free Zoom Controls -->
@@ -683,140 +688,105 @@
 
       <!-- Guided Next-Step Continuation -->
       <button type="button" data-jump="archive" class="w-full glass-card glass-hover p-5 flex items-center justify-between gap-4 text-left cursor-pointer group">
-        <div>
-          <div class="font-mono-num text-[11px] text-[#86868b]">NEXT · 03</div>
-          <div class="font-editorial text-base font-bold text-[#111111] mt-0.5">查看 28 篇实证论文与媒体报道</div>
-        </div>
+        <div class="font-editorial text-base font-bold text-[#111111]">查看 26 篇实证论文与新闻报道</div>
         <span class="arrow-circle bg-[#111111] text-white shrink-0">→</span>
       </button>
     </section>
 
-    <!-- ==================== VIEW 4: INTERACTIVE MODE ==================== -->
+    <!-- ==================== VIEW 4: ONE-QUESTION INTERACTIVE SURVEY + LIVE CAMPUS MICRO-ANIMATION ==================== -->
     <section id="view-interactive" class="hidden space-y-5 reveal">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-        <div>
-          <div class="font-mono-num text-[11px] text-[#86868b] uppercase tracking-widest">INTERACTIVE LAB</div>
-          <h2 class="font-editorial text-2xl font-bold text-[#111111] mt-0.5">换你来做决定</h2>
-        </div>
-        <div class="inline-flex rounded-full bg-white border border-black/[0.07] p-1 shadow-sm self-start md:self-auto" id="labModeSwitch">
-          <button type="button" data-lab="roleplay" class="lab-mode-btn pressable px-4 py-1.5 rounded-full text-xs font-semibold bg-[#111111] text-white transition cursor-pointer">01 角色抉择</button>
-          <button type="button" data-lab="sandbox" class="lab-mode-btn pressable px-4 py-1.5 rounded-full text-xs font-medium text-[#424245] hover:text-[#111111] transition cursor-pointer">02 策略沙盘</button>
-        </div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-editorial text-2xl font-bold text-[#111111]">校园边界互动问卷</h2>
+        <button id="surveyResetBtn" type="button" class="pressable px-3.5 py-1.5 rounded-full bg-white border border-black/10 hover:border-black/30 text-xs font-medium text-[#424245] cursor-pointer">重新作答 ↺</button>
       </div>
 
-      <!-- SUB-MODE 01: ROLE-PLAY -->
-      <div id="lab-roleplay" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-8 glass-card p-5 sm:p-7 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.06]">
-            <div class="flex items-center gap-1.5 flex-wrap" id="rpRoleBar">
-              <span class="text-xs text-[#86868b] mr-1">视角</span>
-              <button type="button" data-rprole="rider" class="rp-role-btn pressable px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#111111] text-white cursor-pointer">外卖骑手</button>
-              <button type="button" data-rprole="security" class="rp-role-btn pressable px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">校园保安</button>
-              <button type="button" data-rprole="student" class="rp-role-btn pressable px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">在校学生</button>
-            </div>
-            <button id="rpResetBtn" type="button" class="pressable px-3 py-1 rounded-full bg-[#f2f2f5] hover:bg-[#e8e8ed] text-xs text-[#424245] cursor-pointer">重来 ↺</button>
+      <!-- Centered Clean Survey Stage -->
+      <div class="max-w-3xl mx-auto space-y-4">
+        <!-- Top Interactive Monochrome Campus Cross-Section Micro-Animation -->
+        <div id="surveySceneWrap" class="glass-card overflow-hidden p-4 sm:p-5 space-y-3">
+          <div class="rounded-2xl bg-[#f5f5f7] border border-black/[0.05] overflow-hidden">
+            <svg id="surveySceneSvg" viewBox="0 0 720 170" class="w-full h-auto block" role="img" aria-label="校园软边界互动剖面动画">
+              <line x1="24" y1="142" x2="696" y2="142" stroke="#111111" stroke-width="1.5" stroke-linecap="round"/>
+              <text x="115" y="158" text-anchor="middle" fill="#86868b" font-size="10" font-family="ui-monospace, monospace">校外市政路</text>
+              <text x="310" y="158" text-anchor="middle" fill="#86868b" font-size="10" font-family="ui-monospace, monospace">东侧边界</text>
+              <text x="530" y="158" text-anchor="middle" fill="#86868b" font-size="10" font-family="ui-monospace, monospace">2 公顷校园林地</text>
+
+              <!-- Forest Trees -->
+              <g id="scTrees" opacity="0.9">
+                <line x1="455" y1="142" x2="455" y2="104" stroke="#111111" stroke-width="1.8"/>
+                <circle cx="455" cy="92" r="18" fill="none" stroke="#111111" stroke-width="1.5"/>
+                <line x1="560" y1="142" x2="560" y2="96" stroke="#111111" stroke-width="1.8"/>
+                <circle cx="560" cy="82" r="22" fill="none" stroke="#111111" stroke-width="1.5"/>
+                <line x1="635" y1="142" x2="635" y2="106" stroke="#111111" stroke-width="1.6"/>
+                <circle cx="635" cy="95" r="16" fill="none" stroke="#111111" stroke-width="1.4"/>
+              </g>
+
+              <!-- Central Rain Garden & Birds -->
+              <g id="scEcoGroup" style="opacity:0.15; transition: opacity 0.55s cubic-bezier(0.22,1,0.36,1), transform 0.55s cubic-bezier(0.22,1,0.36,1);">
+                <path d="M475 142 Q508 153 542 142" fill="#e5e5ea" stroke="#111111" stroke-width="1.5"/>
+                <ellipse cx="508" cy="144" rx="18" ry="3.5" fill="none" stroke="#111111" stroke-width="1" stroke-dasharray="3 3"/>
+                <path d="M510 54 Q515 48 520 54 Q525 48 530 54" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M585 44 Q589 39 593 44 Q597 39 601 44" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round"/>
+              </g>
+
+              <!-- Hard Wall -->
+              <g id="scHardWall" style="transition: transform 0.55s cubic-bezier(0.22,1,0.36,1), opacity 0.45s ease;">
+                <rect x="304" y="64" width="12" height="78" rx="2" fill="#111111"/>
+                <line x1="298" y1="64" x2="322" y2="64" stroke="#111111" stroke-width="2"/>
+              </g>
+
+              <!-- Soft Border 28m Canopy + Bench -->
+              <g id="scSoftCanopy" style="opacity:0; transform: translateY(10px); transition: opacity 0.5s cubic-bezier(0.22,1,0.36,1), transform 0.5s cubic-bezier(0.22,1,0.36,1);">
+                <path d="M254 78 L368 78 L362 86 L260 86 Z" fill="#111111"/>
+                <line x1="274" y1="86" x2="274" y2="142" stroke="#111111" stroke-width="2.2"/>
+                <line x1="348" y1="86" x2="348" y2="142" stroke="#111111" stroke-width="2.2"/>
+                <rect x="302" y="106" width="18" height="36" rx="3" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+                <line x1="302" y1="118" x2="320" y2="118" stroke="#111111" stroke-width="1.2"/>
+                <line x1="302" y1="130" x2="320" y2="130" stroke="#111111" stroke-width="1.2"/>
+                <line x1="262" y1="132" x2="288" y2="132" stroke="#111111" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="267" y1="132" x2="267" y2="142" stroke="#111111" stroke-width="1.5"/>
+                <line x1="283" y1="132" x2="283" y2="142" stroke="#111111" stroke-width="1.5"/>
+              </g>
+
+              <!-- Rider Scooter -->
+              <g id="scRider" style="transform: translateX(0px); transition: transform 0.6s cubic-bezier(0.22,1,0.36,1);">
+                <circle cx="152" cy="134" r="7" fill="none" stroke="#111111" stroke-width="2"/>
+                <circle cx="184" cy="134" r="7" fill="none" stroke="#111111" stroke-width="2"/>
+                <path d="M152 134 L165 120 L182 120 L184 134" fill="none" stroke="#111111" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="142" y="108" width="16" height="14" rx="2.5" fill="#111111"/>
+                <circle cx="171" cy="104" r="5" fill="#111111"/>
+                <path d="M171 109 L174 121" stroke="#111111" stroke-width="2.2" stroke-linecap="round"/>
+              </g>
+
+              <!-- Countdown Bubble -->
+              <g id="scAlertBubble" style="opacity:0; transition: opacity 0.35s ease;">
+                <rect x="196" y="70" width="68" height="22" rx="11" fill="#111111"/>
+                <text x="230" y="85" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="600" font-family="ui-monospace, monospace">还剩 4 min</text>
+              </g>
+
+              <!-- Campus Relay Bot -->
+              <g id="scRelayBot" style="opacity:0; transform: translateX(-30px); transition: opacity 0.5s ease, transform 0.65s cubic-bezier(0.22,1,0.36,1);">
+                <rect x="386" y="118" width="32" height="18" rx="5" fill="#111111"/>
+                <rect x="392" y="123" width="12" height="5" rx="1.5" fill="#ffffff"/>
+                <circle cx="394" cy="138" r="4" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+                <circle cx="410" cy="138" r="4" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+              </g>
+
+              <!-- Walking Student -->
+              <g id="scStudent" style="transform: translateX(0px); transition: transform 0.6s cubic-bezier(0.22,1,0.36,1);">
+                <circle cx="595" cy="108" r="5" fill="#111111"/>
+                <path d="M595 113 L595 129 M595 117 L589 124 M595 117 L601 124 M595 129 L590 142 M595 129 L600 142" stroke="#111111" stroke-width="1.8" stroke-linecap="round"/>
+              </g>
+            </svg>
           </div>
-          <div id="rpStageContainer" class="space-y-4"></div>
-        </div>
-
-        <div class="lg:col-span-4 glass-card p-5 sm:p-6 space-y-4 lg:sticky lg:top-20">
-          <div class="flex items-center justify-between border-b border-black/[0.06] pb-3">
-            <h3 class="font-editorial font-bold text-sm text-[#111111]">四项平衡指标</h3>
-            <span id="rpRoundBadge" class="font-mono-num text-[11px] px-2.5 py-0.5 rounded-full bg-[#f2f2f5] text-[#111111] font-medium">1 / 3</span>
-          </div>
-          <div id="rpMeters" class="space-y-3.5"></div>
-          <div id="rpFeedbackBox" class="rounded-2xl bg-[#f5f5f7] p-4 text-xs text-[#424245] leading-relaxed">
-            选一个选项，立刻观察它在四方之间引发的连锁变化。
-          </div>
-        </div>
-      </div>
-
-      <!-- SUB-MODE 02: POLICY SANDBOX -->
-      <div id="lab-sandbox" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-black/10 pb-3">
-            <h3 class="font-editorial font-bold text-base text-[#0f0f0f]">自由搭配 4 个开关</h3>
-            <button id="sbApplyRecommendedBtn" type="button" class="text-xs font-medium text-[#0f0f0f] underline underline-offset-4">试试软边界组合</button>
-          </div>
-
-          <div class="space-y-4" id="sbControls">
-            <div class="space-y-1.5">
-              <div class="text-xs font-semibold text-[#0f0f0f]">01 围墙怎么管</div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" data-sbgroup="border">
-                <button type="button" data-sbval="ban" class="sb-opt p-3 rounded-xl border text-left text-xs transition border-black/10 bg-white/60">
-                  <strong class="block">彻底封死</strong>
-                  <span class="text-[#71717a] text-[11px]">一律不准进</span>
-                </button>
-                <button type="button" data-sbval="gray" class="sb-opt p-3 rounded-xl border text-left text-xs transition border-[#0f0f0f] bg-[#0f0f0f] text-white">
-                  <strong class="block">维持现状</strong>
-                  <span class="opacity-70 text-[11px]">平时不管·偶赶人</span>
-                </button>
-                <button type="button" data-sbval="tiered" class="sb-opt p-3 rounded-xl border text-left text-xs transition border-black/10 bg-white/60">
-                  <strong class="block">分级驿站</strong>
-                  <span class="text-[#71717a] text-[11px]">1主站+N小口</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <div class="text-xs font-semibold text-[#0f0f0f]">02 最后 500 米谁来送</div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" data-sbgroup="relay">
-                <button type="button" data-sbval="none" class="sb-opt p-3 rounded-xl border text-left text-xs transition border-[#0f0f0f] bg-[#0f0f0f] text-white">
-                  <strong class="block">没人接驳</strong>
-                  <span class="opacity-70 text-[11px]">全靠自己走来拿</span>
-                </button>
-                <button type="button" data-sbval="monopoly" class="sb-opt p-3 rounded-xl border text-left text-xs transition border-black/10 bg-white/60">
-                  <strong class="block">独家专营</strong>
-                  <span class="text-[#71717a] text-[11px]">每单加收 3 元</span>
-                </button>
-                <button type="button" data-sbval="hybrid" class="sb-opt p-3 rounded-xl border text-left text-xs transition border-black/10 bg-white/60">
-                  <strong class="block">勤工+无人车</strong>
-                  <span class="text-[#71717a] text-[11px]">开放平价接力</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <div class="text-xs font-semibold text-[#0f0f0f]">03 骑手累了去哪歇</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" data-sbgroup="rest">
-                <button type="button" data-sbval="none" class="sb-opt p-3 rounded-xl border text-left text-xs transition border-[#0f0f0f] bg-[#0f0f0f] text-white">
-                  <strong class="block">不管不设</strong>
-                  <span class="opacity-70 text-[11px]">继续躲树林里</span>
-                </button>
-                <button type="button" data-sbval="pact" class="sb-opt p-3 rounded-xl border text-left text-xs transition border-black/10 bg-white/60">
-                  <strong class="block">雨棚+歇脚凳+公约</strong>
-                  <span class="text-[#71717a] text-[11px]">不赶人换车不入林</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <div class="text-xs font-semibold text-[#0f0f0f]">04 这片树林怎么保</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" data-sbgroup="eco">
-                <button type="button" data-sbval="uncontrolled" class="sb-opt p-3 rounded-xl border text-left text-xs transition border-[#0f0f0f] bg-[#0f0f0f] text-white">
-                  <strong class="block">任由穿林</strong>
-                  <span class="opacity-70 text-[11px]">踩踏植被·乱丢垃圾</span>
-                </button>
-                <button type="button" data-sbval="zoned" class="sb-opt p-3 rounded-xl border text-left text-xs transition border-black/10 bg-white/60">
-                  <strong class="block">收束东缘+北渠2m带</strong>
-                  <span class="text-[#71717a] text-[11px]">保雨园·保安静观鸟</span>
-                </button>
-              </div>
-            </div>
+          <div class="flex items-center justify-between gap-3 px-1">
+            <span id="surveySceneCaption" class="text-xs text-[#424245]">选择你的身份，看看围墙如何随你的选择发生变化。</span>
+            <span id="surveyStepBadge" class="font-mono-num text-[11px] px-2.5 py-0.5 rounded-full bg-[#f2f2f5] text-[#111111] font-semibold shrink-0">1 / 5</span>
           </div>
         </div>
 
-        <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4 lg:sticky lg:top-20">
-          <div class="flex items-center justify-between border-b border-black/10 pb-2.5">
-            <h3 class="font-editorial font-bold text-sm text-[#0f0f0f]">这套组合行不行</h3>
-            <span id="sbVerdictBadge" class="font-mono-num text-xs font-bold text-[#0f0f0f]">—</span>
-          </div>
-          <div id="sbMeters" class="space-y-3"></div>
-          <div id="sbDiagnosisBox" class="rounded-xl bg-white/80 border border-black/10 p-3.5 space-y-2 text-xs text-[#3f3f46]"></div>
-          <button id="sbSendToSugBtn" type="button" class="mag-btn w-full py-2.5 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800">
-            把这套组合发到「建言献策」→
-          </button>
-        </div>
+        <!-- One-Question-At-A-Time Card Container -->
+        <div id="surveyStageCard" class="glass-card p-5 sm:p-8 space-y-5"></div>
       </div>
     </section>
 
@@ -927,7 +897,7 @@
     <div id="quickSearchBox" class="w-full max-w-xl rounded-[24px] bg-white/95 backdrop-blur-xl border border-black/[0.08] shadow-2xl overflow-hidden">
       <div class="flex items-center gap-3 px-4 py-3.5 border-b border-black/[0.06]">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#86868b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="quickSearchInput" type="search" autocomplete="off" placeholder="搜索页面、地图点位、30 篇文献或田野手记..." class="flex-1 bg-transparent text-sm text-[#111111] placeholder:text-[#86868b] focus:outline-none" />
+        <input id="quickSearchInput" type="search" autocomplete="off" placeholder="搜索页面、地图点位、26 篇资料或田野手记..." class="flex-1 bg-transparent text-sm text-[#111111] placeholder:text-[#86868b] focus:outline-none" />
         <button id="closeSearchBtn" type="button" class="px-2 py-0.5 rounded-md bg-[#f2f2f5] text-[11px] font-mono-num text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">ESC</button>
       </div>
       <div id="quickSearchResults" class="max-h-[55vh] overflow-y-auto p-2 space-y-1"></div>
@@ -939,11 +909,11 @@
   </div>
 
   <!-- Modular Data & Reusable Component Scripts (Zero Build Step) -->
-  <script src="./data/project.config.js?v=20261226b"></script>
-  <script src="./data/archive.data.js?v=20261226b"></script>
-  <script src="./data/field.data.js?v=20261226b"></script>
-  <script src="./js/boundary-canvas.js?v=20261226b"></script>
-  <script src="./js/foldable-map.js?v=20261226b"></script>
-  <script src="./js/app.js?v=20261226b"></script>
+  <script src="./data/project.config.js?v=20261226c"></script>
+  <script src="./data/archive.data.js?v=20261226c"></script>
+  <script src="./data/field.data.js?v=20261226c"></script>
+  <script src="./js/boundary-canvas.js?v=20261226c"></script>
+  <script src="./js/foldable-map.js?v=20261226c"></script>
+  <script src="./js/app.js?v=20261226c"></script>
 </body>
 </html>

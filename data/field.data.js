@@ -58,93 +58,47 @@ window.DEFAULT_LOGS = [
       { id: "sug-4", role: "教师/研究者", topic: "可行性质疑", author: "评图视角（示例）", date: "2026-12-23", content: "建议把围墙边其他几个中转点也记录下来，说清楚为什么骑手偏偏喜欢停在这片林子。", votes: 11, voted: false, replies: [] }
     ];
 
-    window.RP_SCENARIOS = {
-      rider: [
+    window.SURVEY_DATA = {
+      identities: [
+        { id: "student", label: "在校学生", sub: "日常点外卖、上下课穿林" },
+        { id: "rider", label: "外卖骑手", sub: "赶算法倒计时、找歇脚处" },
+        { id: "security", label: "校园安保", sub: "管交通安全、两难巡查" },
+        { id: "visitor", label: "老师 / 访客", sub: "关注校园秩序与林地生态" }
+      ],
+      questions: [
         {
-          tag: "12:15 午高峰 · 下雨了",
-          title: "4 单还有 7 分钟超时，东路有保安巡逻",
+          id: "q_pain",
+          stepTitle: "校园限制外卖入校，你最直观的感受是？",
           options: [
-            { code: "A", title: "骑车冲进树林便道抄近路", sub: "保住时间 · 容易撞人或被赶", delta: { safety: -18, rider: +12, student: +10, eco: -15 }, note: "眼前保住了超时，但车进树林很危险，马上会引来保安清场。" },
-            { code: "B", title: "停在东侧软边界雨棚交接", sub: "合规止步 · 交给校内接力", delta: { safety: +15, rider: +10, student: +6, eco: +12 }, note: "安全没冲突，前提是校内接力够快，不能拖慢送餐。" },
-            { code: "C", title: "绕远 600 米去栅栏隔墙递", sub: "不违规 · 费时且餐易淋湿", delta: { safety: +4, rider: -14, student: -8, eco: +2 }, note: "绕路太耗时，雨天围栏堆餐容易丢，差评风险高。" }
+            { id: "walk", label: "取餐太远，课间根本来不及", sub: "主楼群到校门往返耗时", scene: { wall: "hard", rider: "rush", alert: true }, caption: "硬围墙挡住了车流，也拉长了取餐距离。" },
+            { id: "safety", label: "怕电动车进校撞到步行学生", sub: "安全担责是校方最大顾虑", scene: { wall: "hard", rider: "stop", alert: true }, caption: "下课人流密集时，人车混行确实隐患很大。" },
+            { id: "gray", label: "平时不管、偶尔驱赶最尴尬", sub: "规矩模糊反而制造对立", scene: { wall: "gray", rider: "hide", alert: true }, caption: "灰色地带让保安与骑手天天在围墙边博弈。" }
           ]
         },
         {
-          tag: "14:40 平峰 · 跑了 4 小时",
-          title: "手机快没电，想找树荫歇 15 分钟",
+          id: "q_forest",
+          stepTitle: "平峰时骑手躲在东侧树林歇脚、躲保安，你怎么看？",
           options: [
-            { code: "A", title: "躲进树林深处席地坐", sub: "隐蔽 · 随时怕被清场", delta: { safety: -4, rider: -6, student: -4, eco: -10 }, note: "没凳子没垃圾桶，树林更容易变脏变乱。" },
-            { code: "B", title: "用东侧驿站歇脚凳与公约区", sub: "能遮雨 · 红线内不赶人", delta: { safety: +12, rider: +18, student: +6, eco: +10 }, note: "给足体面和确定性，骑手反而会主动维护秩序。" },
-            { code: "C", title: "骑回 2 公里外商业街等单", sub: "彻底离校 · 白耗电和时间", delta: { safety: +6, rider: -12, student: -6, eco: +4 }, note: "附近运力流失，下午校园送餐变慢。" }
+            { id: "empathy", label: "理解，但需要划一块合规歇脚地", sub: "给遮雨棚换“车不入林”", scene: { wall: "soft", canopy: true, rider: "rest", alert: false }, caption: "东侧亮起 28m 遮雨棚，骑手不再需要躲进树林。" },
+            { id: "eco", label: "树林应该还给安静散步和观鸟", sub: "把物流交接全部收束到东缘", scene: { wall: "soft", canopy: true, eco: true, rider: "rest", alert: false }, caption: "把车流留在东边，中央雨园与北侧林鸟恢复静谧。" },
+            { id: "strict", label: "还是应该严格禁止停留", sub: "防止垃圾堆积与踩踏", scene: { wall: "hard", rider: "stop", alert: true }, caption: "只堵不疏，骑手往往会转移到更隐蔽的围墙缝。" }
           ]
         },
         {
-          tag: "新规落地 · 独家专营",
-          title: "学校强制专营外卖柜，每单多收 3 元",
+          id: "q_relay",
+          stepTitle: "如果骑手在东侧雨棚止步，最后 500 米你能接受哪种接驳？",
           options: [
-            { code: "A", title: "照规矩放，忍受单量变少", sub: "合规 · 学生嫌贵吐槽", delta: { safety: +8, rider: -10, student: -16, eco: +4 }, note: "真实例子：一搞专营加价，矛盾全转嫁给学生和骑手。" },
-            { code: "B", title: "私下找别的围墙缝递进去", sub: "省 3 元 · 重回猫鼠游戏", delta: { safety: -16, rider: +4, student: +6, eco: -12 }, note: "机制不合理，建好的驿站照样空着，翻墙卷土重来。" },
-            { code: "C", title: "支持开放接力（勤工+无人车+自取）", sub: "透明平价 · 多方能接受", delta: { safety: +14, rider: +12, student: +14, eco: +10 }, note: "打破垄断，安全、速度和费用才能一起兼顾。" }
+            { id: "hybrid", label: "勤工助学 + 无人车平价试行", sub: "开放透明，拒绝垄断加价", scene: { wall: "soft", canopy: true, relay: true, rider: "rest", alert: false }, caption: "校内平价接力环启动，兼顾安全与学生钱包。" },
+            { id: "pickup", label: "双面柜免费自取就够了", sub: "像北大 287 格双面柜一样顺路拿", scene: { wall: "soft", canopy: true, rider: "rest", alert: false }, caption: "外放内取零加价，主楼群同学下课顺路取走。" },
+            { id: "no_monopoly", label: "绝不接受专营加价 3 元", sub: "宁可走远点也不愿被垄断", scene: { wall: "soft", canopy: true, relay: true, rider: "rest", alert: false }, caption: "反面案例证明：一搞垄断加价，柜子很快会空置。" }
           ]
         }
       ],
-      security: [
-        {
-          tag: "12:10 下课 · 主楼群 5 号楼北侧",
-          title: "树林边停了 10 辆外卖车，学生正穿林下课",
-          options: [
-            { code: "A", title: "立刻严厉驱逐并锁车", sub: "按校规 · 容易当场吵架", delta: { safety: +8, rider: -20, student: -12, eco: +6 }, note: "当场清干净了，但半小时后骑手会转去更隐蔽的死角。" },
-            { code: "B", title: "没撞人就睁一只眼闭一只眼", sub: "图省事 · 出事责任全在保安", delta: { safety: -14, rider: +6, student: +4, eco: -10 }, note: "继续维持灰色现状，真撞到学生谁都担不起。" },
-            { code: "C", title: "引导到东侧红线内停靠", sub: "立规矩 · 车不入林就不赶", delta: { safety: +16, rider: +14, student: +8, eco: +12 }, note: "把模糊规矩变清晰，一线巡查最省力。" }
-          ]
-        },
-        {
-          tag: "暴雨后 · 北侧排洪渠",
-          title: "渠边树丛堆了废弃餐箱，挡住巡检路",
-          options: [
-            { code: "A", title: "拉铁丝网把整片林子封死", sub: "全堵住 · 学生也不能走了", delta: { safety: +6, rider: -12, student: -16, eco: +4 }, note: "2 公顷绿地彻底变成死角，师生失去散步和观鸟的地方。" },
-            { code: "B", title: "守住北渠 2m 红线，中转收束东边", sub: "分清区域 · 东边集中保洁", delta: { safety: +15, rider: +10, student: +12, eco: +16 }, note: "北边清静好巡检，东边好打扫，两头不打架。" },
-            { code: "C", title: "贴几张禁止标语，不改设施", sub: "不花钱 · 过两天又堆满", delta: { safety: -6, rider: -2, student: -2, eco: -8 }, note: "没有顺手投放的地方，标语很难起作用。" }
-          ]
-        },
-        {
-          tag: "方案评审 · 东南角 E4 入口",
-          title: "后勤想先在独立环道试点低速无人车",
-          options: [
-            { code: "A", title: "先在独立环道试跑，稳了再推广", sub: "风险小 · 逐步替代人车", delta: { safety: +16, rider: +8, student: +12, eco: +10 }, note: "稳妥的实验办法，守住安全又给末端配送找新路。" },
-            { code: "B", title: "直接让无人车和电动车全校混跑", sub: "一步到位 · 高峰碰撞风险高", delta: { safety: -18, rider: +6, student: +4, eco: -8 }, note: "下课人流密集时风险太大，校方不可能通过。" },
-            { code: "C", title: "拒绝试点，继续纯人工严防", sub: "不动 · 长期疲于奔命", delta: { safety: +4, rider: -10, student: -10, eco: +2 }, note: "外卖刚需还在，保安每天依然得满校园赶人。" }
-          ]
-        }
-      ],
-      student: [
-        {
-          tag: "课间 35 分钟 · 主楼群 5 号楼",
-          title: "全校只设一处 600 米外外卖柜，你会去拿吗？",
-          options: [
-            { code: "A", title: "太远不去，找群里代跑或围墙递", sub: "省时间 · 围墙灰区越来越多", delta: { safety: -12, rider: +4, student: +8, eco: -10 }, note: "这就是为什么全校只设一个点一定会失败。" },
-            { code: "B", title: "支持分级驿站 + 校内勤工平价接力", sub: "近处自取 · 远处低价送楼下", delta: { safety: +14, rider: +12, student: +16, eco: +10 }, note: "既照顾主楼群顺路自取，又帮远端宿舍解决最后 500 米。" },
-            { code: "C", title: "不点了，每天提前一小时去食堂", sub: "零外卖 · 多数人做不到", delta: { safety: +8, rider: -8, student: -14, eco: +6 }, note: "个人能做到，但覆盖不了全校错峰吃饭的刚需。" }
-          ]
-        },
-        {
-          tag: "课余穿林 · 中央雨园与北缘",
-          title: "外卖收束到东边后，这片树林你想怎么用？",
-          options: [
-            { code: "A", title: "留着树荫桌、雨水花园和观鸟屏", sub: "安静慢行 · 消极林地变公园", delta: { safety: +10, rider: +8, student: +16, eco: +14 }, note: "把原本匆匆穿过的暗角变成愿意坐下来的地方。" },
-            { code: "B", title: "推平树林直接建大停车场", sub: "纯停车 · 毁掉 151 棵树", delta: { safety: -8, rider: +4, student: -10, eco: -22 }, note: "生态基底和雨水蓄滞全没了，得不偿失。" },
-            { code: "C", title: "在东边共治板上提雨天拥堵建议", sub: "一起微调 · 规则越用越顺", delta: { safety: +12, rider: +14, student: +12, eco: +8 }, note: "让看不见的劳动被看见，三方关系慢慢变好。" }
-          ]
-        },
-        {
-          tag: "终极追问 · 评委发问",
-          title: "“学校不改校规，你建个驿站有什么用？”",
-          options: [
-            { code: "A", title: "坦诚空间改不了校规，但先给出可试原型", sub: "清醒诚实 · 把真问题摆上台", delta: { safety: +12, rider: +14, student: +14, eco: +12 }, note: "最有力量的回答：不夸大设计的魔力，但认真回应现实。" },
-            { code: "B", title: "说装上智能柜就能自动解决矛盾", sub: "过于乐观 · 经不起现实推敲", delta: { safety: -6, rider: -10, student: -10, eco: -4 }, note: "忽略管理与成本现实，落地和答辩都很容易被问倒。" },
-            { code: "C", title: "既然有阻力，干脆别碰外卖问题", sub: "只做绿化 · 脱离场地真相", delta: { safety: -4, rider: -12, student: -10, eco: 0 }, note: "回避真实矛盾，设计就变成了脱离现场的表面美化。" }
-          ]
-        }
+      designVotes: [
+        { id: "canopy", label: "东侧 28m 双面雨棚 + 歇脚凳", sub: "合规停靠不赶人，换车不入林", baseVotes: 38 },
+        { id: "relay", label: "勤工助学 + 无人车平价接驳", sub: "打破垄断加价，打通最后 500 米", baseVotes: 31 },
+        { id: "raingarden", label: "中央雨水花园 + 树荫慢行桌", sub: "把消极暗角变成可停留的绿洲", baseVotes: 24 },
+        { id: "canal", label: "守住北渠 2m 保护带 + 观鸟屏", sub: "保工程红线与低干扰林鸟生境", baseVotes: 21 }
       ]
     };
 

@@ -7,9 +7,9 @@
   const ARCHIVE_DATA = window.ARCHIVE_DATA || [];
   const DEFAULT_LOGS = window.DEFAULT_LOGS || [];
   const DEFAULT_SUGGESTIONS = window.DEFAULT_SUGGESTIONS || [];
-  const RP_SCENARIOS = window.RP_SCENARIOS || {};
+  const SURVEY_DATA = window.SURVEY_DATA || { identities: [], questions: [], designVotes: [] };
 
-const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", sugs: "do_portal_sugs_v1" };
+const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", sugs: "do_portal_sugs_v1", surveyVotes: "do_portal_survey_votes_v1" };
     function safeLoad(key, fallback) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; } }
     function safeSave(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
     function clamp(v) { return Math.max(10, Math.min(100, v)); }
@@ -28,8 +28,15 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       suggestions: safeLoad(STORAGE_KEYS.sugs, DEFAULT_SUGGESTIONS),
       sugRoleFilter: "all",
       openReplyId: null,
-      rp: { role: "rider", round: 0, scores: { safety: 50, rider: 45, student: 50, eco: 55 }, lastDelta: null },
-      sb: { border: "gray", relay: "none", rest: "none", eco: "uncontrolled" }
+      survey: {
+        step: 0, // 0=identity, 1..3=questions, 4=designVotes, 5=receipt
+        identity: null,
+        answers: {},
+        designPicks: ["canopy", "relay"],
+        submittedCount: 0,
+        localVotes: safeLoad(STORAGE_KEYS.surveyVotes, {}),
+        transitioning: false
+      }
     };
 
     
@@ -92,8 +99,8 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       const btnPaper = document.querySelector('.atype-btn[data-type="paper"]');
       const btnMedia = document.querySelector('.atype-btn[data-type="media"]');
       if (btnAll) btnAll.textContent = `全部 (${total})`;
-      if (btnPaper) btnPaper.textContent = `权威论文 (${paperCount})`;
-      if (btnMedia) btnMedia.textContent = `报道与讲座 (${mediaCount})`;
+      if (btnPaper) btnPaper.textContent = `论文 (${paperCount})`;
+      if (btnMedia) btnMedia.textContent = `新闻 (${mediaCount})`;
       const mobileArch = document.querySelector('.mobile-tab-btn[data-tab="archive"]');
       if (mobileArch) mobileArch.textContent = `文献与媒体 (${total})`;
     }
@@ -277,9 +284,9 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         } else if (targetRole) {
           switchTab("interactive");
           setTimeout(() => {
-            const roleBtn = document.querySelector(`.rp-role-btn[data-rprole="${targetRole}"]`);
-            if (roleBtn) roleBtn.click();
-          }, 80);
+            const idBtn = document.querySelector(`[data-survey-id="${targetRole}"]`);
+            if (idBtn) idBtn.click();
+          }, 120);
         }
       }
 
@@ -384,22 +391,12 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       container.innerHTML = filtered.map((item, i) => {
         const isSaved = state.savedIds.includes(item.id);
         const isPaper = item.type === "paper";
-        const hasDistinctJournal = isPaper && item.cnkiUrl && item.url && item.url !== item.cnkiUrl;
-        const primaryHref = isPaper && item.url ? item.url : item.url;
-        const linkCluster = isPaper
-          ? `<div class="flex items-center gap-3">
-               ${hasDistinctJournal ? `<a href="${escapeHtml(item.cnkiUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#515154] hover:text-[#111111] hover:underline underline-offset-4">知网直达 ↗</a>` : ""}
-               <a href="${escapeHtml(primaryHref)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#111111] hover:underline underline-offset-4">${hasDistinctJournal ? "期刊原文 ↗" : "知网查看 ↗"}</a>
-             </div>`
-          : `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#111111] hover:underline underline-offset-4">打开原文 ↗</a>`;
-
         return `
           <article class="glass-card glass-hover rounded-2xl p-5 flex flex-col justify-between gap-3.5 reveal" style="animation-delay:${Math.min(i * 0.025, 0.25)}s">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
                 <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
-                  <span class="px-2 py-0.5 rounded-full font-medium ${isPaper ? "bg-[#111111] text-white" : "bg-[#e8e8ed] text-[#111111]"}">${isPaper ? "权威论文" : "报道/讲座"}</span>
-                  ${item.tier ? `<span class="px-2 py-0.5 rounded-full border border-black/20 text-[#111111] font-mono-num font-medium">${escapeHtml(item.tier)}</span>` : ""}
+                  <span class="px-2.5 py-0.5 rounded-full font-medium ${isPaper ? "bg-[#111111] text-white" : "bg-[#e8e8ed] text-[#111111]"}">${isPaper ? "论文" : "新闻"}</span>
                   <span class="px-2 py-0.5 rounded-full bg-black/[0.04] text-[#515154]">${escapeHtml(item.stage)}</span>
                   <span class="font-mono-num text-[#6e6e73]">${escapeHtml(item.year)}</span>
                 </div>
@@ -408,14 +405,14 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
                 </button>
               </div>
               <h3 class="font-editorial font-bold text-[15px] text-[#111111] leading-snug">
-                <a href="${escapeHtml(primaryHref)}" target="_blank" rel="noopener noreferrer" class="hover:underline underline-offset-4">${escapeHtml(item.title)}</a>
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="hover:underline underline-offset-4">${escapeHtml(item.title)}</a>
               </h3>
               <div class="text-xs text-[#6e6e73] mt-1">${escapeHtml(item.source)}</div>
               <p class="mt-2 text-[13px] text-[#424245] leading-relaxed">${escapeHtml(item.summary)}</p>
             </div>
             <div class="pt-2.5 border-t border-black/[0.08] flex items-center justify-between gap-2 text-xs">
               <button type="button" data-cite-id="${item.id}" class="copy-cite-btn text-[#6e6e73] hover:text-[#111111] cursor-pointer">复制引文</button>
-              ${linkCluster}
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#111111] hover:underline underline-offset-4">打开原文 ↗</a>
             </div>
           </article>
         `;
@@ -461,167 +458,235 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       updateCounts();
     }
 
-    function renderMetersHtml(scores, delta) {
-      const items = [
-        { key: "safety", label: "校园安全" },
-        { key: "rider", label: "骑手体面" },
-        { key: "student", label: "学生省心" },
-        { key: "eco", label: "树林生态" }
-      ];
-      return items.map(it => {
-        const val = clamp(scores[it.key]);
-        const d = delta ? delta[it.key] : 0;
-        const dText = d > 0 ? `<span class="delta-pop font-mono-num ml-1.5 text-[11px] text-[#0f0f0f] font-bold">+${d}</span>`
-                    : d < 0 ? `<span class="delta-pop font-mono-num ml-1.5 text-[11px] text-[#71717a]">${d}</span>` : "";
-        return `
-          <div>
-            <div class="flex justify-between items-center text-xs mb-1">
-              <span class="font-medium text-[#0f0f0f]">${it.label}${dText}</span>
-              <span class="font-mono-num text-[#3f3f46]">${val}</span>
-            </div>
-            <div class="h-1.5 rounded-full bg-black/10 overflow-hidden">
-              <div class="meter-fill h-full bg-[#0f0f0f]" style="width:${val}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
+    // ==================== ONE-QUESTION INTERACTIVE SURVEY + LIVE CAMPUS MICRO-ANIMATION ====================
+    function updateSurveyScene(sceneCfg, captionText) {
+      const cfg = sceneCfg || {};
+      const wall = document.getElementById("scHardWall");
+      const canopy = document.getElementById("scSoftCanopy");
+      const rider = document.getElementById("scRider");
+      const alertBubble = document.getElementById("scAlertBubble");
+      const relayBot = document.getElementById("scRelayBot");
+      const ecoGroup = document.getElementById("scEcoGroup");
+      const student = document.getElementById("scStudent");
+      const captionEl = document.getElementById("surveySceneCaption");
+
+      const isSoft = cfg.wall === "soft" || !!cfg.canopy;
+      if (wall) {
+        wall.style.transform = isSoft ? "translateY(76px) scaleY(0.05)" : (cfg.wall === "gray" ? "translateY(14px)" : "translateY(0px)");
+        wall.style.opacity = isSoft ? "0" : "1";
+      }
+      if (canopy) {
+        canopy.style.opacity = isSoft ? "1" : "0";
+        canopy.style.transform = isSoft ? "translateY(0px)" : "translateY(10px)";
+      }
+      if (rider) {
+        let rx = 0;
+        if (cfg.rider === "rush") rx = 86;
+        else if (cfg.rider === "stop") rx = 44;
+        else if (cfg.rider === "hide") rx = 185;
+        else if (cfg.rider === "rest" || isSoft) rx = 98;
+        rider.style.transform = `translateX(${rx}px)`;
+      }
+      if (alertBubble) {
+        alertBubble.style.opacity = cfg.alert ? "1" : "0";
+      }
+      if (relayBot) {
+        relayBot.style.opacity = cfg.relay ? "1" : "0";
+        relayBot.style.transform = cfg.relay ? "translateX(38px)" : "translateX(-24px)";
+      }
+      if (ecoGroup) {
+        ecoGroup.style.opacity = cfg.eco ? "1" : "0.18";
+      }
+      if (student) {
+        student.style.transform = cfg.relay ? "translateX(-62px)" : (isSoft ? "translateX(-30px)" : "translateX(0px)");
+      }
+      if (captionEl && captionText) {
+        captionEl.textContent = captionText;
+      }
     }
 
-    function renderRolePlay() {
-      document.querySelectorAll(".rp-role-btn").forEach(btn => {
-        const act = btn.dataset.rprole === state.rp.role;
-        btn.className = "rp-role-btn pressable px-3.5 py-1.5 rounded-full text-xs transition cursor-pointer " + (act ? "font-semibold bg-[#111111] text-white shadow-sm" : "font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed]");
-      });
+    function syncSceneFromDesignPicks() {
+      const picks = state.survey.designPicks || [];
+      const hasCanopy = picks.includes("canopy");
+      const hasRelay = picks.includes("relay");
+      const hasEco = picks.includes("raingarden") || picks.includes("canal");
+      const parts = [];
+      if (hasCanopy) parts.push("28m 东侧雨棚");
+      if (hasRelay) parts.push("校内平价接驳");
+      if (hasEco) parts.push("雨园与生态带");
+      updateSurveyScene(
+        { wall: hasCanopy ? "soft" : "hard", canopy: hasCanopy, relay: hasRelay, eco: hasEco, rider: hasCanopy ? "rest" : "stop", alert: !hasCanopy },
+        parts.length ? ("已点亮：" + parts.join(" + ")) : "勾选你支持的设计回应，上方剖面会实时变化。"
+      );
+    }
 
-      document.getElementById("rpMeters").innerHTML = renderMetersHtml(state.rp.scores, state.rp.lastDelta);
-      const list = RP_SCENARIOS[state.rp.role];
-      const stage = document.getElementById("rpStageContainer");
-      const badge = document.getElementById("rpRoundBadge");
+    function renderSurvey() {
+      const card = document.getElementById("surveyStageCard");
+      const badge = document.getElementById("surveyStepBadge");
+      if (!card) return;
 
-      const dots = list.map((_, i) => `<span class="h-1 flex-1 rounded-full transition-all duration-300 ${i <= state.rp.round ? "bg-[#111111]" : "bg-black/10"}"></span>`).join("");
+      const step = state.survey.step;
+      const totalSteps = 5;
+      const progressDots = Array.from({ length: totalSteps }, (_, i) =>
+        `<span class="h-1 flex-1 rounded-full transition-all duration-300 ${i <= Math.min(step, totalSteps - 1) ? "bg-[#111111]" : "bg-black/10"}"></span>`
+      ).join("");
 
-      if (state.rp.round >= list.length) {
-        badge.textContent = "完成";
-        const avg = Math.round((state.rp.scores.safety + state.rp.scores.rider + state.rp.scores.student + state.rp.scores.eco) / 4);
-        const circ = 213.6;
-        const targetOffset = (circ * (1 - Math.max(0, Math.min(100, avg)) / 100)).toFixed(1);
-        let persona = "软边界平衡派";
-        let summary = "你在安全、骑手时间、学生方便和树林保护之间找到了平衡。";
-        if (state.rp.scores.safety >= 72 && state.rp.scores.rider < 55) {
-          persona = "安全优先派";
-          summary = "守住了安全底线，但没给歇脚处，骑手还是会找别的围墙缝。";
-        } else if (state.rp.scores.rider >= 72 && state.rp.scores.safety < 55) {
-          persona = "效率共情派";
-          summary = "体谅了骑手的抢单压力，但缺人车隔离，校方很难长期放行。";
-        } else if (avg < 55) {
-          persona = "现实僵局复现";
-          summary = "正好演出了现在高校“堵不住、放不开”的卡壳状态。";
-        }
-
-        stage.innerHTML = `
-          <div class="flex gap-2">${dots}</div>
-          <div class="glass-dark rounded-3xl text-white p-6 sm:p-7 space-y-5 reveal">
-            <div class="flex items-center gap-5">
-              <div class="relative w-20 h-20 shrink-0">
-                <svg viewBox="0 0 80 80" class="w-full h-full -rotate-90">
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="5"/>
-                  <circle id="rpScoreRing" cx="40" cy="40" r="34" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" class="rp-ring-progress"/>
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <span class="font-mono-num text-xl font-bold leading-none">${avg}</span>
-                  <span class="text-[9px] text-white/55 tracking-wider mt-0.5">平衡分</span>
-                </div>
-              </div>
-              <div class="min-w-0">
-                <div class="font-mono-num text-[10px] text-white/55 uppercase tracking-widest">VERDICT / 推演结论</div>
-                <h3 class="font-editorial text-xl sm:text-2xl font-bold mt-1">${persona}</h3>
-                <p class="text-xs sm:text-sm text-white/75 leading-relaxed mt-1.5">${summary}</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-white/10 flex flex-wrap gap-2.5">
-              <button id="rpToSugBtn" type="button" class="pressable px-5 py-2.5 rounded-full bg-white text-[#111111] text-xs font-semibold hover:bg-neutral-200 transition cursor-pointer">发到「建言献策」→</button>
-              <button id="rpSwitchSandboxBtn" type="button" class="pressable px-5 py-2.5 rounded-full border border-white/25 text-white text-xs hover:bg-white/10 transition cursor-pointer">试试「策略沙盘」</button>
+      // Step 0: Pick Identity
+      if (step === 0) {
+        if (badge) badge.textContent = "1 / 5";
+        updateSurveyScene({ wall: "hard", rider: "stop", alert: false }, "选择你的身份，看看围墙如何随你的选择发生变化。");
+        card.innerHTML = `
+          <div class="flex gap-1.5">${progressDots}</div>
+          <div class="survey-card-in space-y-4">
+            <h3 class="font-editorial text-xl sm:text-2xl font-bold text-[#111111]">01 · 你通常以什么身份遇到这道围墙？</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${SURVEY_DATA.identities.map(idObj => `
+                <button type="button" data-survey-id="${escapeHtml(idObj.id)}" class="survey-opt pressable p-4 sm:p-5 text-left flex items-center justify-between gap-3 cursor-pointer ${state.survey.identity === idObj.id ? "is-selected" : ""}">
+                  <div>
+                    <div class="text-sm sm:text-base font-bold">${escapeHtml(idObj.label)}</div>
+                    <div class="survey-opt-sub text-xs text-[#6e6e73] mt-1">${escapeHtml(idObj.sub)}</div>
+                  </div>
+                  <span class="survey-opt-badge w-7 h-7 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-bold flex items-center justify-center shrink-0">→</span>
+                </button>
+              `).join("")}
             </div>
           </div>
         `;
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            const ring = document.getElementById("rpScoreRing");
-            if (ring) ring.style.strokeDashoffset = targetOffset;
-          });
-        });
         return;
       }
 
-      badge.textContent = `${state.rp.round + 1} / ${list.length}`;
-      const cur = list[state.rp.round];
-      stage.innerHTML = `
-        <div class="flex gap-2">${dots}</div>
-        <div class="py-1 reveal">
-          <div class="font-mono-num text-[11px] text-[#86868b] tracking-wider mb-1">${escapeHtml(cur.tag)}</div>
-          <h3 class="font-editorial text-lg sm:text-xl font-bold text-[#111111] leading-snug">${escapeHtml(cur.title)}</h3>
-        </div>
-        <div class="space-y-2.5">
-          ${cur.options.map((opt, idx) => `
-            <button type="button" data-rpopt="${idx}" class="rp-opt-btn pressable w-full text-left p-4 flex items-center gap-3.5 cursor-pointer reveal" style="animation-delay:${(idx * 0.055).toFixed(3)}s">
-              <span class="rp-code font-mono-num flex items-center justify-center text-xs font-bold shrink-0">${opt.code}</span>
-              <div class="min-w-0 flex-1">
-                <div class="text-sm font-semibold leading-snug">${escapeHtml(opt.title)}</div>
-                <div class="rp-sub text-xs text-[#86868b] mt-0.5 leading-relaxed">${escapeHtml(opt.sub)}</div>
-              </div>
-              <span class="text-xs opacity-55 shrink-0">→</span>
-            </button>
-          `).join("")}
-        </div>
-      `;
-    }
-
-    function renderSandbox() {
-      document.querySelectorAll("[data-sbgroup]").forEach(grp => {
-        const gKey = grp.dataset.sbgroup;
-        grp.querySelectorAll(".sb-opt").forEach(btn => {
-          const act = btn.dataset.sbval === state.sb[gKey];
-          btn.className = "sb-opt pressable p-3.5 rounded-2xl border text-left text-xs transition-all duration-200 cursor-pointer " + (act ? "border-[#111111] bg-[#111111] text-white shadow-sm" : "border-transparent bg-[#f5f5f7] text-[#111111] hover:bg-[#ebebef]");
-          const sub = btn.querySelector("span");
-          if (sub) sub.className = act ? "opacity-75 text-[11px]" : "text-[#86868b] text-[11px]";
-        });
-      });
-
-      let scores = { safety: 42, rider: 40, student: 45, eco: 45 };
-      const chips = [];
-
-      if (state.sb.border === "ban") { scores.safety += 16; scores.rider -= 18; scores.student -= 14; chips.push({ ok: false, text: "严禁易致围栏堆餐" }); }
-      else if (state.sb.border === "gray") { scores.safety -= 8; scores.rider += 4; scores.student += 4; chips.push({ ok: false, text: "灰区摩擦继续" }); }
-      else { scores.safety += 22; scores.rider += 16; scores.student += 12; chips.push({ ok: true, text: "分级驿站顺路" }); }
-
-      if (state.sb.relay === "none") { scores.student -= 14; scores.rider -= 6; chips.push({ ok: false, text: "没接驳柜子易空" }); }
-      else if (state.sb.relay === "monopoly") { scores.safety += 10; scores.student -= 18; scores.rider -= 10; chips.push({ ok: false, text: "专营加价易抵触" }); }
-      else { scores.safety += 14; scores.student += 24; scores.rider += 14; chips.push({ ok: true, text: "勤工+无人车跑通" }); }
-
-      if (state.sb.rest === "pact") { scores.safety += 12; scores.rider += 24; scores.eco += 10; chips.push({ ok: true, text: "歇脚换不入林" }); }
-      else { scores.rider -= 10; scores.eco -= 8; chips.push({ ok: false, text: "平峰仍躲树林" }); }
-
-      if (state.sb.eco === "zoned") { scores.eco += 32; scores.safety += 10; scores.student += 10; chips.push({ ok: true, text: "守住北渠2m带" }); }
-      else { scores.eco -= 18; scores.safety -= 8; chips.push({ ok: false, text: "便道踩踏林地" }); }
-
-      document.getElementById("sbMeters").innerHTML = renderMetersHtml(scores, null);
-      const avg = Math.round((clamp(scores.safety) + clamp(scores.rider) + clamp(scores.student) + clamp(scores.eco)) / 4);
-      const badge = document.getElementById("sbVerdictBadge");
-      let headline = "这套组合还是会卡死在灰区里。";
-      if (avg >= 78) {
-        badge.textContent = "能跑通 · " + avg;
-        headline = "空间和机制配得上，值得在学校试点。";
-      } else if (avg >= 58) {
-        badge.textContent = "有短板 · " + avg;
-        headline = "好了一半，但没补上的短板容易让设施闲置。";
-      } else {
-        badge.textContent = "易卡壳 · " + avg;
+      // Steps 1..3: Single-choice pain point & boundary questions
+      if (step >= 1 && step <= SURVEY_DATA.questions.length) {
+        const qIdx = step - 1;
+        const q = SURVEY_DATA.questions[qIdx];
+        if (badge) badge.textContent = `${step + 1} / 5`;
+        card.innerHTML = `
+          <div class="flex gap-1.5">${progressDots}</div>
+          <div class="survey-card-in space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-editorial text-lg sm:text-xl font-bold text-[#111111] leading-snug">0${step + 1} · ${escapeHtml(q.stepTitle)}</h3>
+            </div>
+            <div class="space-y-2.5">
+              ${q.options.map((opt, idx) => `
+                <button type="button" data-survey-q="${escapeHtml(q.id)}" data-survey-opt="${escapeHtml(opt.id)}" class="survey-opt pressable w-full p-4 text-left flex items-center justify-between gap-3 cursor-pointer ${state.survey.answers[q.id] === opt.id ? "is-selected" : ""}">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <span class="survey-opt-badge font-mono-num w-7 h-7 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+                    <div class="min-w-0">
+                      <div class="text-sm sm:text-[15px] font-semibold leading-snug">${escapeHtml(opt.label)}</div>
+                      <div class="survey-opt-sub text-xs text-[#6e6e73] mt-0.5">${escapeHtml(opt.sub)}</div>
+                    </div>
+                  </div>
+                  <span class="text-xs opacity-50 shrink-0">→</span>
+                </button>
+              `).join("")}
+            </div>
+            <div class="pt-1 flex items-center justify-between">
+              <button id="surveyBackBtn" type="button" class="text-xs text-[#6e6e73] hover:text-[#111111] cursor-pointer">← 上一题</button>
+            </div>
+          </div>
+        `;
+        return;
       }
 
-      document.getElementById("sbDiagnosisBox").innerHTML = `
-        <div class="font-semibold text-[#111111]">${headline}</div>
-        <div class="flex flex-wrap gap-1.5 pt-1">
-          ${chips.map(c => `<span class="px-2.5 py-0.5 rounded-full text-[11px] border ${c.ok ? "bg-[#111111] text-white border-[#111111]" : "bg-[#f5f5f7] text-[#424245] border-black/8"}">${c.ok ? "✓ " : "— "}${c.text}</span>`).join("")}
+      // Step 4: Multi-select Design Response Voting (Replaces separate Sandbox tab)
+      if (step === 4) {
+        if (badge) badge.textContent = "5 / 5";
+        syncSceneFromDesignPicks();
+        card.innerHTML = `
+          <div class="flex gap-1.5">${progressDots}</div>
+          <div class="survey-card-in space-y-4">
+            <div>
+              <h3 class="font-editorial text-lg sm:text-xl font-bold text-[#111111]">05 · 哪些「软边界」设计回应最值得先试出来？（可多选）</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${SURVEY_DATA.designVotes.map(dv => {
+                const on = state.survey.designPicks.includes(dv.id);
+                return `
+                  <button type="button" data-survey-vote="${escapeHtml(dv.id)}" class="survey-opt pressable p-4 text-left flex items-start justify-between gap-3 cursor-pointer ${on ? "is-selected" : ""}">
+                    <div>
+                      <div class="text-sm font-bold leading-snug">${escapeHtml(dv.label)}</div>
+                      <div class="survey-opt-sub text-xs text-[#6e6e73] mt-1">${escapeHtml(dv.sub)}</div>
+                    </div>
+                    <span class="survey-opt-badge w-6 h-6 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${on ? "✓" : "+"}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            <div class="pt-2 flex items-center justify-between gap-3">
+              <button id="surveyBackBtn" type="button" class="text-xs text-[#6e6e73] hover:text-[#111111] cursor-pointer">← 上一题</button>
+              <button id="surveyFinishBtn" type="button" class="mag-btn px-6 py-2.5 rounded-full bg-[#111111] text-white text-xs sm:text-sm font-semibold hover:bg-neutral-800 cursor-pointer">生成我的立场小票 →</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Step 5: Final Monochrome Receipt Card + Local Poll Bars + Sync to Suggestions
+      if (badge) badge.textContent = "完成";
+      syncSceneFromDesignPicks();
+      const idObj = SURVEY_DATA.identities.find(x => x.id === state.survey.identity) || SURVEY_DATA.identities[0];
+      const picks = state.survey.designPicks || [];
+      let stanceTitle = "软边界共建派";
+      let stanceNote = "你既看重校内安全，也愿意用合规雨棚和平价接驳把灰色地带理顺。";
+      if (state.survey.answers.q_forest === "strict") {
+        stanceTitle = "安全秩序优先派";
+        stanceNote = "你更看重校园静谧与安全底线，认为管理规矩必须先立清楚。";
+      } else if (picks.includes("raingarden") && picks.includes("canal") && !picks.includes("relay")) {
+        stanceTitle = "林地生态守护派";
+        stanceNote = "你希望把车流挡在东侧外缘，把 2 公顷林地和北渠完整还给自然。";
+      } else if (picks.includes("canopy") && picks.includes("relay")) {
+        stanceTitle = "务实软边界派";
+        stanceNote = "「东侧歇脚雨棚 + 平价双段接驳」正是本案回应三方痛点的核心组合。";
+      }
+
+      const voteTotals = SURVEY_DATA.designVotes.map(dv => ({
+        id: dv.id,
+        label: dv.label,
+        count: dv.baseVotes + (Number(state.survey.localVotes[dv.id]) || 0),
+        picked: picks.includes(dv.id)
+      }));
+      const maxVotes = Math.max(1, ...voteTotals.map(v => v.count));
+      const serialNo = String(42 + Object.values(state.survey.localVotes).reduce((a, b) => a + (Number(b) || 0), 0)).padStart(3, "0");
+
+      card.innerHTML = `
+        <div class="receipt-card p-6 sm:p-7 space-y-5 survey-card-in">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-mono-num text-white/55">
+            <span>DIGITAL OASIS · NO.${serialNo}</span>
+            <span>${escapeHtml(idObj ? idObj.label : "校园访客")}</span>
+          </div>
+
+          <div>
+            <h3 class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight">${stanceTitle}</h3>
+            <p class="mt-2 text-xs sm:text-sm text-white/75 leading-relaxed">${stanceNote}</p>
+          </div>
+
+          <div class="receipt-divider pt-4 space-y-3">
+            <div class="flex items-center justify-between text-[11px] font-mono-num text-white/60">
+              <span>当前方案支持度（含你的投票）</span>
+              <span>已选 ${picks.length} 项</span>
+            </div>
+            <div class="space-y-2.5">
+              ${voteTotals.map(v => {
+                const pct = Math.round((v.count / maxVotes) * 100);
+                return `
+                  <div>
+                    <div class="flex justify-between items-center text-xs mb-1">
+                      <span class="${v.picked ? "text-white font-semibold" : "text-white/70"}">${v.picked ? "✓ " : ""}${escapeHtml(v.label)}</span>
+                      <span class="font-mono-num text-white/70">${v.count} 票</span>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-white/15 overflow-hidden">
+                      <div class="meter-fill h-full rounded-full ${v.picked ? "bg-white" : "bg-white/45"}" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="receipt-divider pt-4 flex flex-wrap items-center gap-2.5">
+            <button id="surveySyncSugBtn" type="button" class="pressable px-5 py-2.5 rounded-full bg-white text-[#111111] text-xs font-semibold hover:bg-neutral-200 transition cursor-pointer">一键同步到建言献策 →</button>
+            <button id="surveyAgainBtn" type="button" class="pressable px-5 py-2.5 rounded-full border border-white/25 text-white text-xs hover:bg-white/10 transition cursor-pointer">再测一次 ↺</button>
+          </div>
         </div>
       `;
     }
@@ -921,106 +986,112 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       }
       renderRhythm(1);
 
-      document.getElementById("labModeSwitch").addEventListener("click", (e) => {
-        const btn = e.target.closest(".lab-mode-btn");
-        if (!btn) return;
-        const mode = btn.dataset.lab;
-        const rpSec = document.getElementById("lab-roleplay");
-        const sbSec = document.getElementById("lab-sandbox");
-        rpSec.classList.toggle("hidden", mode !== "roleplay");
-        sbSec.classList.toggle("hidden", mode !== "sandbox");
-        const activePanel = mode === "roleplay" ? rpSec : sbSec;
-        activePanel.classList.remove("view-enter");
-        void activePanel.offsetWidth;
-        activePanel.classList.add("view-enter");
-        document.querySelectorAll(".lab-mode-btn").forEach(b => {
-          const act = b.dataset.lab === mode;
-          b.className = "lab-mode-btn px-4 py-1.5 rounded-full text-xs transition cursor-pointer " + (act ? "font-semibold bg-[#111111] text-white shadow-sm" : "font-medium text-[#86868b] hover:text-[#111111]");
+      // ==================== ONE-QUESTION SURVEY EVENTS ====================
+      function resetSurvey() {
+        state.survey.step = 0;
+        state.survey.identity = null;
+        state.survey.answers = {};
+        state.survey.designPicks = ["canopy", "relay"];
+        state.survey.transitioning = false;
+        renderSurvey();
+      }
+
+      const surveyResetBtn = document.getElementById("surveyResetBtn");
+      if (surveyResetBtn) surveyResetBtn.addEventListener("click", resetSurvey);
+
+      const surveyCard = document.getElementById("surveyStageCard");
+      if (surveyCard) {
+        surveyCard.addEventListener("click", (e) => {
+          const idBtn = e.target.closest("[data-survey-id]");
+          if (idBtn && !state.survey.transitioning) {
+            state.survey.identity = idBtn.dataset.surveyId;
+            idBtn.classList.add("is-selected");
+            const idObj = SURVEY_DATA.identities.find(x => x.id === state.survey.identity);
+            updateSurveyScene({ wall: "gray", rider: "rush", alert: true }, `已切换为「${idObj ? idObj.label : "访客"}」视角，开始第 1 题…`);
+            state.survey.transitioning = true;
+            setTimeout(() => {
+              state.survey.step = 1;
+              state.survey.transitioning = false;
+              renderSurvey();
+            }, 240);
+            return;
+          }
+
+          const optBtn = e.target.closest("[data-survey-opt]");
+          if (optBtn && !state.survey.transitioning) {
+            const qId = optBtn.dataset.surveyQ;
+            const optId = optBtn.dataset.surveyOpt;
+            state.survey.answers[qId] = optId;
+            optBtn.classList.add("is-selected");
+            const qObj = SURVEY_DATA.questions.find(x => x.id === qId);
+            const chosen = qObj && qObj.options.find(x => x.id === optId);
+            if (chosen && chosen.scene) updateSurveyScene(chosen.scene, chosen.caption);
+            state.survey.transitioning = true;
+            setTimeout(() => {
+              state.survey.step += 1;
+              state.survey.transitioning = false;
+              renderSurvey();
+            }, 280);
+            return;
+          }
+
+          const voteBtn = e.target.closest("[data-survey-vote]");
+          if (voteBtn) {
+            const vId = voteBtn.dataset.surveyVote;
+            const has = state.survey.designPicks.includes(vId);
+            state.survey.designPicks = has
+              ? state.survey.designPicks.filter(x => x !== vId)
+              : [...state.survey.designPicks, vId];
+            renderSurvey();
+            return;
+          }
+
+          if (e.target.closest("#surveyBackBtn")) {
+            state.survey.step = Math.max(0, state.survey.step - 1);
+            renderSurvey();
+            return;
+          }
+
+          if (e.target.closest("#surveyFinishBtn")) {
+            state.survey.designPicks.forEach(id => {
+              state.survey.localVotes[id] = (Number(state.survey.localVotes[id]) || 0) + 1;
+            });
+            safeSave(STORAGE_KEYS.surveyVotes, state.survey.localVotes);
+            state.survey.step = 5;
+            renderSurvey();
+            showToast("已生成你的边界立场小票");
+            return;
+          }
+
+          if (e.target.closest("#surveyAgainBtn")) {
+            resetSurvey();
+            return;
+          }
+
+          if (e.target.closest("#surveySyncSugBtn")) {
+            const roleMap = { student: "在校学生", rider: "外卖骑手", security: "校园保安/物业", visitor: "其他访客" };
+            const pickedLabels = SURVEY_DATA.designVotes
+              .filter(dv => state.survey.designPicks.includes(dv.id))
+              .map(dv => dv.label);
+            const text = `【互动问卷同步】我最支持优先落地：${pickedLabels.length ? pickedLabels.join(" + ") : "先试点观察"}。`;
+            state.suggestions.unshift({
+              id: "sug-" + Date.now(),
+              role: roleMap[state.survey.identity] || "其他访客",
+              topic: "分级边界驿站",
+              author: "问卷参与者",
+              date: today,
+              content: text,
+              votes: 1,
+              voted: true,
+              replies: []
+            });
+            safeSave(STORAGE_KEYS.sugs, state.suggestions);
+            renderSuggestions();
+            switchTab("suggestions");
+            showToast("已一键同步到建言献策");
+          }
         });
-      });
-
-      document.getElementById("rpRoleBar").addEventListener("click", (e) => {
-        const btn = e.target.closest(".rp-role-btn");
-        if (!btn) return;
-        state.rp = { role: btn.dataset.rprole, round: 0, scores: { safety: 50, rider: 45, student: 50, eco: 55 }, lastDelta: null, transitioning: false };
-        const fb = document.getElementById("rpFeedbackBox");
-        fb.textContent = "已换身份，点一个选项开始。";
-        fb.classList.remove("rp-feedback-pop"); void fb.offsetWidth; fb.classList.add("rp-feedback-pop");
-        renderRolePlay();
-      });
-
-      document.getElementById("rpResetBtn").addEventListener("click", () => {
-        state.rp.round = 0;
-        state.rp.scores = { safety: 50, rider: 45, student: 50, eco: 55 };
-        state.rp.lastDelta = null;
-        state.rp.transitioning = false;
-        const fb = document.getElementById("rpFeedbackBox");
-        fb.textContent = "已重来，点一个选项开始。";
-        fb.classList.remove("rp-feedback-pop"); void fb.offsetWidth; fb.classList.add("rp-feedback-pop");
-        renderRolePlay();
-      });
-
-      document.getElementById("rpStageContainer").addEventListener("click", (e) => {
-        const optBtn = e.target.closest(".rp-opt-btn");
-        if (optBtn) {
-          if (state.rp.transitioning) return;
-          const cur = RP_SCENARIOS[state.rp.role][state.rp.round];
-          if (!cur) return;
-          const chosen = cur.options[Number(optBtn.dataset.rpopt)];
-          if (!chosen) return;
-          state.rp.transitioning = true;
-          optBtn.classList.add("is-chosen");
-          state.rp.lastDelta = chosen.delta;
-          state.rp.scores.safety = clamp(state.rp.scores.safety + chosen.delta.safety);
-          state.rp.scores.rider = clamp(state.rp.scores.rider + chosen.delta.rider);
-          state.rp.scores.student = clamp(state.rp.scores.student + chosen.delta.student);
-          state.rp.scores.eco = clamp(state.rp.scores.eco + chosen.delta.eco);
-          document.getElementById("rpMeters").innerHTML = renderMetersHtml(state.rp.scores, state.rp.lastDelta);
-          const fb = document.getElementById("rpFeedbackBox");
-          fb.innerHTML = `<strong class="text-[#111111]">结果：</strong>${escapeHtml(chosen.note)}`;
-          fb.classList.remove("rp-feedback-pop"); void fb.offsetWidth; fb.classList.add("rp-feedback-pop");
-          setTimeout(() => {
-            state.rp.round += 1;
-            state.rp.transitioning = false;
-            renderRolePlay();
-          }, 210);
-          return;
-        }
-        if (e.target.closest("#rpToSugBtn")) {
-          const roleMap = { rider: "外卖骑手", security: "校园保安/物业", student: "在校学生" };
-          document.getElementById("sugRole").value = roleMap[state.rp.role] || "其他访客";
-          document.getElementById("sugContent").value = `【互动推演】用「${roleMap[state.rp.role]}」视角跑完（安全 ${state.rp.scores.safety} / 骑手 ${state.rp.scores.rider} / 学生 ${state.rp.scores.student} / 生态 ${state.rp.scores.eco}）。我的看法：`;
-          switchTab("suggestions");
-          document.getElementById("sugContent").focus();
-          return;
-        }
-        if (e.target.closest("#rpSwitchSandboxBtn")) {
-          document.querySelector('[data-lab="sandbox"]').click();
-        }
-      });
-
-      document.getElementById("sbControls").addEventListener("click", (e) => {
-        const btn = e.target.closest(".sb-opt");
-        if (!btn) return;
-        state.sb[btn.closest("[data-sbgroup]").dataset.sbgroup] = btn.dataset.sbval;
-        renderSandbox();
-      });
-
-      document.getElementById("sbApplyRecommendedBtn").addEventListener("click", () => {
-        state.sb = { border: "tiered", relay: "hybrid", rest: "pact", eco: "zoned" };
-        renderSandbox();
-        showToast("已切换为软边界组合");
-      });
-
-      document.getElementById("sbSendToSugBtn").addEventListener("click", () => {
-        const mapB = { ban: "彻底封死", gray: "维持现状", tiered: "分级驿站" };
-        const mapR = { none: "没人接驳", monopoly: "独家专营", hybrid: "勤工+无人车" };
-        const mapP = { none: "不管不设", pact: "雨棚+歇脚+公约" };
-        const mapE = { uncontrolled: "任由穿林", zoned: "收束东缘+北渠2m" };
-        document.getElementById("sugContent").value = `【策略沙盘】我的搭配：${mapB[state.sb.border]} + ${mapR[state.sb.relay]} + ${mapP[state.sb.rest]} + ${mapE[state.sb.eco]}。建议：`;
-        switchTab("suggestions");
-        document.getElementById("sugContent").focus();
-      });
+      }
 
       document.getElementById("suggestionForm").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -1094,8 +1165,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       renderStageDetail();
       renderArchive();
       renderFieldLogs();
-      renderRolePlay();
-      renderSandbox();
+      renderSurvey();
       renderSuggestions();
       initBoundaryCanvas();
       initMicroInteractions();

@@ -1,8 +1,9 @@
 /**
  * 社会学田野调研互动地图引擎
- * - 3D 折纸展开作为进入地图时的流畅开场动画（无冗余手动折纸控件）
+ * - 3D 折纸展开作为进入地图时的流畅开场动画
+ * - 现状灰区 ↔ 软边界方案 双层建筑图解卷帘对比（左右拖动拉杆实时显影改造线框）
  * - 自由平移/缩放/捏合 + 全校实景卫星切换
- * - 自由标点（●/◆/▲/★）+ 自由点击折线画轨迹（实线/虚线/点线、撤销折点、高亮与删除）+ 统一 Markdown 导出
+ * - 自由标点（●/◆/▲/★）+ 1:1 像素精准折线画轨迹（实线/虚线/点线、撤销折点、保存与统一 Markdown 导出）
  */
 (function () {
   function initFoldableCampusMap() {
@@ -26,23 +27,23 @@
     const FM_STORE_PATHS = "digital_oasis_archive_fm_paths_v1";
 
     const fm = {
-      layer: "grayzone",     // "grayzone" | "fieldpin"
+      layer: "grayzone",     // "grayzone" (现状↔软边界卷帘对比) | "fieldpin" (我的调研)
       tool: "view",          // "view" | "pin" | "path"
       basemap: "paper",      // "paper" | "leaflet"
       foldProgress: 1.0,
+      compareSplit: 0.52,    // 0.06 .. 0.94
       activeSymbol: "●",
       editingPinId: null,
       activePinId: "gz-1",
       draftPoint: null,
-      pathStyle: "solid",    // "solid" | "dashed" | "dotted"
-      draftPath: [],         // [[px, py], ...]
+      pathStyle: "solid",
+      draftPath: [],
       activePathId: null,
       hasEnteredOnce: false,
       userPins: [],
       userPaths: []
     };
 
-    // Load saved field pins
     try {
       const raw = localStorage.getItem(FM_STORE_PINS) || localStorage.getItem("digital_oasis_archive_fm_pins_v1");
       if (raw) fm.userPins = JSON.parse(raw);
@@ -59,7 +60,6 @@
       }];
     }
 
-    // Load saved user-drawn trajectories
     try {
       const rawP = localStorage.getItem(FM_STORE_PATHS);
       if (rawP) fm.userPaths = JSON.parse(rawP);
@@ -78,6 +78,8 @@
     const pinsLayer = document.getElementById("fm-pins-layer");
     const canvas = document.getElementById("fm-motion-canvas");
     const ctx = canvas.getContext("2d");
+    const compareDivider = document.getElementById("fm-compare-divider");
+    const compareSideHint = document.getElementById("fmCompareSideHint");
     const p1 = document.getElementById("fm-panel-1");
     const p2 = document.getElementById("fm-panel-2");
     const p3 = document.getElementById("fm-panel-3");
@@ -140,12 +142,16 @@
         const p = clamp01((now - t0) / ms);
         const eased = 1 - Math.pow(1 - p, 4);
         applyFold(start + (target - start) * eased);
-        if (p < 1) foldRaf = requestAnimationFrame(step); else { foldRaf = null; drawMapOverlay(); }
+        if (p < 1) foldRaf = requestAnimationFrame(step); else { foldRaf = null; resizeCanvas(); drawMapOverlay(); }
       }
       foldRaf = requestAnimationFrame(step);
     }
 
     // ==================== PINS & POLYLINE TRAJECTORY ENGINE ====================
+    function isCompareActive() {
+      return fm.layer === "grayzone" && fm.tool === "view";
+    }
+
     function getPins() {
       if (fm.layer === "fieldpin" || fm.tool === "pin" || fm.tool === "path") {
         return fm.userPins.map(u => ({
@@ -163,6 +169,17 @@
       }
       const layerObj = FM_LAYERS[fm.layer] || FM_LAYERS.grayzone;
       return (layerObj && layerObj.pins ? layerObj.pins : []).map((p, i) => Object.assign({ num: String(i + 1) }, p));
+    }
+
+    function updateCompareUI() {
+      const show = isCompareActive();
+      if (compareDivider) {
+        compareDivider.classList.toggle("is-hidden", !show);
+        compareDivider.style.left = (fm.compareSplit * 100).toFixed(2) + "%";
+      }
+      if (compareSideHint) {
+        compareSideHint.classList.toggle("hidden", !show);
+      }
     }
 
     function updateToolButtonsUI() {
@@ -196,6 +213,7 @@
         if (fm.tool === "pin" && !fm.draftPoint) coordEl.textContent = "点击地图任意位置落点";
         else if (fm.tool === "path") coordEl.textContent = fm.draftPath.length ? ("已添 " + fm.draftPath.length + " 个折点 · 继续点击绘制") : "依次点击地图添轨迹折点";
       }
+      updateCompareUI();
     }
 
     function setSymbolUI(sym) {
@@ -230,6 +248,7 @@
       document.getElementById("fmAnnotModeTitle").textContent = "编辑标点（点地图可微调位置）";
       document.getElementById("fmSavePinBtn").textContent = "更新标点";
       document.getElementById("fmCancelEditBtn").classList.remove("hidden");
+      syncLayerPills();
       renderAll();
     }
 
@@ -281,7 +300,6 @@
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           if (fm.tool === "path") {
-            // Allow snapping a polyline vertex onto an existing pin if desired
             fm.draftPath.push([p.x, p.y]);
             updateDraftPathUI();
             drawMapOverlay();
@@ -335,8 +353,7 @@
       const pin = pins.find(x => x.id === fm.activePinId) || pins[0];
       fm.activePinId = pin.id;
       const [lat, lon] = pctToLatLng(pin.x, pin.y);
-      const layerLabel = (FM_LAYERS[fm.layer] && FM_LAYERS[fm.layer].label) || "现状灰区";
-      badge.textContent = layerLabel + " · 0" + pin.num;
+      badge.textContent = "现状 ↔ 软边界 · 0" + pin.num;
       coord.textContent = fmtCoord(lat, lon);
       title.textContent = pin.title;
       summary.textContent = pin.summary;
@@ -491,14 +508,128 @@
       drawMapOverlay();
     }
 
-    // ==================== ARCHITECTURAL CANVAS OVERLAY (SITE BOUNDARY + USER POLYLINES) ====================
+    // ==================== 1:1 PIXEL-EXACT CANVAS & BEFORE/AFTER ARCHITECTURAL CURTAIN ====================
     function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      // CRITICAL: Use unscaled layout dimensions (offsetWidth/offsetHeight), NOT getBoundingClientRect()
+      // so canvas coordinates stay 1:1 aligned with clicked percentages at ANY zoom scale!
+      const w = overlay.offsetWidth;
+      const h = overlay.offsetHeight;
+      if (!w || !h) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawTagPill(x, y, text, dark) {
+      ctx.save();
+      ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      const tw = ctx.measureText(text).width;
+      const padX = 7, boxH = 19, rx = x - (tw / 2 + padX), ry = y - boxH / 2;
+      ctx.fillStyle = dark ? "rgba(17,17,17,0.92)" : "rgba(255,255,255,0.92)";
+      ctx.strokeStyle = dark ? "rgba(255,255,255,0.2)" : "rgba(17,17,17,0.22)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(rx, ry, tw + padX * 2, boxH, 9.5);
+      else ctx.rect(rx, ry, tw + padX * 2, boxH);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = dark ? "#ffffff" : "#111111";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    function drawBeforeGrayzoneLayer(w, h) {
+      ctx.save();
+      // Dashed 2-hectare site boundary
+      ctx.strokeStyle = "rgba(17,17,17,0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(w * 0.30, h * 0.42, w * 0.35, h * 0.24);
+
+      // Informal grayzone conflict hatching along east edge & south hideout
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(17,17,17,0.12)";
+      ctx.fillRect(w * 0.62, h * 0.46, w * 0.065, h * 0.19);
+      ctx.fillRect(w * 0.46, h * 0.59, w * 0.12, h * 0.075);
+
+      ctx.strokeStyle = "rgba(17,17,17,0.42)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let t = -0.1; t < 0.25; t += 0.016) {
+        ctx.moveTo(w * 0.62, h * (0.46 + t));
+        ctx.lineTo(w * 0.685, h * (0.46 + t - 0.04));
+      }
+      ctx.stroke();
+
+      drawTagPill(w * 0.52, h * 0.635, "现状：骑手躲保安歇脚灰区", false);
+      ctx.restore();
+    }
+
+    function drawAfterSoftBorderLayer(w, h) {
+      ctx.save();
+      // Subtle crisp architectural wash on the right side of the swipe curtain
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.fillRect(0, 0, w, h);
+
+      // Site frame
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(w * 0.30, h * 0.42, w * 0.35, h * 0.24);
+      ctx.setLineDash([]);
+
+      // 1. North 2.00m Canal Inspection Buffer Strip
+      ctx.fillStyle = "rgba(17,17,17,0.12)";
+      ctx.fillRect(w * 0.30, h * 0.398, w * 0.36, h * 0.022);
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.30, h * 0.408);
+      ctx.lineTo(w * 0.66, h * 0.408);
+      ctx.stroke();
+      drawTagPill(w * 0.48, h * 0.378, "北渠 2m 无设施保护带", true);
+
+      // 2. XT-02 East 28m Double-Sided Canopy Strip
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(w * 0.63, h * 0.485, w * 0.028, h * 0.135);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(w * 0.63, h * 0.485, w * 0.028, h * 0.135);
+      drawTagPill(w * 0.645, h * 0.455, "XT-02 28m 双面雨棚", true);
+
+      // 3. P04 Relay Trial Loop (southeast)
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(w * 0.525, h * 0.565, w * 0.092, h * 0.075, 14);
+      else ctx.rect(w * 0.525, h * 0.565, w * 0.092, h * 0.075);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawTagPill(w * 0.57, h * 0.662, "P04 勤工/无人车试行环", true);
+
+      // 4. V03 Central Rain Garden (concentric contours)
+      ctx.strokeStyle = "rgba(17,17,17,0.85)";
+      ctx.lineWidth = 1.3;
+      [22, 14, 7].forEach((r, idx) => {
+        ctx.beginPath();
+        ctx.ellipse(w * 0.46, h * 0.535, r * 1.25, r * 0.85, -0.15, 0, Math.PI * 2);
+        if (idx === 0) { ctx.fillStyle = "rgba(17,17,17,0.08)"; ctx.fill(); }
+        ctx.stroke();
+      });
+      drawTagPill(w * 0.46, h * 0.535, "V03 中央雨水花园", false);
+
+      // 5. S05 Northwest Birdwatching Screen
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(w * 0.365, h * 0.462, w * 0.032, h * 0.012);
+      drawTagPill(w * 0.38, h * 0.492, "S05 观鸟屏", false);
+
+      ctx.restore();
     }
 
     function strokePolyline(pts, style, isActive, isDraft, labelText) {
@@ -508,27 +639,24 @@
       ctx.lineJoin = "round";
 
       if (pts.length >= 2) {
-        // White halo for crisp legibility over satellite/map texture
         ctx.beginPath();
         ctx.moveTo(pts[0][0], pts[0][1]);
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-        ctx.strokeStyle = "rgba(255,255,255,0.88)";
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
         ctx.lineWidth = isActive ? 6.2 : 5;
         ctx.setLineDash([]);
         ctx.stroke();
 
-        // Main monochrome architectural stroke
         ctx.beginPath();
         ctx.moveTo(pts[0][0], pts[0][1]);
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-        ctx.strokeStyle = isDraft ? "#111111" : (isActive ? "#000000" : "rgba(17,17,17,0.82)");
+        ctx.strokeStyle = isDraft ? "#111111" : (isActive ? "#000000" : "rgba(17,17,17,0.85)");
         ctx.lineWidth = isActive ? 3.0 : 2.2;
         if (style === "dashed") ctx.setLineDash([8, 6]);
         else if (style === "dotted") ctx.setLineDash([2.2, 5.5]);
         else ctx.setLineDash([]);
         ctx.stroke();
 
-        // Subtle direction arrowhead at the final segment
         const pPrev = pts[pts.length - 2];
         const pEnd = pts[pts.length - 1];
         const ang = Math.atan2(pEnd[1] - pPrev[1], pEnd[0] - pPrev[0]);
@@ -542,12 +670,11 @@
         ctx.stroke();
       }
 
-      // Draw vertex nodes
       ctx.setLineDash([]);
       pts.forEach((pt, idx) => {
         const isTerminal = idx === 0 || idx === pts.length - 1;
         ctx.beginPath();
-        ctx.arc(pt[0], pt[1], isDraft ? 4.2 : (isTerminal ? 3.8 : 2.6), 0, Math.PI * 2);
+        ctx.arc(pt[0], pt[1], isDraft ? 4.4 : (isTerminal ? 3.8 : 2.8), 0, Math.PI * 2);
         ctx.fillStyle = isDraft || isTerminal ? "#111111" : "#ffffff";
         ctx.fill();
         ctx.lineWidth = 1.6;
@@ -555,43 +682,55 @@
         ctx.stroke();
       });
 
-      // Draw crisp label pill at midpoint for saved paths
       if (labelText && pts.length >= 2) {
         const mid = pts[Math.floor(pts.length / 2)];
-        ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
-        const tw = ctx.measureText(labelText).width;
-        const padX = 7, boxH = 20, rx = mid[0] - (tw / 2 + padX), ry = mid[1] - 24;
-        ctx.fillStyle = isActive ? "#111111" : "rgba(255,255,255,0.92)";
-        ctx.strokeStyle = "rgba(17,17,17,0.22)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(rx, ry, tw + padX * 2, boxH, 10);
-        else ctx.rect(rx, ry, tw + padX * 2, boxH);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isActive ? "#ffffff" : "#111111";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(labelText, mid[0], ry + boxH / 2 + 0.5);
+        drawTagPill(mid[0], mid[1] - 16, labelText, isActive);
       }
       ctx.restore();
     }
 
     function drawMapOverlay() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const w = rect.width, h = rect.height;
+      const w = overlay.offsetWidth;
+      const h = overlay.offsetHeight;
+      if (!w || !h) return;
+      resizeCanvas();
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle site boundary & north 2m canal hairline
-      ctx.save();
-      ctx.strokeStyle = "rgba(17,17,17,0.38)"; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
-      ctx.strokeRect(w * 0.30, h * 0.42, w * 0.35, h * 0.24);
-      ctx.strokeStyle = "rgba(17,17,17,0.68)"; ctx.lineWidth = 1.5; ctx.setLineDash([2, 3]);
-      ctx.beginPath(); ctx.moveTo(w * 0.30, h * 0.408); ctx.lineTo(w * 0.66, h * 0.408); ctx.stroke();
-      ctx.restore();
+      if (isCompareActive()) {
+        const splitX = w * fm.compareSplit;
+        // Left clipped half: Before (现状灰区)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, splitX, h);
+        ctx.clip();
+        drawBeforeGrayzoneLayer(w, h);
+        ctx.restore();
 
-      // Render saved user-drawn trajectories
+        // Right clipped half: After (软边界方案)
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(splitX, 0, w - splitX, h);
+        ctx.clip();
+        drawAfterSoftBorderLayer(w, h);
+        ctx.restore();
+      } else {
+        // Minimal site boundary reference in free pin/polyline mode
+        ctx.save();
+        ctx.strokeStyle = "rgba(17,17,17,0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeRect(w * 0.30, h * 0.42, w * 0.35, h * 0.24);
+        ctx.strokeStyle = "rgba(17,17,17,0.65)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.moveTo(w * 0.30, h * 0.408);
+        ctx.lineTo(w * 0.66, h * 0.408);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Render saved user-drawn trajectories on top
       fm.userPaths.forEach(tr => {
         const pts = (tr.points || []).map(([px, py]) => [w * px / 100, h * py / 100]);
         strokePolyline(pts, tr.style || "solid", tr.id === fm.activePathId, false, tr.name);
@@ -602,6 +741,38 @@
         const dPts = fm.draftPath.map(([px, py]) => [w * px / 100, h * py / 100]);
         strokePolyline(dPts, fm.pathStyle, true, true, "");
       }
+    }
+
+    // ==================== DRAGGABLE SWIPE CURTAIN HANDLE ====================
+    if (compareDivider) {
+      let draggingDivider = false;
+      function updateSplitFromClientX(clientX) {
+        const r = overlay.getBoundingClientRect();
+        if (!r.width) return;
+        fm.compareSplit = Math.max(0.06, Math.min(0.94, (clientX - r.left) / r.width));
+        compareDivider.style.left = (fm.compareSplit * 100).toFixed(2) + "%";
+        drawMapOverlay();
+      }
+      compareDivider.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        draggingDivider = true;
+        compareDivider.classList.add("is-grabbed");
+        try { compareDivider.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      compareDivider.addEventListener("pointermove", (e) => {
+        if (!draggingDivider) return;
+        e.stopPropagation();
+        updateSplitFromClientX(e.clientX);
+      });
+      const stopDivider = (e) => {
+        if (!draggingDivider) return;
+        e.stopPropagation();
+        draggingDivider = false;
+        compareDivider.classList.remove("is-grabbed");
+      };
+      compareDivider.addEventListener("pointerup", stopDivider);
+      compareDivider.addEventListener("pointercancel", stopDivider);
     }
 
     // ==================== LEAFLET REAL SATELLITE ====================
@@ -642,7 +813,6 @@
     const zoomResetBtn = document.getElementById("fmZoomResetBtn");
     const zoomInBtn = document.getElementById("fmZoomInBtn");
     const zoomOutBtn = document.getElementById("fmZoomOutBtn");
-    const fullscreenBtn = document.getElementById("fmFullscreenBtn");
     const floatingCard = document.getElementById("fmFloatingCard");
     const cardBody = document.getElementById("fmCardBody");
     const cardCollapseBtn = document.getElementById("fmCardCollapseBtn");
@@ -714,9 +884,8 @@
         cardCollapseBtn.textContent = "−";
       }
       if (cam.scale > 1.05) {
-        const r = assembly.getBoundingClientRect();
-        const baseW = r.width / cam.scale;
-        const baseH = r.height / cam.scale;
+        const baseW = overlay.offsetWidth || 680;
+        const baseH = overlay.offsetHeight || 612;
         cam.tx = -((pin.x - 50) / 100) * baseW * cam.scale * 0.85;
         cam.ty = -((pin.y - 50) / 100) * baseH * cam.scale * 0.85;
         applyCamera(true);
@@ -730,13 +899,13 @@
     }, { passive: false });
 
     canvasShell.addEventListener("dblclick", (e) => {
-      if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin")) return;
+      if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin, #fm-compare-divider")) return;
       if (fm.tool === "pin" || fm.tool === "path" || fm.layer === "fieldpin") return;
       if (cam.scale > 1.7) resetCamera(true);
       else zoomBy(1.65, e.clientX, e.clientY, true);
     });
 
-    // Unified map tap handler (works reliably with pointer capture & mobile touch)
+    // Unified 1:1 exact map tap handler (works across any zoom level & mobile touch)
     let lastMapTapTs = 0;
     function handleMapTapAtClientXY(clientX, clientY) {
       if (fm.foldProgress < 0.96) return;
@@ -744,10 +913,11 @@
       const now = Date.now();
       if (now - lastMapTapTs < 120) return;
       const r = overlay.getBoundingClientRect();
+      if (!r.width || !r.height) return;
       if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return;
       lastMapTapTs = now;
-      const px = Number((clamp01((clientX - r.left) / r.width) * 100).toFixed(1));
-      const py = Number((clamp01((clientY - r.top) / r.height) * 100).toFixed(1));
+      const px = Number((clamp01((clientX - r.left) / r.width) * 100).toFixed(2));
+      const py = Number((clamp01((clientY - r.top) / r.height) * 100).toFixed(2));
 
       if (floatingCard && floatingCard.classList.contains("collapsed")) {
         floatingCard.classList.remove("collapsed");
@@ -765,7 +935,6 @@
         return;
       }
 
-      // Pin drop mode
       fm.tool = "pin";
       fm.draftPoint = { x: px, y: py };
       document.getElementById("fmDraftCoord").textContent = fmtCoord.apply(null, pctToLatLng(px, py));
@@ -775,7 +944,7 @@
     }
 
     canvasShell.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin, button, input, select, textarea")) return;
+      if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin, #fm-compare-divider, button, input, select, textarea")) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       try { canvasShell.setPointerCapture(e.pointerId); } catch (err) {}
       if (activePointers.size === 1) {
@@ -827,7 +996,7 @@
     canvasShell.addEventListener("pointerup", endPointer);
     canvasShell.addEventListener("pointercancel", endPointer);
     canvasShell.addEventListener("click", (e) => {
-      if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin, button, input, select, textarea")) return;
+      if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin, #fm-compare-divider, button, input, select, textarea")) return;
       if (!cam.moved) handleMapTapAtClientXY(e.clientX, e.clientY);
     });
 
@@ -840,14 +1009,6 @@
         const isCollapsed = floatingCard.classList.toggle("collapsed");
         cardBody.classList.toggle("hidden", isCollapsed);
         cardCollapseBtn.textContent = isCollapsed ? "+" : "−";
-      });
-    }
-
-    if (fullscreenBtn) {
-      fullscreenBtn.addEventListener("click", () => {
-        const isFs = canvasShell.classList.toggle("fm-fullscreen");
-        fullscreenBtn.textContent = isFs ? "退出全屏" : "全屏";
-        setTimeout(() => { resizeCanvas(); drawMapOverlay(); updateScaleBar(); }, 60);
       });
     }
 
@@ -866,8 +1027,6 @@
           (act ? "bg-[#111111] text-white" : "text-[#6e6e73] hover:text-[#111111]");
       });
       if (fm.basemap === "leaflet") {
-        canvasShell.classList.remove("fm-fullscreen");
-        if (fullscreenBtn) fullscreenBtn.textContent = "全屏";
         stageWrap.style.display = "none";
         leafletWrap.style.display = "block";
         ensureLeaflet();
@@ -936,7 +1095,7 @@
           const tInput = document.getElementById("fmPathTimeInput");
           if (tInput && !tInput.value) tInput.value = nowHM();
           renderAll();
-          showToast("画轨迹已开启：依次点击地图添加折点");
+          showToast("画轨迹已开启：依次点击地图精准添折点");
         }
       });
     }
@@ -1025,15 +1184,11 @@
       else if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomBy(1.25, null, null, true); }
       else if (e.key === "-") { e.preventDefault(); zoomBy(1 / 1.25, null, null, true); }
       else if (e.key === "0") { e.preventDefault(); resetCamera(true); }
-      else if (e.key === "Escape" && canvasShell.classList.contains("fm-fullscreen")) {
-        canvasShell.classList.remove("fm-fullscreen");
-        if (fullscreenBtn) fullscreenBtn.textContent = "全屏";
-        setTimeout(() => { resizeCanvas(); drawMapOverlay(); updateScaleBar(); }, 60);
-      }
     });
 
     overlay.addEventListener("mousemove", (e) => {
       const r = overlay.getBoundingClientRect();
+      if (!r.width || !r.height) return;
       const [lat, lon] = pctToLatLng(clamp01((e.clientX - r.left) / r.width) * 100, clamp01((e.clientY - r.top) / r.height) * 100);
       if (coordEl && fm.tool === "view") coordEl.textContent = fmtCoord(lat, lon);
     });
@@ -1105,7 +1260,6 @@
 
     window.addEventListener("resize", () => { resizeCanvas(); drawMapOverlay(); updateScaleBar(); });
 
-    // Smooth 3D origami unfold plays automatically as the opening transition on entering the map
     window.__onEnterFieldlogMap = () => {
       setTimeout(() => {
         resizeCanvas();

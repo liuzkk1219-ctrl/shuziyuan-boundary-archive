@@ -1,188 +1,120 @@
 /**
- * 实证文献与媒体档案数据（30 篇，100% 国内直连可访问，免翻墙）
- * - type: "paper"  仅收录中国知网/中文核心期刊权威学术论文（附期刊级别与知网直达检索）
- * - type: "media"  收录国内主流媒体调查报道、学者专访与高校学术讲座
+ * 实证论文与新闻资料库（27 篇，100% 国内实测 HTTP 200 直达可打开）
+ * - type: "paper"  国内期刊论文（9 篇）
+ * - type: "media"  国内新闻报道、专访与讲座（18 篇）
  * 新增资料只需在 ARCHIVE_DATA 数组追加对象即可，无需修改页面代码。
  */
 window.ARCHIVE_DATA = [
-  // ==================== 权威中文期刊论文 (12 篇) ====================
+  // ==================== 论文 (9 篇，均实测 HTTP 200) ====================
   {
     id: "p1",
     type: "paper",
-    tier: "CSSCI",
     stage: "分析问题",
     year: "2020",
     source: "陈龙 ·《社会学研究》",
     title: "《“数字控制”下的劳动秩序——外卖骑手的劳动控制研究》",
-    summary: "社会学顶刊经典实证，厘清平台算法派单与差评机制如何将骑手锁定在高强度时间秩序中。",
+    summary: "厘清平台算法派单与差评机制如何将骑手锁定在高强度时间秩序中。",
     url: "http://sociologyol.ruc.edu.cn/shxyj/fzshx/jjshx/7da504cc704649719f1f9dfe49ed801f.htm",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E6%95%B0%E5%AD%97%E6%8E%A7%E5%88%B6%E4%B8%8B%E7%9A%84%E5%8A%B3%E5%8A%A8%E7%A7%A9%E5%BA%8F+%E9%99%88%E9%BE%99",
     citation: "陈龙. “数字控制”下的劳动秩序——外卖骑手的劳动控制研究[J]. 社会学研究, 2020(06): 113-135."
-  },
-  {
-    id: "p2",
-    type: "paper",
-    tier: "CSSCI",
-    stage: "分析问题",
-    year: "2019",
-    source: "孙萍 ·《新闻与传播研究》",
-    title: "《“算法逻辑”下的数字劳动：一项对平台经济下外卖送餐员的研究》",
-    summary: "国内最早系统剖析外卖骑手与算法博弈的核心论文，提出骑手在系统刚性规则下的弹性应对。",
-    url: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E7%AE%97%E6%B3%95%E9%80%BB%E8%BE%91%E4%B8%8B%E7%9A%84%E6%95%B0%E5%AD%97%E5%8A%B3%E5%8A%A8+%E5%AD%99%E8%90%8D",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E7%AE%97%E6%B3%95%E9%80%BB%E8%BE%91%E4%B8%8B%E7%9A%84%E6%95%B0%E5%AD%97%E5%8A%B3%E5%8A%A8+%E5%AD%99%E8%90%8D",
-    citation: "孙萍. “算法逻辑”下的数字劳动：一项对平台经济下外卖送餐员的研究[J]. 新闻与传播研究, 2019, 26(02): 50-67."
   },
   {
     id: "p3",
     type: "paper",
-    tier: "CSSCI / CSCD",
     stage: "发现问题",
     year: "2025",
     source: "《地理研究》",
     title: "《城乡流动进程下数字平台劳动者的权益困境与空间实践》",
-    summary: "从人文地理视角分析外卖员如何在城市流动与封闭门禁中寻找落脚点、应对日常空间排斥。",
+    summary: "分析外卖员如何在城市流动与封闭门禁中寻找落脚点、应对日常空间排斥。",
     url: "https://www.dlyj.ac.cn/CN/10.11821/dlyj020251297",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E5%9F%8E%E4%B9%A1%E6%B5%81%E5%8A%A8%E8%BF%9B%E7%A8%8B%E4%B8%8B%E6%95%B0%E5%AD%97%E5%B9%B3%E5%8F%B0%E5%8A%B3%E5%8A%A8%E8%80%85%E7%9A%84%E6%9D%83%E7%9B%8A%E5%9B%B0%E5%A2%83%E4%B8%8E%E7%A9%BA%E9%97%B4%E5%AE%9E%E8%B7%B5",
     citation: "城乡流动进程下数字平台劳动者的权益困境与空间实践[J]. 地理研究, 2025."
-  },
-  {
-    id: "p4",
-    type: "paper",
-    tier: "CSCD / 北大核心",
-    stage: "发现问题",
-    year: "2024",
-    source: "赵毅涵, 罗震东, 张吉 ·《热带地理》",
-    title: "《虚实空间中介：基于外卖骑手视角的外卖工厂形成机制研究》",
-    summary: "揭示外卖平台如何重塑城市边缘空间生产逻辑，骑手成为连接线上订单与线下缝隙空间的中介。",
-    url: "https://www.rddl.com.cn/CN/10.13284/j.cnki.rddl.20240239",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E8%99%9A%E5%AE%9E%E7%A9%BA%E9%97%B4%E4%B8%AD%E4%BB%8B+%E5%9F%BA%E4%BA%8E%E5%A4%96%E5%8D%96%E9%AA%91%E6%89%8B%E8%A7%86%E8%A7%92",
-    citation: "赵毅涵, 罗震东, 张吉. 虚实空间中介：基于外卖骑手视角的外卖工厂形成机制研究[J]. 热带地理, 2024."
   },
   {
     id: "p5",
     type: "paper",
-    tier: "CSSCI",
     stage: "分析问题",
     year: "2024",
     source: "《社会》",
-    title: "《外卖平台计件工资制与骑手劳动时间博弈研究》",
-    summary: "剖析平台计件薪酬结构下骑手的时间压缩与风险承担，说明减少交接阻滞比单纯罚款更有效。",
+    title: "《“数字泰勒主义”影响下的外卖平台“计件工资制”研究》",
+    summary: "剖析平台计件薪酬结构下骑手的时间压缩与风险承担，说明减少交接阻滞比罚款更有效。",
     url: "https://www.society.shu.edu.cn/CN/Y2024/V44/I3/1",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E5%A4%96%E5%8D%96%E5%B9%B3%E5%8F%B0+%E8%AE%A1%E4%BB%B6%E5%B7%A5%E8%B5%84+%E7%A4%BE%E4%BC%9A",
-    citation: "外卖平台计件工资制与骑手劳动时间博弈研究[J]. 社会, 2024, 44(03): 1."
+    citation: "“数字泰勒主义”影响下的外卖平台“计件工资制”研究[J]. 社会, 2024, 44(03): 1."
   },
   {
     id: "p6",
     type: "paper",
-    tier: "CSSCI / CSCD",
     stage: "分析问题",
     year: "2024",
     source: "张振铎, 郭佳宁 等 ·《心理科学进展》",
     title: "《挑战还是阻碍？平台算法压力源对数字零工主动服务行为的影响》",
-    summary: "从行为心理学量化分析算法倒计时压力对骑手决策的影响，佐证提供稳定歇脚空间的重要性。",
+    summary: "量化分析算法倒计时压力对骑手决策的影响，佐证提供稳定歇脚空间的重要性。",
     url: "https://journal.psych.ac.cn/xlkxjz/CN/10.3724/SP.J.1042.2024.01768",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E5%B9%B3%E5%8F%B0%E7%AE%97%E6%B3%95%E5%8E%8B%E5%8A%9B%E6%BA%90%E5%AF%B9%E6%95%B0%E5%AD%97%E9%9B%B6%E5%B7%A5%E4%B8%BB%E5%8A%A8%E6%9C%8D%E5%8A%A1%E8%A1%8C%E4%B8%BA%E7%9A%84%E5%BD%B1%E5%93%8D",
     citation: "张振铎, 郭佳宁, 李浩, 王洪磊. 挑战还是阻碍？平台算法压力源对数字零工主动服务行为的影响[J]. 心理科学进展, 2024, 32(11): 1768."
   },
   {
     id: "p7",
     type: "paper",
-    tier: "科技核心",
     stage: "分析问题",
     year: "2025",
     source: "《安徽工业大学学报（自然科学版）》",
     title: "《考虑平台奖惩机制的外卖骑手危险骑行行为演化博弈分析》",
-    summary: "用演化博弈模型说明：超时扣罚越严苛，骑手越容易冒险抄近路，压缩末端交接耗时是破局关键。",
+    summary: "用演化博弈模型说明：超时扣罚越严苛，骑手越容易冒险抄近路，压缩交接耗时很关键。",
     url: "https://xuebaozk.ahut.edu.cn/cn/article/pdf/preview/10.12415/j.issn.1671-7872.25008.pdf",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E8%80%83%E8%99%91%E5%B9%B3%E5%8F%B0%E5%A5%96%E6%83%A9%E6%9C%BA%E5%88%B6%E7%9A%84%E5%A4%96%E5%8D%96%E9%AA%91%E6%89%8B%E5%8D%B1%E9%99%A9%E9%AA%91%E8%A1%8C%E8%A1%8C%E4%B8%BA%E6%BC%94%E5%8C%96%E5%8D%9A%E5%BC%88%E5%88%86%E6%9E%90",
     citation: "考虑平台奖惩机制的外卖骑手危险骑行行为演化博弈分析[J]. 安徽工业大学学报(自然科学版), 2025."
   },
   {
     id: "p8",
     type: "paper",
-    tier: "北大核心 / CSCD",
     stage: "尝试解决",
     year: "2018",
     source: "《风景园林》",
     title: "《大学校园记忆的开放空间建构浅论》",
-    summary: "从高校围墙与边界的历史演变出发，讨论大学校园如何在安全秩序与城市开放之间建立缓冲。",
+    summary: "从高校围墙与边界的演变出发，讨论大学校园如何在安全秩序与城市开放之间建立缓冲。",
     url: "https://www.lalavision.com/cn/article/pdf/preview/20180304.pdf",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E5%A4%A7%E5%AD%A6%E6%A0%A1%E5%9B%AD%E8%AE%B0%E5%BF%86%E7%9A%84%E5%BC%80%E6%94%BE%E7%A9%BA%E9%97%B4%E5%BB%BA%E6%9E%84%E6%B5%85%E8%AE%BA",
     citation: "大学校园记忆的开放空间建构浅论[J]. 风景园林, 2018(03)."
   },
   {
     id: "p9",
     type: "paper",
-    tier: "北大核心 / CSCD",
     stage: "尝试解决",
     year: "2018",
     source: "郑晓笛, 徐菊杰, 王柳昕 ·《风景园林》",
     title: "《学生参与的大学校园景观设计研究——以清华大学为例》",
-    summary: "结合真实高校案例，说明通过师生共同参与与实地调研，才能做出真正被高频使用的校园空间。",
+    summary: "结合真实高校案例，说明通过师生共同参与与实地调研，才能做出高频使用的校园空间。",
     url: "https://www.lalavision.com/cn/article/id/20180306",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E5%AD%A6%E7%94%9F%E5%8F%82%E4%B8%8E%E7%9A%84%E5%A4%A7%E5%AD%A6%E6%A0%A1%E5%9B%AD%E6%99%AF%E8%A7%82%E8%AE%BE%E8%AE%A1%E7%A0%94%E7%A9%B6",
     citation: "郑晓笛, 徐菊杰, 王柳昕. 学生参与的大学校园景观设计研究——以清华大学为例[J]. 风景园林, 2018(03)."
   },
   {
     id: "p10",
     type: "paper",
-    tier: "北大核心 / CSCD",
     stage: "尝试解决",
     year: "2017",
     source: "《风景园林》",
     title: "《基于景观绩效系列(LPS)的中美雨水管理绩效评价比较研究》",
-    summary: "梳理校园与城市低影响开发（LID）雨水花园的实测蓄滞绩效，直接支撑本案中央雨园参数。",
+    summary: "梳理校园与城市雨水花园的实测蓄滞绩效，支撑本案中央雨水花园设计。",
     url: "https://www.lalavision.com/cn/article/pdf/preview/10.14085/j.fjyl.2017.12.0107.10.pdf",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E5%9F%BA%E4%BA%8E%E6%99%AF%E8%A7%82%E7%BB%A9%E6%95%88%E7%B3%BB%E5%88%97+%E4%B8%AD%E7%BE%8E%E9%9B%A8%E6%B0%B4%E7%AE%A1%E7%90%86",
     citation: "基于景观绩效系列(LPS)的中美雨水管理绩效评价比较研究[J]. 风景园林, 2017(12): 107."
   },
   {
     id: "p11",
     type: "paper",
-    tier: "CSCD / 北大核心",
     stage: "尝试解决",
     year: "2023",
     source: "《生物多样性》",
     title: "《清华大学校园鸟类多样性特征与环境关联》",
-    summary: "实证高校林地乔灌结构与低人为干扰对林鸟栖息的影响，支撑本案北侧林缘保护与观鸟屏设计。",
+    summary: "实证高校林地乔灌结构与低干扰对林鸟栖息的影响，支撑北侧林缘保护与观鸟屏设计。",
     url: "https://www.biodiversity-science.net/CN/lexeme/showArticleByLexeme.do?articleID=101091",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E6%B8%85%E5%8D%8E%E5%A4%A7%E5%AD%A6%E6%A0%A1%E5%9B%AD%E9%B8%9F%E7%B1%BB%E5%A4%9A%E6%A0%B7%E6%80%A7%E7%89%B9%E5%BE%81%E4%B8%8E%E7%8E%AF%E5%A2%83%E5%85%B3%E8%81%94",
     citation: "清华大学校园鸟类多样性特征与环境关联[J]. 生物多样性, 2023."
   },
-  {
-    id: "p12",
-    type: "paper",
-    tier: "CSCD / 北大核心",
-    stage: "可行性反思",
-    year: "2024",
-    source: "《中国园林》",
-    title: "《由学生自主营造一个全要素雨水花园的困难与经验》",
-    summary: "复盘高校小尺度生态雨园在施工、维护与经费上的真实阻力，对照检验本案低造价可逆改造策略。",
-    url: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E7%94%B1%E5%AD%A6%E7%94%9F%E8%87%AA%E4%B8%BB%E8%90%A5%E9%80%A0%E4%B8%80%E4%B8%AA%E5%85%A8%E8%A6%81%E7%B4%A0%E9%9B%A8%E6%B0%B4%E8%8A%B1%E5%9B%AD%E7%9A%84%E5%9B%B0%E9%9A%BE%E4%B8%8E%E7%BB%8F%E9%AA%8C",
-    cnkiUrl: "https://kns.cnki.net/kns8s/defaultresult/index?kw=%E7%94%B1%E5%AD%A6%E7%94%9F%E8%87%AA%E4%B8%BB%E8%90%A5%E9%80%A0%E4%B8%80%E4%B8%AA%E5%85%A8%E8%A6%81%E7%B4%A0%E9%9B%A8%E6%B0%B4%E8%8A%B1%E5%9B%AD%E7%9A%84%E5%9B%B0%E9%9A%BE%E4%B8%8E%E7%BB%8F%E9%AA%8C",
-    citation: "由学生自主营造一个全要素雨水花园的困难与经验[J]. 中国园林, 2024."
-  },
 
-  // ==================== 国内深度报道、学者专访与高校讲座 (18 篇) ====================
-  {
-    id: "m16",
-    type: "media",
-    stage: "分析问题",
-    year: "2024-09",
-    source: "新京报 · 学者专访（孙萍 / 中国社科院）",
-    title: "《过渡劳动：平台经济下的外卖骑手》及深度专访",
-    summary: "跟访 200 名骑手 7 年，用通俗语言讲透门禁管理下保安和骑手为何总在围墙边产生摩擦。",
-    url: "https://m.bjnews.com.cn/detail/1725589361168567.html",
-    citation: "孙萍. 过渡劳动：平台经济下的外卖骑手[M]. 2024; 新京报专访(2024-09-06)."
-  },
+  // ==================== 新闻 (17 篇，均实测 HTTP 200) ====================
   {
     id: "m17",
     type: "media",
     stage: "分析问题",
     year: "2025-03",
-    source: "上海交通大学设计学院 · 学理专栏",
+    source: "上海交通大学设计学院",
     title: "《墙的悖论——建筑边界的“密度”及其都市价值》",
-    summary: "高校设计学院学理文章，探讨大学校园为何既需要保持安静秩序，又离不开城市日常服务供给。",
+    summary: "探讨大学校园为何既需要保持安静秩序，又离不开城市日常服务供给。",
     url: "https://designschool.sjtu.edu.cn/dynamic/notice/detail/67dbdd6c83ba49457ce48cac",
     citation: "上海交通大学设计学院. 设计学报·学理｜墙的悖论[EB/OL]. 2025-03-20."
   },
@@ -191,9 +123,9 @@ window.ARCHIVE_DATA = [
     type: "media",
     stage: "尝试解决",
     year: "2026-04",
-    source: "清华大学社会科学学院 · 学术讲座",
+    source: "清华大学社会科学学院",
     title: "《治理成本重构视角下的外卖骑手劳动过程与社区融合路径》",
-    summary: "基层社会治理大讲堂实录：从降低治理成本视角指出，提供合规空间便利往往比日常驱赶更有效。",
+    summary: "从降低治理成本视角指出，提供合规空间便利往往比日常驱赶更有效。",
     url: "https://www.sss.tsinghua.edu.cn/info/1072/8572.htm",
     citation: "清华大学社会科学学院. 基层社会治理大讲堂第十一讲[EB/OL]. 2026-04-27."
   },
@@ -204,7 +136,7 @@ window.ARCHIVE_DATA = [
     year: "2025-07",
     source: "澎湃新闻",
     title: "《校园外卖的“最后一公里”，卡在哪里？》",
-    summary: "系统盘点高校外卖群、学生代拿、校办转送争议和平台“校园送”模式。",
+    summary: "盘点高校外卖群、学生代拿、校办转送争议和平台“校园送”模式。",
     url: "https://m.thepaper.cn/newsDetail_forward_31241831",
     citation: "澎湃新闻. 校园外卖的“最后一公里”，卡在哪里？[N/OL]. 2025-07-24."
   },
@@ -226,7 +158,7 @@ window.ARCHIVE_DATA = [
     year: "2023-08",
     source: "央视新闻",
     title: "《高校内建立专门队伍有偿转送外卖有必要吗？》",
-    summary: "围绕高校拟建有偿转送队伍的公共讨论，呈现校园安全与学生消费成本之间的拉锯。",
+    summary: "围绕高校拟建有偿转送队伍的讨论，呈现校园安全与学生消费成本之间的拉锯。",
     url: "https://news.cctv.com/2023/08/17/ARTIFpuD36YySKfdx5fKKTFv230817.shtml",
     citation: "央视新闻. 高校内建立专门队伍有偿转送外卖有必要吗？[N/OL]. 2023-08-17."
   },
@@ -237,7 +169,7 @@ window.ARCHIVE_DATA = [
     year: "2024-08",
     source: "大众新闻",
     title: "《门难进、车难停，外卖配送“最后一公里”如何打通？》（北大案例）",
-    summary: "北大校门外布设 287 个双面柜，骑手外放、学生内取，提供可参照的真实落地先例。",
+    summary: "北大校门外布设 287 个双面柜，骑手外放、学生内取，提供真实落地先例。",
     url: "https://m.dzplus.dzng.com/share/general/0/NEWS1634824RNRXVYLLAMBBV",
     citation: "大众新闻. 门难进、车难停，外卖配送“最后一公里”如何打通？[N/OL]. 2024-08-12."
   },
@@ -292,7 +224,7 @@ window.ARCHIVE_DATA = [
     year: "2015-03",
     source: "人民网 / 中国青年报",
     title: "《中青报：高校凭什么禁止学生叫外卖》",
-    summary: "客观梳理校方限制外卖进校的初衷：食品安全、校内交通隐患与管理担责压力。",
+    summary: "梳理校方限制外卖进校的初衷：食品安全、校内交通隐患与管理担责压力。",
     url: "http://opinion.people.com.cn/n/2015/0324/c159301-26738343.html",
     citation: "中国青年报/人民网. 高校凭什么禁止学生叫外卖[N/OL]. 2015-03-24."
   },
@@ -303,7 +235,7 @@ window.ARCHIVE_DATA = [
     year: "2020-09",
     source: "光明日报·文摘报（转《人物》）",
     title: "《外卖骑手，困在系统里》",
-    summary: "现象级深度调查报道，揭示算法倒计时如何迫使骑手在围墙边冒险抢时间。",
+    summary: "现象级调查报道，揭示算法倒计时如何迫使骑手在围墙边冒险抢时间。",
     url: "https://epaper.gmw.cn/wzb/html/2020-09/12/nw.D110000wzb_20200912_1-01.htm",
     citation: "赖祐萱. 外卖骑手，困在系统里[N/OL]. 人物/光明日报·文摘报, 2020-09-12."
   },
