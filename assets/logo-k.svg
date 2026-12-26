@@ -1,24 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
     <linearGradient id="kBg" x1="10" y1="4" x2="54" y2="62" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#27272a"/>
-      <stop offset="48%" stop-color="#111111"/>
-      <stop offset="100%" stop-color="#050506"/>
+      <stop offset="0%" stop-color="#262629"/>
+      <stop offset="50%" stop-color="#111111"/>
+      <stop offset="100%" stop-color="#060607"/>
     </linearGradient>
-    <linearGradient id="kStroke" x1="32" y1="0" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+    <linearGradient id="kRim" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
-    </linearGradient>
-    <linearGradient id="kInk" x1="18" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#e4e4e7"/>
     </linearGradient>
   </defs>
   <!-- Apple App-Icon Squircle -->
   <rect x="2" y="2" width="60" height="60" rx="15.5" fill="url(#kBg)"/>
-  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.75" stroke="url(#kStroke)" stroke-width="1.5"/>
-  <!-- Architectural Geometric K with Spatial Notch -->
-  <rect x="18" y="16" width="6.5" height="32" rx="2" fill="url(#kInk)"/>
-  <path d="M44.8 16H36.6L27.4 28.4C26.7 29.3 26.7 30.7 27.5 31.6L31.4 31.6L45.4 17.4C46 16.8 45.6 16 44.8 16Z" fill="url(#kInk)"/>
-  <path d="M32.4 30.8L27.6 35.6L37.4 48H45.8C46.6 48 47 47.1 46.5 46.5L32.4 30.8Z" fill="url(#kInk)"/>
+  <rect x="2.6" y="2.6" width="58.8" height="58.8" rx="14.9" stroke="url(#kRim)" stroke-width="1.2"/>
+  <!-- 7px Equal-Width Swiss Architectural Grid Origami K -->
+  <!-- 1. Back-folded 45° diagonal plane (soft boundary / spatial recess) -->
+  <polygon points="38.1,14 48,14 23,39 23,29.1" fill="#ffffff" fill-opacity="0.44"/>
+  <!-- 2. Front-folded 45° diagonal plane meeting at exact 90° crease (30,32 -> 25.05,36.95) -->
+  <polygon points="30,32 48,50 38.1,50 25.05,36.95" fill="#ffffff"/>
+  <!-- 3. Precision architectural datum pillar (7px equal width) -->
+  <rect x="16" y="14" width="7" height="36" fill="#ffffff"/>
 </svg>
