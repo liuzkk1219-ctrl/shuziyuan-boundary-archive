@@ -97,128 +97,93 @@
     <section id="view-overview" class="space-y-6">
       <!-- Apple Monochrome Elevated Hero -->
       <div id="heroStage" class="glass-card overflow-hidden reveal">
-        <canvas id="boundaryCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-40" aria-hidden="true"></canvas>
+        <canvas id="boundaryCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-35" aria-hidden="true"></canvas>
 
         <div class="relative z-10 p-6 sm:p-10">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.06] text-[12px] text-[#86868b]">
-            <span class="font-medium text-[#424245]">厦门大学漳州校区 · 主楼群 5 号楼北侧林地</span>
-            <div class="inline-flex items-center gap-0.5 rounded-full bg-[#f2f2f5] p-1 text-[11px]">
-              <button id="heroWallHardBtn" type="button" class="px-3 py-1 rounded-full font-medium text-[#86868b] hover:text-[#111111] transition cursor-pointer">硬围墙</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.06] text-xs text-[#6e6e73]">
+            <span>厦门大学漳州校区 · 2 公顷林地</span>
+            <div class="inline-flex items-center gap-0.5 rounded-full bg-[#f2f2f5] p-1 text-xs">
+              <button id="heroWallHardBtn" type="button" class="px-3 py-1 rounded-full font-medium text-[#6e6e73] hover:text-[#111111] transition cursor-pointer">硬围墙</button>
               <button id="heroWallSoftBtn" type="button" class="px-3 py-1 rounded-full font-medium bg-[#111111] text-white shadow-sm transition cursor-pointer">软边界</button>
             </div>
           </div>
 
-          <h1 class="mt-7 font-editorial text-2xl sm:text-[40px] font-bold text-[#111111] leading-[1.24] tracking-tight max-w-3xl">
+          <h1 class="mt-7 font-editorial text-2xl sm:text-[40px] font-bold text-[#111111] leading-[1.22] tracking-tight max-w-3xl">
             围墙内外的“隐形边界”：<br>当校园治理遇上算法里的外卖骑手
           </h1>
 
-          <p class="mt-4 text-sm sm:text-[15px] text-[#424245] leading-[1.85] max-w-2xl">
-            高校因安全责任禁止外卖入校，但即时消费与算法倒计时从未停歇，现实变成<strong class="text-[#111111] font-semibold">“平时默许、偶尔驱离”</strong>的灰区。
-            本研究持续追踪：如何把这片 2 公顷边缘林地，转化为骑手能歇脚、学生安全取餐、林心归静的<strong class="text-[#111111] font-semibold">校园软边界</strong>？
+          <p class="mt-4 text-sm sm:text-[15px] text-[#515154] leading-[1.8] max-w-2xl">
+            高校因安全责任禁止外卖入校，但算法倒计时从未停歇，现实变成<strong class="text-[#111111] font-semibold">“平时默许、偶尔驱离”</strong>的灰区。
+            本研究记录这片边缘林地的日常博弈，探索兼顾安全与体面的<strong class="text-[#111111] font-semibold">校园软边界</strong>。
           </p>
 
           <div class="mt-7 flex flex-wrap items-center gap-3">
             <button type="button" data-jump="fieldlog" class="mag-btn px-6 py-2.5 rounded-full bg-[#111111] text-white text-xs sm:text-sm font-medium hover:bg-neutral-800 shadow-sm cursor-pointer">
-              探索校园地图 →
+              打开调研地图 →
             </button>
             <button type="button" data-jump="interactive" class="mag-btn px-5 py-2.5 rounded-full bg-[#f2f2f5] text-[#111111] text-xs sm:text-sm font-medium hover:bg-[#e8e8ed] cursor-pointer">
               1 分钟角色推演
             </button>
-            <span id="heroBoundaryStatus" class="hidden sm:inline text-[11px] font-mono-num text-[#86868b] ml-1">软边界：东侧弹性交接开启</span>
           </div>
 
-          <!-- Apple-Style 3-Column Monochrome Telemetry Strip -->
-          <div class="mt-8 pt-6 border-t border-black/[0.06] grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl">
-            <button type="button" data-jump="archive" class="flex items-center gap-2.5 sm:gap-3 text-left group cursor-pointer">
-              <span class="icon-well hidden sm:inline-flex">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              </span>
-              <div>
-                <div class="text-[11px] text-[#86868b]">实证文献</div>
-                <div class="font-mono-num text-base sm:text-lg font-bold text-[#111111] group-hover:translate-x-0.5 transition-transform"><span id="statArchive" data-countup="28">28</span> <span class="text-[11px] font-normal font-sans text-[#86868b]">篇</span></div>
-              </div>
+          <!-- Minimal 3-Column Telemetry Strip -->
+          <div class="mt-8 pt-6 border-t border-black/[0.06] grid grid-cols-3 gap-4 sm:gap-8 max-w-xl">
+            <button type="button" data-jump="archive" class="text-left group cursor-pointer">
+              <div class="text-xs text-[#6e6e73]">实证文献</div>
+              <div class="font-mono-num text-lg sm:text-xl font-bold text-[#111111] mt-0.5"><span id="statArchive" data-countup="28">28</span> <span class="text-xs font-normal font-sans text-[#6e6e73]">篇</span></div>
             </button>
-            <button type="button" data-jump="fieldlog" class="flex items-center gap-2.5 sm:gap-3 text-left group cursor-pointer">
-              <span class="icon-well hidden sm:inline-flex">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
-              </span>
-              <div>
-                <div class="text-[11px] text-[#86868b]">田野手记</div>
-                <div class="font-mono-num text-base sm:text-lg font-bold text-[#111111] group-hover:translate-x-0.5 transition-transform"><span id="statLogs" data-countup="3">3</span> <span class="text-[11px] font-normal font-sans text-[#86868b]">条</span></div>
-              </div>
+            <button type="button" data-jump="fieldlog" class="text-left group cursor-pointer">
+              <div class="text-xs text-[#6e6e73]">田野手记</div>
+              <div class="font-mono-num text-lg sm:text-xl font-bold text-[#111111] mt-0.5"><span id="statLogs" data-countup="3">3</span> <span class="text-xs font-normal font-sans text-[#6e6e73]">条</span></div>
             </button>
-            <button type="button" data-jump="suggestions" class="flex items-center gap-2.5 sm:gap-3 text-left group cursor-pointer">
-              <span class="icon-well hidden sm:inline-flex">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </span>
-              <div>
-                <div class="text-[11px] text-[#86868b]">公众建言</div>
-                <div class="font-mono-num text-base sm:text-lg font-bold text-[#111111] group-hover:translate-x-0.5 transition-transform"><span id="statSugs" data-countup="4">4</span> <span class="text-[11px] font-normal font-sans text-[#86868b]">条</span></div>
-              </div>
+            <button type="button" data-jump="suggestions" class="text-left group cursor-pointer">
+              <div class="text-xs text-[#6e6e73]">公众建言</div>
+              <div class="font-mono-num text-lg sm:text-xl font-bold text-[#111111] mt-0.5"><span id="statSugs" data-countup="4">4</span> <span class="text-xs font-normal font-sans text-[#6e6e73]">条</span></div>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Quick-Entry Monochrome Tile Grid (Dynamic Black Active Surface on Click/Tap) -->
+      <!-- Quick-Entry Monochrome Tile Grid -->
       <div class="space-y-3 reveal reveal-d1">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-xs font-semibold tracking-wider uppercase text-[#111111]">研究切入点</h2>
-          <span class="text-xs text-[#86868b]">点击切换焦点 · 点 ↗ 进入</span>
+        <div class="px-1">
+          <h2 class="text-xs font-semibold tracking-wider text-[#6e6e73]">研究切入点</h2>
         </div>
 
         <div id="entryTileGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           <!-- Card 01 -->
-          <div role="button" tabindex="0" data-entry-idx="0" data-quick-map="flows" class="entry-tile is-active tilt-card p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[164px]">
-            <div class="flex items-start justify-between gap-3">
-              <span class="tile-icon">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-              </span>
-              <span class="tile-meta font-mono-num text-[11px]">01 / RIDER</span>
+          <div role="button" tabindex="0" data-entry-idx="0" data-quick-map="flows" class="entry-tile is-active tilt-card p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[156px]">
+            <div class="flex items-center justify-between gap-3">
+              <span class="tile-meta font-mono-num text-xs">01</span>
+              <button type="button" data-entry-go="1" class="tile-arrow cursor-pointer" aria-label="查看地图三方动线">↗</button>
             </div>
             <div class="mt-4">
               <h3 class="font-editorial text-base font-bold">算法催单 × 躲保安歇脚</h3>
-              <p class="tile-desc mt-1 text-xs leading-relaxed">林地不是取餐点，而是骑手短暂喘口气的隐蔽角落。</p>
-            </div>
-            <div class="mt-4 flex items-center justify-between">
-              <span class="tile-foot text-[11px]">查看地图三方动线</span>
-              <button type="button" data-entry-go="1" class="tile-arrow cursor-pointer" aria-label="查看地图三方动线">↗</button>
+              <p class="tile-desc mt-1.5 text-xs leading-relaxed">林地不是取餐点，而是骑手短暂喘口气的隐蔽角落。</p>
             </div>
           </div>
 
           <!-- Card 02 -->
-          <div role="button" tabindex="0" data-entry-idx="1" data-quick-role="security" class="entry-tile tilt-card p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[164px]">
-            <div class="flex items-start justify-between gap-3">
-              <span class="tile-icon">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              </span>
-              <span class="tile-meta font-mono-num text-[11px]">02 / CAMPUS</span>
+          <div role="button" tabindex="0" data-entry-idx="1" data-quick-role="security" class="entry-tile tilt-card p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[156px]">
+            <div class="flex items-center justify-between gap-3">
+              <span class="tile-meta font-mono-num text-xs">02</span>
+              <button type="button" data-entry-go="1" class="tile-arrow cursor-pointer" aria-label="体验保安视角推演">↗</button>
             </div>
             <div class="mt-4">
               <h3 class="font-editorial text-base font-bold">安全担责 × 封而不绝</h3>
-              <p class="tile-desc mt-1 text-xs leading-relaxed">怕撞人不敢放行，又堵不住刚需，陷入两难巡查。</p>
-            </div>
-            <div class="mt-4 flex items-center justify-between">
-              <span class="tile-foot text-[11px]">体验保安视角推演</span>
-              <button type="button" data-entry-go="1" class="tile-arrow cursor-pointer" aria-label="体验保安视角推演">↗</button>
+              <p class="tile-desc mt-1.5 text-xs leading-relaxed">怕撞人不敢放行，又堵不住刚需，陷入两难巡查。</p>
             </div>
           </div>
 
           <!-- Card 03 -->
-          <div role="button" tabindex="0" data-entry-idx="2" data-quick-map="softborder" class="entry-tile tilt-card p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[164px]">
-            <div class="flex items-start justify-between gap-3">
-              <span class="tile-icon">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-              </span>
-              <span class="tile-meta font-mono-num text-[11px]">03 / BORDER</span>
+          <div role="button" tabindex="0" data-entry-idx="2" data-quick-map="grayzone" class="entry-tile tilt-card p-5 sm:p-6 text-left cursor-pointer group flex flex-col justify-between min-h-[156px]">
+            <div class="flex items-center justify-between gap-3">
+              <span class="tile-meta font-mono-num text-xs">03</span>
+              <button type="button" data-entry-go="1" class="tile-arrow cursor-pointer" aria-label="查看调研灰区标注">↗</button>
             </div>
             <div class="mt-4">
-              <h3 class="font-editorial text-base font-bold">东侧交接 × 林心归静</h3>
-              <p class="tile-desc mt-1 text-xs leading-relaxed">东缘雨棚接住车流，校内平价接力，林地归还生态。</p>
-            </div>
-            <div class="mt-4 flex items-center justify-between">
-              <span class="tile-foot text-[11px]">展开软边界方案图</span>
-              <button type="button" data-entry-go="1" class="tile-arrow cursor-pointer" aria-label="展开软边界方案图">↗</button>
+              <h3 class="font-editorial text-base font-bold">灰区踏勘 × 现场标注</h3>
+              <p class="tile-desc mt-1.5 text-xs leading-relaxed">在实测底图上自由记录骑手停靠、交接与巡查点位。</p>
             </div>
           </div>
         </div>
@@ -235,11 +200,11 @@
 
         <div class="space-y-3">
           <div id="rhythmPresets" class="grid grid-cols-5 gap-1.5">
-            <button type="button" data-ridx="0" class="rhythm-pill px-2 py-1.5 rounded-full text-[11px] font-mono-num bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">08:00</button>
-            <button type="button" data-ridx="1" class="rhythm-pill px-2 py-1.5 rounded-full text-[11px] font-mono-num bg-[#111111] text-white font-semibold transition cursor-pointer">12:15</button>
-            <button type="button" data-ridx="2" class="rhythm-pill px-2 py-1.5 rounded-full text-[11px] font-mono-num bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">15:00</button>
-            <button type="button" data-ridx="3" class="rhythm-pill px-2 py-1.5 rounded-full text-[11px] font-mono-num bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">18:30</button>
-            <button type="button" data-ridx="4" class="rhythm-pill px-2 py-1.5 rounded-full text-[11px] font-mono-num bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">22:30</button>
+            <button type="button" data-ridx="0" class="rhythm-pill px-2 py-1.5 rounded-full text-xs font-mono-num bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">08:00</button>
+            <button type="button" data-ridx="1" class="rhythm-pill px-2 py-1.5 rounded-full text-xs font-mono-num bg-[#111111] text-white font-semibold transition cursor-pointer">12:15</button>
+            <button type="button" data-ridx="2" class="rhythm-pill px-2 py-1.5 rounded-full text-xs font-mono-num bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">15:00</button>
+            <button type="button" data-ridx="3" class="rhythm-pill px-2 py-1.5 rounded-full text-xs font-mono-num bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">18:30</button>
+            <button type="button" data-ridx="4" class="rhythm-pill px-2 py-1.5 rounded-full text-xs font-mono-num bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">22:30</button>
           </div>
           <input id="rhythmSlider" type="range" min="0" max="4" step="1" value="1" class="fm-slider w-full" aria-label="24 小时时间轴" />
         </div>
@@ -247,12 +212,12 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
           <div class="lg:col-span-7 rounded-2xl bg-[#f5f5f7] p-4 sm:p-5 flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between gap-2 text-[11px] font-mono-num">
+              <div class="flex items-center justify-between gap-2 text-xs font-mono-num">
                 <span id="rhythmTimeTag" class="px-2.5 py-0.5 rounded-full bg-[#111111] text-white">12:15 · 午高峰</span>
-                <span id="rhythmRoleTag" class="text-[#86868b]">隐蔽中转灰区</span>
+                <span id="rhythmRoleTag" class="text-[#6e6e73]">隐蔽中转灰区</span>
               </div>
               <h3 id="rhythmTitle" class="mt-3 font-editorial text-base font-bold text-[#111111]"></h3>
-              <p id="rhythmDesc" class="mt-1.5 text-xs sm:text-[13px] text-[#424245] leading-relaxed"></p>
+              <p id="rhythmDesc" class="mt-1.5 text-sm text-[#424245] leading-relaxed"></p>
             </div>
             <blockquote id="rhythmQuote" class="mt-3 pt-2.5 border-t border-black/[0.07] text-xs font-editorial italic text-[#111111]"></blockquote>
           </div>
@@ -272,37 +237,34 @@
                 <div class="h-1.5 rounded-full bg-white/15 overflow-hidden"><div id="rhythmBarShelter" class="meter-fill h-full rounded-full bg-white/60" style="width:72%"></div></div>
               </div>
             </div>
-            <div id="rhythmConcept" class="pt-2 border-t border-white/15 text-[11px] font-mono-num text-white/60"></div>
+            <div id="rhythmConcept" class="pt-2 border-t border-white/15 text-xs font-mono-num text-white/60"></div>
           </div>
         </div>
       </div>
 
       <!-- 4-Stage Plain-Language Logic Explorer -->
       <div class="glass-card rounded-2xl p-5 sm:p-7 space-y-4 reveal reveal-d2">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="font-editorial text-lg font-bold text-[#0f0f0f]">四步讲清这件事</h2>
-          <span class="text-xs text-[#71717a]">点选切换</span>
-        </div>
+        <h2 class="font-editorial text-lg font-bold text-[#111111]">四步讲清这件事</h2>
 
         <div class="relative h-0.5 bg-black/10 w-full">
-          <div id="stageHighlightBar" class="stage-bar absolute top-0 bottom-0 w-1/4 bg-[#0f0f0f]" style="left: 0%;"></div>
+          <div id="stageHighlightBar" class="stage-bar absolute top-0 bottom-0 w-1/4 bg-[#111111]" style="left: 0%;"></div>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2" id="stageTabs">
-          <button type="button" data-stage="0" class="stage-btn text-left p-3 rounded-xl border transition bg-[#0f0f0f] text-white border-[#0f0f0f] cursor-pointer">
-            <div class="font-mono-num text-[11px] opacity-65">01</div>
+          <button type="button" data-stage="0" class="stage-btn text-left p-3 rounded-xl border transition bg-[#111111] text-white border-[#111111] cursor-pointer">
+            <div class="font-mono-num text-xs opacity-65">01</div>
             <div class="text-sm font-semibold mt-0.5">看到真问题</div>
           </button>
-          <button type="button" data-stage="1" class="stage-btn text-left p-3 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#0f0f0f] cursor-pointer">
-            <div class="font-mono-num text-[11px] text-[#71717a]">02</div>
+          <button type="button" data-stage="1" class="stage-btn text-left p-3 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#111111] cursor-pointer">
+            <div class="font-mono-num text-xs text-[#6e6e73]">02</div>
             <div class="text-sm font-semibold mt-0.5">三方各难在哪</div>
           </button>
-          <button type="button" data-stage="2" class="stage-btn text-left p-3 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#0f0f0f] cursor-pointer">
-            <div class="font-mono-num text-[11px] text-[#71717a]">03</div>
+          <button type="button" data-stage="2" class="stage-btn text-left p-3 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#111111] cursor-pointer">
+            <div class="font-mono-num text-xs text-[#6e6e73]">03</div>
             <div class="text-sm font-semibold mt-0.5">空间怎么试</div>
           </button>
-          <button type="button" data-stage="3" class="stage-btn text-left p-3 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#0f0f0f] cursor-pointer">
-            <div class="font-mono-num text-[11px] text-[#71717a]">04</div>
+          <button type="button" data-stage="3" class="stage-btn text-left p-3 rounded-xl border border-black/10 hover:border-black/30 transition bg-white/60 text-[#111111] cursor-pointer">
+            <div class="font-mono-num text-xs text-[#6e6e73]">04</div>
             <div class="text-sm font-semibold mt-0.5">行不行得通</div>
           </button>
         </div>
@@ -312,10 +274,7 @@
 
       <!-- Guided Next-Step Continuation -->
       <button type="button" data-jump="fieldlog" class="w-full glass-card glass-hover p-5 flex items-center justify-between gap-4 text-left cursor-pointer group">
-        <div>
-          <div class="font-mono-num text-[11px] text-[#86868b]">NEXT · 02</div>
-          <div class="font-editorial text-base font-bold text-[#111111] mt-0.5">进入校园自由地图与田野手记</div>
-        </div>
+        <div class="font-editorial text-base font-bold text-[#111111]">进入调研地图与田野手记</div>
         <span class="arrow-circle bg-[#111111] text-white shrink-0">→</span>
       </button>
     </section>
@@ -323,10 +282,7 @@
     <!-- ==================== VIEW 2: ARCHIVE (28 VERIFIED SOURCES) ==================== -->
     <section id="view-archive" class="hidden space-y-5 reveal">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-        <div>
-          <div class="font-mono-num text-[11px] text-[#86868b] uppercase tracking-widest">ARCHIVE / 28 VERIFIED LINKS</div>
-          <h2 class="font-editorial text-2xl font-bold text-[#111111] mt-0.5">论文与媒体资料库</h2>
-        </div>
+        <h2 class="font-editorial text-2xl font-bold text-[#111111]">论文与媒体资料库</h2>
         <button id="copySavedCitationsBtn" type="button" class="mag-btn px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800 self-start md:self-auto cursor-pointer">
           复制收藏引文 (<span id="savedCountBadge">3</span>)
         </button>
@@ -334,28 +290,19 @@
 
       <!-- Monochrome 3-Card Quick Start -->
       <div class="glass-dark p-5 text-white">
-        <div class="font-mono-num text-[11px] text-neutral-400 uppercase tracking-widest mb-3">3 篇必读 · 30 秒看懂背景</div>
+        <div class="text-xs text-neutral-400 mb-3">精选必读</div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <a href="https://m.bjnews.com.cn/detail/1725589361168567.html" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-3.5 transition flex flex-col justify-between group">
-            <div>
-              <div class="font-mono-num text-[11px] text-neutral-400">01 · 为什么总起冲突</div>
-              <div class="font-editorial font-bold text-sm mt-1">孙萍《过渡劳动》专访</div>
-            </div>
-            <div class="mt-2.5 text-xs text-neutral-300 group-hover:translate-x-1 transition-transform">打开原文 ↗</div>
+          <a href="https://m.bjnews.com.cn/detail/1725589361168567.html" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-4 transition flex flex-col justify-between group">
+            <div class="font-editorial font-bold text-sm">孙萍《过渡劳动》专访</div>
+            <div class="mt-2.5 text-xs text-neutral-400 group-hover:text-white transition">打开原文 ↗</div>
           </a>
-          <a href="https://m.dzplus.dzng.com/share/general/0/NEWS1634824RNRXVYLLAMBBV" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-3.5 transition flex flex-col justify-between group">
-            <div>
-              <div class="font-mono-num text-[11px] text-neutral-400">02 · 别人怎么试的</div>
-              <div class="font-editorial font-bold text-sm mt-1">北大 287 格双面取餐柜</div>
-            </div>
-            <div class="mt-2.5 text-xs text-neutral-300 group-hover:translate-x-1 transition-transform">打开原文 ↗</div>
+          <a href="https://m.dzplus.dzng.com/share/general/0/NEWS1634824RNRXVYLLAMBBV" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-4 transition flex flex-col justify-between group">
+            <div class="font-editorial font-bold text-sm">北大 287 格双面取餐柜</div>
+            <div class="mt-2.5 text-xs text-neutral-400 group-hover:text-white transition">打开原文 ↗</div>
           </a>
-          <a href="https://news.ifeng.com/c/8wHTDAExUMR" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-3.5 transition flex flex-col justify-between group">
-            <div>
-              <div class="font-mono-num text-[11px] text-neutral-400">03 · 什么做法会翻车</div>
-              <div class="font-editorial font-bold text-sm mt-1">高校专营驿站涨价争议</div>
-            </div>
-            <div class="mt-2.5 text-xs text-neutral-300 group-hover:translate-x-1 transition-transform">打开原文 ↗</div>
+          <a href="https://news.ifeng.com/c/8wHTDAExUMR" target="_blank" rel="noopener noreferrer" class="rounded-2xl bg-white/5 hover:bg-white/12 border border-white/10 p-4 transition flex flex-col justify-between group">
+            <div class="font-editorial font-bold text-sm">高校专营驿站涨价争议</div>
+            <div class="mt-2.5 text-xs text-neutral-400 group-hover:text-white transition">打开原文 ↗</div>
           </a>
         </div>
       </div>
@@ -363,7 +310,7 @@
       <!-- Search & Filters -->
       <div class="glass-card p-4 space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="archiveSearchInput" type="search" placeholder="搜关键词：孙萍、双面柜、围墙、无人车、垄断、海绵..." class="flex-1 px-4 py-2 rounded-full bg-[#f5f5f7] border border-transparent text-sm text-[#111111] placeholder:text-[#86868b] focus:bg-white focus:border-black/20 focus:outline-none transition">
+          <input id="archiveSearchInput" type="search" placeholder="搜索关键词..." class="flex-1 px-4 py-2 rounded-full bg-[#f5f5f7] border border-transparent text-sm text-[#111111] placeholder:text-[#6e6e73] focus:bg-white focus:border-black/20 focus:outline-none transition">
           <div class="flex items-center gap-1.5 flex-wrap" id="archiveTypeFilters">
             <button type="button" data-type="all" class="atype-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white cursor-pointer">全部 (28)</button>
             <button type="button" data-type="paper" class="atype-btn px-3.5 py-2 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">论文 (13)</button>
@@ -373,16 +320,15 @@
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-black/[0.06]">
           <div class="flex items-center gap-1.5 flex-wrap" id="archiveStageFilters">
-            <span class="text-xs text-[#86868b] mr-1">阶段</span>
-            <button type="button" data-astage="all" class="astage-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#111111] text-white cursor-pointer">全部</button>
+            <button type="button" data-astage="all" class="astage-btn px-3 py-1 rounded-full text-xs font-semibold bg-[#111111] text-white cursor-pointer">全部阶段</button>
             <button type="button" data-astage="发现问题" class="astage-btn px-3 py-1 rounded-full text-xs text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed] cursor-pointer">01 真问题</button>
             <button type="button" data-astage="分析问题" class="astage-btn px-3 py-1 rounded-full text-xs text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed] cursor-pointer">02 各方难点</button>
             <button type="button" data-astage="尝试解决" class="astage-btn px-3 py-1 rounded-full text-xs text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed] cursor-pointer">03 怎么试</button>
             <button type="button" data-astage="可行性反思" class="astage-btn px-3 py-1 rounded-full text-xs text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed] cursor-pointer">04 行不行</button>
           </div>
           <div class="flex items-center gap-2 text-xs">
-            <span id="archiveResultCount" class="font-mono-num text-[#86868b]">28 / 28 篇</span>
-            <button id="archiveResetBtn" type="button" class="hidden px-2.5 py-1 rounded-full bg-[#f2f2f5] hover:bg-[#111111] hover:text-white text-[11px] font-medium text-[#111111] transition cursor-pointer">清除筛选</button>
+            <span id="archiveResultCount" class="font-mono-num text-[#6e6e73]">28 / 28 篇</span>
+            <button id="archiveResetBtn" type="button" class="hidden px-2.5 py-1 rounded-full bg-[#f2f2f5] hover:bg-[#111111] hover:text-white text-xs font-medium text-[#111111] transition cursor-pointer">清除筛选</button>
           </div>
         </div>
       </div>
@@ -391,50 +337,46 @@
 
       <!-- Guided Next-Step Continuation -->
       <button type="button" data-jump="interactive" class="w-full glass-card glass-hover p-5 flex items-center justify-between gap-4 text-left cursor-pointer group">
-        <div>
-          <div class="font-mono-num text-[11px] text-[#86868b]">NEXT · 04</div>
-          <div class="font-editorial text-base font-bold text-[#111111] mt-0.5">进入 1 分钟三方博弈推演与策略沙盘</div>
-        </div>
+        <div class="font-editorial text-base font-bold text-[#111111]">进入 1 分钟三方博弈推演与策略沙盘</div>
         <span class="arrow-circle bg-[#111111] text-white shrink-0">→</span>
       </button>
     </section>
 
-    <!-- ==================== VIEW 3: FIELD LOG & FREE MAPPING ==================== -->
+    <!-- ==================== VIEW 3: FIELD LOG & FREE SOCIAL-RESEARCH MAPPING ==================== -->
     <section id="view-fieldlog" class="hidden space-y-5 reveal">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-        <h2 class="font-editorial text-2xl font-bold text-[#0f0f0f]">校园地图与田野手记</h2>
-        <div class="flex items-center gap-2">
-          <button id="toggleLogFormBtn" type="button" class="mag-btn px-3.5 py-2 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">+ 记观察</button>
-          <button id="exportLogsMdBtn" type="button" class="px-3.5 py-2 rounded-lg bg-white/80 border border-black/15 text-xs font-medium text-[#0f0f0f] hover:border-black/40 transition cursor-pointer">导出 MD</button>
-        </div>
+        <h2 class="font-editorial text-2xl font-bold text-[#111111]">调研地图与田野手记</h2>
+        <button id="toggleLogFormBtn" type="button" class="mag-btn px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800 self-start md:self-auto cursor-pointer">+ 新增田野手记</button>
       </div>
 
-      <!-- ==================== CLEAN, HIGH-FREEDOM CAMPUS MAPPING ==================== -->
+      <!-- ==================== CLEAN, FREE SOCIAL-RESEARCH MAPPING TOOL ==================== -->
       <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-3">
-        <!-- Single Clean Top Bar: 4 Layers + 3 Basemaps -->
+        <!-- Single Minimal Top Bar: 3 Research Lenses + Free Annotate Toggle + 2-Way Basemap -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="地图图层">
-            <button type="button" data-fmlayer="grayzone" class="fm-layer-btn px-3 py-1.5 rounded-full text-xs font-medium bg-[#0f0f0f] text-white transition cursor-pointer">01 现状灰区</button>
-            <button type="button" data-fmlayer="flows" class="fm-layer-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 border border-black/15 text-[#0f0f0f] hover:bg-white transition cursor-pointer">02 三方动线</button>
-            <button type="button" data-fmlayer="softborder" class="fm-layer-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 border border-black/15 text-[#0f0f0f] hover:bg-white transition cursor-pointer">03 软边界试行</button>
-            <button type="button" data-fmlayer="fieldpin" class="fm-layer-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 border border-black/15 text-[#0f0f0f] hover:bg-white transition cursor-pointer">04 现场标点</button>
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="调研图层">
+            <button type="button" data-fmlayer="grayzone" class="fm-layer-btn pressable px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#111111] text-white transition cursor-pointer">现状灰区</button>
+            <button type="button" data-fmlayer="flows" class="fm-layer-btn pressable px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">三方动线</button>
+            <button type="button" data-fmlayer="fieldpin" class="fm-layer-btn pressable px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">
+              我的标注 <span id="fmMyPinsBadge" class="font-mono-num opacity-70 ml-0.5">1</span>
+            </button>
+            <button id="fmDropModeBtn" type="button" class="pressable px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#111111] text-[#111111] bg-white hover:bg-[#111111] hover:text-white transition cursor-pointer">
+              + 自由标注
+            </button>
           </div>
 
-          <div class="inline-flex items-center rounded-lg bg-black/5 p-0.5 self-start md:self-auto" aria-label="底图切换">
-            <button type="button" data-fmbasemap="paper" class="fm-basemap-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[#0f0f0f] text-white transition cursor-pointer">纸图</button>
-            <button type="button" data-fmbasemap="sat" class="fm-basemap-btn px-2.5 py-1 rounded-md text-xs font-medium text-[#525252] hover:text-[#0f0f0f] transition cursor-pointer">卫星</button>
-            <button type="button" data-fmbasemap="leaflet" class="fm-basemap-btn px-2.5 py-1 rounded-md text-xs font-medium text-[#525252] hover:text-[#0f0f0f] transition cursor-pointer">全校实景</button>
+          <div class="inline-flex items-center rounded-full bg-[#f2f2f5] p-0.5 self-start md:self-auto" aria-label="底图切换">
+            <button type="button" data-fmbasemap="paper" class="fm-basemap-btn px-3 py-1 rounded-full text-xs font-medium bg-[#111111] text-white transition cursor-pointer">校园底图</button>
+            <button type="button" data-fmbasemap="leaflet" class="fm-basemap-btn px-3 py-1 rounded-full text-xs font-medium text-[#6e6e73] hover:text-[#111111] transition cursor-pointer">全校实景</button>
           </div>
         </div>
 
-        <!-- Full-Width Free Pan/Zoom Interactive Map Stage -->
+        <!-- Full-Width Free Pan/Zoom Interactive Map Stage (Origami plays automatically as opening animation) -->
         <div id="fm-stage-wrap" class="relative">
           <div id="fm-canvas-shell">
-            <!-- Top-Left Minimal Status & Live Coordinates Pill -->
-            <div class="fm-hud absolute top-3 left-3 z-30 rounded-full px-3 py-1 text-[11px] font-mono-num text-[#3f3f46] flex items-center gap-2 pointer-events-none max-w-[60%] sm:max-w-none">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#0f0f0f] breathe-dot shrink-0"></span>
-              <span id="fmStageStatus" class="truncate">拖拽平移 · 滚轮缩放</span>
-              <span id="fmCursorCoord" class="hidden md:inline text-[#71717a] border-l border-black/15 pl-2">24.3724°N, 118.0440°E</span>
+            <!-- Top-Left Minimal Coordinates / Pin-Mode Indicator -->
+            <div class="fm-hud absolute top-3 left-3 z-30 rounded-full px-3 py-1 text-[11px] font-mono-num text-[#424245] flex items-center gap-2 pointer-events-none">
+              <span id="fmModeDot" class="w-1.5 h-1.5 rounded-full bg-[#111111] shrink-0"></span>
+              <span id="fmCursorCoord">24.3724°N, 118.0440°E</span>
             </div>
 
             <!-- Pan & Zoom Transformable Inner Layer -->
@@ -449,10 +391,7 @@
                         <div class="fm-dither" id="fm-dither-0"></div>
                         <div class="fm-shade" id="fm-shade-0"></div>
                       </div>
-                      <div class="fm-face fm-face-back light-back p-4 flex flex-col justify-between">
-                        <div class="text-[10px] font-mono-num text-black/50">DIGITAL OASIS · BACK</div>
-                        <div class="text-xs text-black/60 leading-relaxed">厦门大学漳州校区<br/>主楼群 5 号楼北侧林地</div>
-                      </div>
+                      <div class="fm-face fm-face-back light-back"></div>
 
                       <div id="fm-panel-1" class="fm-panel nested">
                         <div class="fm-face fm-face-front">
@@ -462,20 +401,7 @@
                           <div class="fm-dither" id="fm-dither-1"></div>
                           <div class="fm-shade" id="fm-shade-1"></div>
                         </div>
-                        <div class="fm-face fm-face-back p-4 flex flex-col justify-between">
-                          <div>
-                            <div class="flex items-center justify-between border-b border-white/20 pb-2">
-                              <span class="text-[10px] font-mono-num text-white/60">NO.01 MAP</span>
-                              <span class="text-[10px] font-mono-num text-white/60">1:3000</span>
-                            </div>
-                            <div class="mt-3 text-base font-bold tracking-tight leading-snug text-white">数字园<br/>校园边界<br/>活点折页</div>
-                            <div class="mt-1.5 text-[11px] text-white/65 leading-relaxed">主楼群 5 号楼北侧<br/>2 公顷林地实测底图</div>
-                          </div>
-                          <div class="pt-2 border-t border-white/15">
-                            <div class="text-[10px] font-mono-num text-white/50">24.37°N · 118.04°E</div>
-                            <div class="mt-1 text-xs font-medium text-white">点击展开地图 →</div>
-                          </div>
-                        </div>
+                        <div class="fm-face fm-face-back"></div>
 
                         <div id="fm-panel-2" class="fm-panel nested">
                           <div class="fm-face fm-face-front">
@@ -485,10 +411,7 @@
                             <div class="fm-dither" id="fm-dither-2"></div>
                             <div class="fm-shade" id="fm-shade-2"></div>
                           </div>
-                          <div class="fm-face fm-face-back light-back p-4 flex flex-col justify-between">
-                            <div class="text-[10px] font-mono-num text-black/45">SHEET 03/04</div>
-                            <div class="text-[11px] text-black/55">LSA23007 柳志锟</div>
-                          </div>
+                          <div class="fm-face fm-face-back light-back"></div>
 
                           <div id="fm-panel-3" class="fm-panel nested">
                             <div class="fm-face fm-face-front">
@@ -498,10 +421,7 @@
                               <div class="fm-dither" id="fm-dither-3"></div>
                               <div class="fm-shade" id="fm-shade-3"></div>
                             </div>
-                            <div class="fm-face fm-face-back light-back p-4 flex flex-col justify-between">
-                              <div class="text-[10px] font-mono-num text-black/45">SHEET 04/04</div>
-                              <div class="text-[11px] text-black/55">厦门大学嘉庚学院</div>
-                            </div>
+                            <div class="fm-face fm-face-back light-back"></div>
                           </div>
                         </div>
                       </div>
@@ -511,19 +431,12 @@
                       <canvas id="fm-motion-canvas"></canvas>
                       <div id="fm-pins-layer"></div>
                     </div>
-
-                    <div id="fm-pocket-trigger" title="点击展开活点地图">
-                      <div class="px-4 py-2 rounded-full bg-black/85 text-white text-xs font-medium shadow-lg border border-white/25 backdrop-blur">点一下展开活点地图</div>
-                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Cartographic Layer Legend + Dynamic Scale Bar (Mapbox / Architectural GIS Style) -->
-            <div class="hidden sm:flex items-center gap-2 absolute bottom-14 left-3 z-25 pointer-events-none">
-              <div id="fmLegendPill" class="fm-hud rounded-full px-3 py-1 text-[10px] font-mono-num text-[#424245] flex items-center gap-2.5"></div>
-            </div>
+            <!-- Minimal Cartographic Scale Bar -->
             <div id="fmScaleHud" class="hidden sm:flex items-center gap-2 absolute bottom-14 right-3 z-25 fm-hud rounded-full px-2.5 py-1 text-[10px] font-mono-num text-[#424245] pointer-events-none">
               <span class="inline-flex items-center gap-0.5 font-semibold text-[#111111]">N<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L19 21L12 17L5 21L12 2Z"/></svg></span>
               <span class="w-px h-3 bg-black/15"></span>
@@ -533,69 +446,88 @@
               </div>
             </div>
 
-            <!-- Bottom-Left Minimal Floating Tool Dock -->
-            <div class="fm-hud absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 z-30 rounded-full px-1 sm:px-1.5 py-1 flex items-center gap-0.5 sm:gap-1">
-              <button id="fmFoldToggleBtn" type="button" class="pressable px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#111111] hover:bg-black/8 transition cursor-pointer" title="3D折纸收折/展开">折纸</button>
-              <div class="hidden sm:flex items-center gap-1.5 px-1 border-l border-black/10">
-                <input id="fmFoldRange" type="range" min="0" max="100" value="100" class="fm-slider w-16" aria-label="折纸进度" />
-                <span id="fmFoldPct" class="text-[10px] font-mono-num w-7 text-[#525252]">100%</span>
-              </div>
-              <button id="fmCleanViewBtn" type="button" class="pressable px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#111111] hover:bg-black/8 transition cursor-pointer">纯净</button>
-              <button id="fmMotionToggleBtn" type="button" class="pressable px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium text-[#111111] hover:bg-black/8 transition cursor-pointer">动线</button>
-              <button id="fmTiltToggleBtn" type="button" class="pressable hidden sm:inline-flex px-2.5 py-1 rounded-full text-[11px] font-medium text-[#111111] hover:bg-black/8 transition cursor-pointer">3D斜视</button>
-              <button id="fmFullscreenBtn" type="button" class="pressable px-2 sm:px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#111111] text-white hover:bg-neutral-800 transition cursor-pointer">全屏</button>
+            <!-- Bottom-Left Minimal Controls (Motion + Fullscreen only) -->
+            <div class="fm-hud absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 z-30 rounded-full px-1.5 py-1 flex items-center gap-1">
+              <button id="fmMotionToggleBtn" type="button" class="pressable px-2.5 py-1 rounded-full text-xs font-medium text-[#111111] hover:bg-black/8 transition cursor-pointer">动线</button>
+              <button id="fmFullscreenBtn" type="button" class="pressable px-2.5 py-1 rounded-full text-xs font-medium bg-[#111111] text-white hover:bg-neutral-800 transition cursor-pointer">全屏</button>
             </div>
 
-            <!-- Bottom-Right Free Zoom Controls (Vertical on Mobile -> Zero Overlap) -->
+            <!-- Bottom-Right Free Zoom Controls -->
             <div class="fm-hud absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 z-30 rounded-full p-1 flex flex-col sm:flex-row items-center gap-0.5">
               <button id="fmZoomInBtn" type="button" class="pressable w-7 h-7 rounded-full text-sm font-bold text-[#111111] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-3" title="放大 (+)">+</button>
-              <button id="fmZoomResetBtn" type="button" class="pressable px-1.5 sm:px-2 h-6 sm:h-7 rounded-full text-[10px] sm:text-[11px] font-mono-num text-[#424245] hover:bg-black/8 cursor-pointer sm:order-2" title="重置视野 (0)">100%</button>
+              <button id="fmZoomResetBtn" type="button" class="pressable px-1.5 sm:px-2 h-6 sm:h-7 rounded-full text-[11px] font-mono-num text-[#424245] hover:bg-black/8 cursor-pointer sm:order-2" title="重置视野 (0)">100%</button>
               <button id="fmZoomOutBtn" type="button" class="pressable w-7 h-7 rounded-full text-sm font-bold text-[#111111] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-1" title="缩小 (−)">−</button>
             </div>
           </div>
 
-          <!-- Floating Collapsible Detail Card (Top-Right on Desktop, Docked Below Map on Mobile) -->
-          <div id="fmFloatingCard" class="fm-floating-card fm-hud rounded-xl p-3.5">
+          <!-- Clean Floating Inspector & Free Annotation Panel -->
+          <div id="fmFloatingCard" class="fm-floating-card fm-hud rounded-2xl p-4">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span id="fmInspBadge" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-[#0f0f0f] text-white shrink-0">现状灰区 · 01</span>
-                <span id="fmInspCoord" class="text-[10px] font-mono-num text-[#71717a] truncate hidden sm:inline">24.3723°N, 118.0451°E</span>
+                <span id="fmInspBadge" class="text-[11px] font-mono-num px-2.5 py-0.5 rounded-full bg-[#111111] text-white shrink-0">现状灰区 · 01</span>
+                <span id="fmInspCoord" class="text-[10px] font-mono-num text-[#6e6e73] truncate hidden sm:inline">24.3723°N, 118.0451°E</span>
               </div>
-              <button id="fmCardCollapseBtn" type="button" class="w-6 h-6 rounded-md border border-black/10 bg-white/80 text-xs font-bold text-[#3f3f46] hover:text-[#0f0f0f] hover:border-black/30 flex items-center justify-center shrink-0 cursor-pointer" title="收起或展开详情卡片">−</button>
+              <button id="fmCardCollapseBtn" type="button" class="w-6 h-6 rounded-full bg-[#f2f2f5] text-xs font-bold text-[#424245] hover:text-[#111111] flex items-center justify-center shrink-0 cursor-pointer" title="收起或展开">−</button>
             </div>
 
-            <div id="fmCardBody" class="mt-2 space-y-2.5">
+            <div id="fmCardBody" class="mt-2.5 space-y-2.5">
               <!-- Standard Point Inspector -->
               <div id="fmStdListWrap">
-                <h4 id="fmInspTitle" class="text-sm sm:text-[15px] font-bold text-[#0f0f0f]">东侧隐蔽转运边</h4>
-                <p id="fmInspSummary" class="text-xs text-[#3f3f46] mt-1 leading-relaxed"></p>
-                <div id="fmInspMeta" class="mt-2 pt-2 border-t border-black/10 space-y-1 text-[11px] text-[#71717a]"></div>
-                <div class="mt-2.5 flex items-center justify-between gap-2">
-                  <button id="fmPrevPinBtn" type="button" class="px-2.5 py-1 rounded-lg border border-black/15 bg-white text-[11px] text-[#0f0f0f] hover:border-black/40 cursor-pointer">← 上一点</button>
-                  <span id="fmListCount" class="text-[10px] font-mono-num text-[#71717a]">1 / 6</span>
-                  <button id="fmNextPinBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#0f0f0f] text-white text-[11px] hover:bg-neutral-800 cursor-pointer">下一站 →</button>
+                <h4 id="fmInspTitle" class="text-sm sm:text-[15px] font-bold text-[#111111]">东侧隐蔽转运边</h4>
+                <p id="fmInspSummary" class="text-xs text-[#424245] mt-1 leading-relaxed"></p>
+                <div id="fmInspMeta" class="mt-2 pt-2 border-t border-black/[0.08] space-y-1 text-xs text-[#6e6e73]"></div>
+                <div class="mt-3 flex items-center justify-between gap-2">
+                  <button id="fmPrevPinBtn" type="button" class="pressable px-3 py-1 rounded-full bg-[#f2f2f5] text-xs text-[#111111] hover:bg-[#e5e5ea] cursor-pointer">←</button>
+                  <span id="fmListCount" class="text-xs font-mono-num text-[#6e6e73]">1 / 6</span>
+                  <button id="fmNextPinBtn" type="button" class="pressable px-3 py-1 rounded-full bg-[#111111] text-white text-xs hover:bg-neutral-800 cursor-pointer">→</button>
                 </div>
               </div>
 
-              <!-- Field Pin Dropper (Visible in Layer 04) -->
-              <div id="fmFieldPinPanel" class="hidden space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-[#0f0f0f]">点击地图任意位置标点</span>
-                  <button id="fmExportPinsBtn" type="button" class="text-[11px] underline text-[#525252] hover:text-[#0f0f0f] cursor-pointer">复制 JSON</button>
+              <!-- Free Social-Research Annotation Composer -->
+              <div id="fmFieldPinPanel" class="hidden space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="fmAnnotModeTitle" class="text-xs font-bold text-[#111111]">点击地图任意处自由落点</span>
+                  <button id="fmExportPinsBtn" type="button" class="text-xs text-[#6e6e73] hover:text-[#111111] underline underline-offset-2 cursor-pointer">导出标注</button>
                 </div>
-                <div class="text-[11px] font-mono-num bg-black/5 rounded-lg px-2.5 py-1 flex justify-between">
-                  <span>坐标</span><span id="fmDraftCoord">请先点击地图</span>
+
+                <div class="text-[11px] font-mono-num bg-[#f2f2f5] rounded-xl px-3 py-1.5 flex justify-between items-center">
+                  <span class="text-[#6e6e73]">落点坐标</span>
+                  <span id="fmDraftCoord" class="text-[#111111] font-medium">请在地图上点选</span>
                 </div>
-                <select id="fmPinCatInput" class="w-full text-xs rounded-lg border border-black/15 bg-white px-2.5 py-1.5 outline-none focus:border-[#0f0f0f]">
-                  <option value="骑手歇脚/转运">骑手歇脚 / 转运点</option>
-                  <option value="保安劝离点">保安巡逻 / 劝离点</option>
-                  <option value="学生取餐痛点">学生绕路 / 取餐痛点</option>
-                  <option value="生态/积水观察">林地生态 / 积水观察</option>
-                </select>
-                <textarea id="fmPinNoteInput" rows="2" placeholder="写一句现场观察..." class="w-full text-xs rounded-lg border border-black/15 bg-white px-2.5 py-1.5 outline-none focus:border-[#0f0f0f] resize-none"></textarea>
-                <button id="fmSavePinBtn" type="button" class="w-full py-1.5 rounded-lg bg-[#0f0f0f] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">保存现场标点</button>
-                <div class="pt-1.5 border-t border-black/10">
-                  <div class="flex justify-between text-[11px] text-[#71717a] mb-1"><span>已标现场点</span><span id="fmUserPinCount" class="font-mono-num">1 条</span></div>
+
+                <!-- 4 Monochrome Sociological Marker Symbols -->
+                <div id="fmSymbolPicker" class="grid grid-cols-4 gap-1">
+                  <button type="button" data-sym="●" class="fm-sym-btn py-1 rounded-lg text-[11px] font-medium bg-[#111111] text-white cursor-pointer">● 观察</button>
+                  <button type="button" data-sym="◆" class="fm-sym-btn py-1 rounded-lg text-[11px] font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e5e5ea] cursor-pointer">◆ 冲突</button>
+                  <button type="button" data-sym="▲" class="fm-sym-btn py-1 rounded-lg text-[11px] font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e5e5ea] cursor-pointer">▲ 停留</button>
+                  <button type="button" data-sym="★" class="fm-sym-btn py-1 rounded-lg text-[11px] font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e5e5ea] cursor-pointer">★ 访谈</button>
+                </div>
+
+                <!-- Quick Preset Chips + Free Custom Label -->
+                <div id="fmQuickTags" class="flex flex-wrap gap-1">
+                  <button type="button" data-qtag="骑手歇脚" class="px-2 py-0.5 rounded-full bg-[#f2f2f5] hover:bg-[#111111] hover:text-white text-[11px] text-[#424245] transition cursor-pointer">骑手歇脚</button>
+                  <button type="button" data-qtag="围墙交接" class="px-2 py-0.5 rounded-full bg-[#f2f2f5] hover:bg-[#111111] hover:text-white text-[11px] text-[#424245] transition cursor-pointer">围墙交接</button>
+                  <button type="button" data-qtag="保安劝离" class="px-2 py-0.5 rounded-full bg-[#f2f2f5] hover:bg-[#111111] hover:text-white text-[11px] text-[#424245] transition cursor-pointer">保安劝离</button>
+                  <button type="button" data-qtag="学生取餐" class="px-2 py-0.5 rounded-full bg-[#f2f2f5] hover:bg-[#111111] hover:text-white text-[11px] text-[#424245] transition cursor-pointer">学生取餐</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                  <input id="fmPinLabelInput" type="text" placeholder="自定义标签..." class="col-span-2 text-xs rounded-xl border border-black/12 bg-white px-2.5 py-1.5 outline-none focus:border-[#111111]" />
+                  <input id="fmPinTimeInput" type="text" placeholder="12:15" class="text-xs font-mono-num rounded-xl border border-black/12 bg-white px-2 py-1.5 outline-none focus:border-[#111111]" />
+                </div>
+
+                <textarea id="fmPinNoteInput" rows="2" placeholder="记录现场行为、对话或空间细节..." class="w-full text-xs rounded-xl border border-black/12 bg-white px-2.5 py-1.5 outline-none focus:border-[#111111] resize-none"></textarea>
+
+                <div class="flex items-center gap-1.5">
+                  <button id="fmSavePinBtn" type="button" class="pressable flex-1 py-2 rounded-full bg-[#111111] text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer">保存标注</button>
+                  <button id="fmCancelEditBtn" type="button" class="hidden pressable px-3 py-2 rounded-full bg-[#f2f2f5] text-[#424245] text-xs cursor-pointer">取消</button>
+                </div>
+
+                <div class="pt-2 border-t border-black/[0.08]">
+                  <div class="flex justify-between text-[11px] text-[#6e6e73] mb-1.5">
+                    <span>我的调研标注</span>
+                    <span id="fmUserPinCount" class="font-mono-num">1 条</span>
+                  </div>
                   <div id="fmUserPinList" class="space-y-1 max-h-28 overflow-y-auto"></div>
                 </div>
               </div>
@@ -611,10 +543,10 @@
         <!-- Real Full-Campus Esri Satellite Map (Leaflet) -->
         <div id="fm-leaflet-wrap">
           <div class="px-3.5 py-2 bg-white/90 border-b border-black/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="font-medium text-[#0f0f0f]">实景卫星底图</span>
+            <span class="font-medium text-[#111111]">全校实景卫星</span>
             <div class="flex items-center gap-2">
-              <button id="fmSatColorToggleBtn" type="button" class="px-2.5 py-1 rounded-md border border-black/15 bg-white text-[11px] font-medium text-[#0f0f0f] hover:border-black/40 cursor-pointer">彩色实景</button>
-              <button id="fmBackToFoldBtn" type="button" class="px-2.5 py-1 rounded-md bg-[#0f0f0f] text-white text-[11px] font-medium hover:bg-neutral-800 cursor-pointer">返回纸图</button>
+              <button id="fmSatColorToggleBtn" type="button" class="px-3 py-1 rounded-full border border-black/15 bg-white text-xs font-medium text-[#111111] hover:border-black/40 cursor-pointer">彩色实景</button>
+              <button id="fmBackToFoldBtn" type="button" class="px-3 py-1 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">返回校园底图</button>
             </div>
           </div>
           <div id="fm-leaflet-map" class="sat-mono"></div>
@@ -624,10 +556,10 @@
       <!-- ==================== SOCIOLOGICAL ETHNOGRAPHIC FIELDWORK JOURNAL ==================== -->
       <div class="pt-2 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h3 class="font-editorial text-xl font-bold text-[#0f0f0f]">田野观察手记</h3>
+          <h3 class="font-editorial text-xl font-bold text-[#111111]">田野观察手记</h3>
           <div class="flex items-center gap-1.5">
-            <button id="exportLogsJsonBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/80 border border-black/15 text-xs font-medium text-[#0f0f0f] hover:border-black/40 transition cursor-pointer">备份 JSON</button>
-            <button id="importLogsJsonBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/80 border border-black/15 text-xs font-medium text-[#0f0f0f] hover:border-black/40 transition cursor-pointer">导入备份</button>
+            <button id="exportLogsMdBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-white border border-black/12 text-xs font-medium text-[#111111] hover:border-black/35 transition cursor-pointer">导出手记</button>
+            <button id="importLogsJsonBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-[#f2f2f5] text-xs font-medium text-[#424245] hover:bg-[#e5e5ea] transition cursor-pointer">导入备份</button>
             <input id="importLogsJsonInput" type="file" accept="application/json,.json" class="hidden" />
           </div>
         </div>
