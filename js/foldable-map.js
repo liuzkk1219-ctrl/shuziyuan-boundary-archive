@@ -585,10 +585,29 @@
     });
 
     function endPointer(e) {
+      const wasDraggingSingle = activePointers.size === 1 && cam.dragging;
       activePointers.delete(e.pointerId);
       if (activePointers.size === 0) {
         cam.dragging = false;
         canvasShell.classList.remove("is-dragging");
+        if (wasDraggingSingle && !cam.moved && (fm.layer === "fieldpin" || fm.dropMode) && fm.foldProgress >= 0.96) {
+          const r = overlay.getBoundingClientRect();
+          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+            const px = Number((clamp01((e.clientX - r.left) / r.width) * 100).toFixed(1));
+            const py = Number((clamp01((e.clientY - r.top) / r.height) * 100).toFixed(1));
+            fm.draftPoint = { x: px, y: py };
+            document.getElementById("fmDraftCoord").textContent = fmtCoord.apply(null, pctToLatLng(px, py));
+            const tInput = document.getElementById("fmPinTimeInput");
+            if (tInput && !tInput.value) tInput.value = nowHM();
+            if (floatingCard && floatingCard.classList.contains("collapsed")) {
+              floatingCard.classList.remove("collapsed");
+              cardBody.classList.remove("hidden");
+              cardCollapseBtn.textContent = "−";
+            }
+            renderPins();
+          }
+        }
+        cam.moved = false;
       }
     }
     canvasShell.addEventListener("pointerup", endPointer);
@@ -739,25 +758,6 @@
       const r = overlay.getBoundingClientRect();
       const [lat, lon] = pctToLatLng(clamp01((e.clientX - r.left) / r.width) * 100, clamp01((e.clientY - r.top) / r.height) * 100);
       if (coordEl) coordEl.textContent = fmtCoord(lat, lon);
-    });
-
-    overlay.addEventListener("click", (e) => {
-      if (cam.moved) { cam.moved = false; return; }
-      if (!(fm.layer === "fieldpin" || fm.dropMode) || fm.foldProgress < 0.96) return;
-      if (e.target.closest(".fm-pin")) return;
-      const r = overlay.getBoundingClientRect();
-      const px = Number((clamp01((e.clientX - r.left) / r.width) * 100).toFixed(1));
-      const py = Number((clamp01((e.clientY - r.top) / r.height) * 100).toFixed(1));
-      fm.draftPoint = { x: px, y: py };
-      document.getElementById("fmDraftCoord").textContent = fmtCoord.apply(null, pctToLatLng(px, py));
-      const tInput = document.getElementById("fmPinTimeInput");
-      if (tInput && !tInput.value) tInput.value = nowHM();
-      if (floatingCard && floatingCard.classList.contains("collapsed")) {
-        floatingCard.classList.remove("collapsed");
-        cardBody.classList.remove("hidden");
-        cardCollapseBtn.textContent = "−";
-      }
-      renderPins();
     });
 
     document.getElementById("fmSavePinBtn").addEventListener("click", () => {
