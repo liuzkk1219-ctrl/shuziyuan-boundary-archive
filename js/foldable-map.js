@@ -546,10 +546,32 @@
       else zoomBy(1.65, e.clientX, e.clientY, true);
     });
 
+    let lastPinDropTs = 0;
+    function dropPinAtClientXY(clientX, clientY) {
+      if (!(fm.layer === "fieldpin" || fm.dropMode) || fm.foldProgress < 0.96) return;
+      const now = Date.now();
+      if (now - lastPinDropTs < 120) return;
+      const r = overlay.getBoundingClientRect();
+      if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return;
+      lastPinDropTs = now;
+      const px = Number((clamp01((clientX - r.left) / r.width) * 100).toFixed(1));
+      const py = Number((clamp01((clientY - r.top) / r.height) * 100).toFixed(1));
+      fm.draftPoint = { x: px, y: py };
+      document.getElementById("fmDraftCoord").textContent = fmtCoord.apply(null, pctToLatLng(px, py));
+      const tInput = document.getElementById("fmPinTimeInput");
+      if (tInput && !tInput.value) tInput.value = nowHM();
+      if (floatingCard && floatingCard.classList.contains("collapsed")) {
+        floatingCard.classList.remove("collapsed");
+        cardBody.classList.remove("hidden");
+        cardCollapseBtn.textContent = "−";
+      }
+      renderPins();
+    }
+
     canvasShell.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin, button, input, select, textarea")) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      canvasShell.setPointerCapture(e.pointerId);
+      try { canvasShell.setPointerCapture(e.pointerId); } catch (err) {}
       if (activePointers.size === 1) {
         cam.dragging = true;
         cam.moved = false;
@@ -590,28 +612,18 @@
       if (activePointers.size === 0) {
         cam.dragging = false;
         canvasShell.classList.remove("is-dragging");
-        if (wasDraggingSingle && !cam.moved && (fm.layer === "fieldpin" || fm.dropMode) && fm.foldProgress >= 0.96) {
-          const r = overlay.getBoundingClientRect();
-          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-            const px = Number((clamp01((e.clientX - r.left) / r.width) * 100).toFixed(1));
-            const py = Number((clamp01((e.clientY - r.top) / r.height) * 100).toFixed(1));
-            fm.draftPoint = { x: px, y: py };
-            document.getElementById("fmDraftCoord").textContent = fmtCoord.apply(null, pctToLatLng(px, py));
-            const tInput = document.getElementById("fmPinTimeInput");
-            if (tInput && !tInput.value) tInput.value = nowHM();
-            if (floatingCard && floatingCard.classList.contains("collapsed")) {
-              floatingCard.classList.remove("collapsed");
-              cardBody.classList.remove("hidden");
-              cardCollapseBtn.textContent = "−";
-            }
-            renderPins();
-          }
+        if (wasDraggingSingle && !cam.moved) {
+          dropPinAtClientXY(e.clientX, e.clientY);
         }
         cam.moved = false;
       }
     }
     canvasShell.addEventListener("pointerup", endPointer);
     canvasShell.addEventListener("pointercancel", endPointer);
+    canvasShell.addEventListener("click", (e) => {
+      if (e.target.closest(".fm-hud, .fm-floating-card, .fm-pin, button, input, select, textarea")) return;
+      if (!cam.moved) dropPinAtClientXY(e.clientX, e.clientY);
+    });
 
     if (zoomInBtn) zoomInBtn.addEventListener("click", () => zoomBy(1.28, null, null, true));
     if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => zoomBy(1 / 1.28, null, null, true));
