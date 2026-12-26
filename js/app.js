@@ -28,6 +28,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       suggestions: safeLoad(STORAGE_KEYS.sugs, DEFAULT_SUGGESTIONS),
       sugRoleFilter: "all",
       openReplyId: null,
+      editingSugId: null,
       survey: {
         step: 0, // 0=identity, 1..3=questions, 4=designVotes, 5=receipt
         identity: null,
@@ -458,51 +459,214 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       updateCounts();
     }
 
-    // ==================== ONE-QUESTION INTERACTIVE SURVEY + LIVE CAMPUS MICRO-ANIMATION ====================
+    // ==================== ARCHITECTURAL BOUNDARY DIAGRAM CANVAS (GALLERY-GRADE MONOCHROME) ====================
+    const diagramState = {
+      targetWall: 0,     // 0 = hard wall, 0.5 = grayzone cracks, 1 = soft canopy louvers
+      curWall: 0,
+      targetRelay: 0,
+      curRelay: 0,
+      targetEco: 0.15,
+      curEco: 0.15,
+      alert: 0,
+      t: 0,
+      particles: Array.from({ length: 24 }, (_, i) => ({
+        x: Math.random() * 0.42,
+        y: 0.22 + (i / 24) * 0.58 + (Math.random() - 0.5) * 0.04,
+        vx: 0.0022 + Math.random() * 0.0024,
+        r: 1.5 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        recoil: 0
+      }))
+    };
+
     function updateSurveyScene(sceneCfg, captionText) {
       const cfg = sceneCfg || {};
-      const wall = document.getElementById("scHardWall");
-      const canopy = document.getElementById("scSoftCanopy");
-      const rider = document.getElementById("scRider");
-      const alertBubble = document.getElementById("scAlertBubble");
-      const relayBot = document.getElementById("scRelayBot");
-      const ecoGroup = document.getElementById("scEcoGroup");
-      const student = document.getElementById("scStudent");
-      const captionEl = document.getElementById("surveySceneCaption");
-
       const isSoft = cfg.wall === "soft" || !!cfg.canopy;
-      if (wall) {
-        wall.style.transform = isSoft ? "translateY(76px) scaleY(0.05)" : (cfg.wall === "gray" ? "translateY(14px)" : "translateY(0px)");
-        wall.style.opacity = isSoft ? "0" : "1";
+      const isGray = cfg.wall === "gray";
+      diagramState.targetWall = isSoft ? 1 : (isGray ? 0.48 : 0);
+      diagramState.targetRelay = cfg.relay ? 1 : 0;
+      diagramState.targetEco = cfg.eco ? 1 : 0.18;
+      diagramState.alert = cfg.alert ? 1 : 0;
+
+      const modeTag = document.getElementById("surveyDiagramModeTag");
+      if (modeTag) {
+        modeTag.textContent = isSoft ? "SOFT BORDER · 软边界" : (isGray ? "GRAY ZONE · 灰区博弈" : "HARD WALL · 硬围墙");
       }
-      if (canopy) {
-        canopy.style.opacity = isSoft ? "1" : "0";
-        canopy.style.transform = isSoft ? "translateY(0px)" : "translateY(10px)";
+      const captionEl = document.getElementById("surveySceneCaption");
+      if (captionEl && captionText) captionEl.textContent = captionText;
+    }
+
+    function initSurveyDiagramCanvas() {
+      const cv = document.getElementById("surveyDiagramCanvas");
+      if (!cv) return;
+      const ctx = cv.getContext("2d");
+
+      function drawFrame() {
+        requestAnimationFrame(drawFrame);
+        if (state.activeTab !== "interactive") return;
+        const w = cv.offsetWidth;
+        const h = cv.offsetHeight;
+        if (!w || !h) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+          cv.width = Math.round(w * dpr);
+          cv.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Smooth spring interpolation
+        diagramState.curWall += (diagramState.targetWall - diagramState.curWall) * 0.08;
+        diagramState.curRelay += (diagramState.targetRelay - diagramState.curRelay) * 0.08;
+        diagramState.curEco += (diagramState.targetEco - diagramState.curEco) * 0.07;
+        diagramState.t += 0.022;
+
+        const wv = diagramState.curWall;   // 0=hard, 0.48=gray, 1=soft
+        const rv = diagramState.curRelay;
+        const ev = diagramState.curEco;
+        const t = diagramState.t;
+        const seamX = w * 0.45;
+
+        // Crisp dark architectural canvas + subtle Swiss grid hairlines
+        ctx.fillStyle = "#111111";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(255,255,255,0.05)";
+        ctx.lineWidth = 1;
+        for (let gx = 40; gx < w; gx += 44) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.moveTo(20, h * 0.82); ctx.lineTo(w - 20, h * 0.82); ctx.stroke();
+
+        // Right zone: Concentric Rain Garden Topographic Ripples (illuminates with ev)
+        const ecoCx = w * 0.78, ecoCy = h * 0.54;
+        ctx.save();
+        for (let k = 0; k < 4; k++) {
+          const rad = 14 + k * 14 + Math.sin(t * 0.9 - k * 0.7) * 2.2 * ev;
+          ctx.beginPath();
+          ctx.ellipse(ecoCx, ecoCy, rad * 1.45, rad * 0.75, -0.08, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255,255,255,${(0.06 + ev * (0.28 - k * 0.05)).toFixed(3)})`;
+          ctx.lineWidth = k === 0 ? 1.4 : 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Right zone: P04 Relay Orbital Path (illuminates when rv > 0.05)
+        if (rv > 0.03) {
+          ctx.save();
+          const rx = w * 0.585, ry = h * 0.54;
+          ctx.beginPath();
+          ctx.ellipse(rx, ry, w * 0.085, h * 0.21, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255,255,255,${(rv * 0.36).toFixed(3)})`;
+          ctx.setLineDash([4, 5]);
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // 2 gliding orbital relay nodes
+          for (let n = 0; n < 2; n++) {
+            const ang = t * 1.15 + n * Math.PI;
+            const nx = rx + Math.cos(ang) * w * 0.085;
+            const ny = ry + Math.sin(ang) * h * 0.21;
+            ctx.beginPath();
+            ctx.arc(nx, ny, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${(rv * 0.95).toFixed(3)})`;
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Center Architectural Boundary Membrane (morphs from Hard Wall -> Gray Cracks -> Soft Canopy Louvers)
+        ctx.save();
+        const topY = h * 0.22, botY = h * 0.82;
+        if (wv < 0.72) {
+          // Solid wall morphing into fragmented dashed cracks
+          const gapRatio = Math.min(1, wv / 0.55);
+          ctx.strokeStyle = `rgba(255,255,255,${(0.92 - wv * 0.35).toFixed(3)})`;
+          ctx.lineWidth = 3.2 - wv * 1.4;
+          if (gapRatio > 0.15) ctx.setLineDash([12 - gapRatio * 4, gapRatio * 10]);
+          ctx.beginPath();
+          ctx.moveTo(seamX, topY);
+          ctx.lineTo(seamX, botY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        if (wv > 0.35) {
+          // Soft-border architectural cantilever canopy & permeable louver pocket
+          const alpha = Math.min(1, (wv - 0.35) / 0.65);
+          const pocketW = 34 * alpha;
+          ctx.fillStyle = `rgba(255,255,255,${(alpha * 0.09).toFixed(3)})`;
+          ctx.fillRect(seamX - pocketW, topY + 6, pocketW * 2, botY - topY - 12);
+
+          // Cantilever roof bar
+          ctx.fillStyle = `rgba(255,255,255,${(alpha * 0.92).toFixed(3)})`;
+          ctx.fillRect(seamX - pocketW - 4, topY + 2, (pocketW + 4) * 2, 3.2);
+
+          // Rhythmic permeable architectural louvers
+          ctx.strokeStyle = `rgba(255,255,255,${(alpha * 0.45).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          for (let ly = topY + 14; ly < botY - 8; ly += 11) {
+            ctx.beginPath();
+            ctx.moveTo(seamX - 6, ly);
+            ctx.lineTo(seamX + 6, ly);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Flowing Algorithmic Stream Particles (Left -> Boundary)
+        ctx.save();
+        diagramState.particles.forEach((p) => {
+          const speedMult = 1 - wv * 0.35;
+          p.x += p.vx * speedMult;
+
+          if (wv < 0.25) {
+            // Hard wall: collide & recoil with pulse ring
+            if (p.x >= 0.435) {
+              p.x = 0.04 + Math.random() * 0.06;
+              p.recoil = 1;
+            }
+          } else if (wv < 0.72) {
+            // Gray zone: some leak irregularly into the forest
+            if (p.x >= 0.44 && p.x <= 0.46 && Math.sin(p.phase * 5) > 0.15) {
+              p.x = 0.47;
+            }
+            if (p.x > 0.66) p.x = 0.04;
+          } else {
+            // Soft border: decelerate calmly inside the canopy pocket, never intrude forest
+            if (p.x > 0.36 && p.x < 0.44) {
+              p.x -= p.vx * 0.42;
+            }
+            if (p.x >= 0.44) {
+              p.x = 0.04 + Math.random() * 0.05;
+            }
+          }
+
+          if (p.recoil > 0.02) {
+            p.recoil *= 0.9;
+            ctx.beginPath();
+            ctx.arc(seamX - 4, p.y * h, (1 - p.recoil) * 16 + 3, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255,255,255,${(p.recoil * 0.55).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          const px = p.x * w;
+          const py = p.y * h + Math.sin(t + p.phase) * 2.4;
+          // Crisp comet tail
+          ctx.beginPath();
+          ctx.moveTo(px - 12 * speedMult, py);
+          ctx.lineTo(px, py);
+          ctx.strokeStyle = "rgba(255,255,255,0.28)";
+          ctx.lineWidth = p.r * 0.85;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.x > 0.45 ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.9)";
+          ctx.fill();
+        });
+        ctx.restore();
       }
-      if (rider) {
-        let rx = 0;
-        if (cfg.rider === "rush") rx = 86;
-        else if (cfg.rider === "stop") rx = 44;
-        else if (cfg.rider === "hide") rx = 185;
-        else if (cfg.rider === "rest" || isSoft) rx = 98;
-        rider.style.transform = `translateX(${rx}px)`;
-      }
-      if (alertBubble) {
-        alertBubble.style.opacity = cfg.alert ? "1" : "0";
-      }
-      if (relayBot) {
-        relayBot.style.opacity = cfg.relay ? "1" : "0";
-        relayBot.style.transform = cfg.relay ? "translateX(38px)" : "translateX(-24px)";
-      }
-      if (ecoGroup) {
-        ecoGroup.style.opacity = cfg.eco ? "1" : "0.18";
-      }
-      if (student) {
-        student.style.transform = cfg.relay ? "translateX(-62px)" : (isSoft ? "translateX(-30px)" : "translateX(0px)");
-      }
-      if (captionEl && captionText) {
-        captionEl.textContent = captionText;
-      }
+      requestAnimationFrame(drawFrame);
     }
 
     function syncSceneFromDesignPicks() {
@@ -691,6 +855,8 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       `;
     }
 
+    const SEED_SUG_IDS = new Set(["sug-1", "sug-2", "sug-3", "sug-4"]);
+
     function renderSuggestions() {
       const filtered = state.suggestions.filter(s => state.sugRoleFilter === "all" || s.role === state.sugRoleFilter);
       const list = document.getElementById("suggestionList");
@@ -701,20 +867,49 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
 
       list.innerHTML = filtered.map((s, i) => {
         const isReplyOpen = state.openReplyId === s.id;
+        const isEditing = state.editingSugId === s.id;
+        const canManage = s.isMine || !SEED_SUG_IDS.has(s.id);
         return `
           <article class="glass-card glass-hover rounded-2xl p-5 reveal" style="animation-delay:${i * 0.03}s">
-            <div class="flex flex-wrap items-center gap-2 mb-2 text-xs">
-              <span class="px-2 py-0.5 rounded bg-[#0f0f0f] text-white font-medium">${escapeHtml(s.role)}</span>
-              <span class="px-2 py-0.5 rounded bg-black/5 text-[#525252]">${escapeHtml(s.topic)}</span>
-              <span class="text-[#71717a]">${escapeHtml(s.author)} · <span class="font-mono-num">${escapeHtml(s.date)}</span></span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-[#0f0f0f] text-white font-medium">${escapeHtml(s.role)}</span>
+                <span class="px-2 py-0.5 rounded bg-black/5 text-[#525252]">${escapeHtml(s.topic)}</span>
+                <span class="text-[#71717a]">${escapeHtml(s.author)} · <span class="font-mono-num">${escapeHtml(s.date)}</span></span>
+              </div>
+              ${canManage ? `
+                <div class="flex items-center gap-2">
+                  <button type="button" data-edit-sug="${s.id}" class="edit-sug-btn text-[11px] text-[#515154] hover:text-[#111111] cursor-pointer">${isEditing ? "取消编辑" : "编辑"}</button>
+                  <button type="button" data-del-sug="${s.id}" class="del-sug-btn text-[11px] text-[#86868b] hover:text-[#111111] cursor-pointer">删除</button>
+                </div>
+              ` : ""}
             </div>
-            <p class="text-sm text-[#27272a] leading-relaxed">${escapeHtml(s.content)}</p>
+
+            ${isEditing ? `
+              <form data-edit-sug-form="${s.id}" class="edit-sug-form space-y-2.5 mt-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <select class="edit-sug-role px-2.5 py-1.5 rounded-lg bg-white border border-black/15 text-xs focus:outline-none focus:border-[#111111]">
+                    ${["在校学生", "外卖骑手", "校园保安/物业", "教师/研究者", "其他访客"].map(r => `<option value="${r}" ${s.role === r ? "selected" : ""}>${r}</option>`).join("")}
+                  </select>
+                  <select class="edit-sug-topic px-2.5 py-1.5 rounded-lg bg-white border border-black/15 text-xs focus:outline-none focus:border-[#111111]">
+                    ${["分级边界驿站", "校内双段接驳", "骑手歇脚设施", "安保与边界公约", "可行性质疑"].map(t => `<option value="${t}" ${s.topic === t ? "selected" : ""}>${t}</option>`).join("")}
+                  </select>
+                </div>
+                <textarea rows="3" required class="edit-sug-content w-full px-3 py-2 rounded-lg bg-white border border-black/15 text-sm focus:outline-none focus:border-[#111111]">${escapeHtml(s.content)}</textarea>
+                <div class="flex items-center gap-2">
+                  <button type="submit" class="pressable px-4 py-1.5 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">保存修改</button>
+                  <button type="button" data-cancel-edit-sug="${s.id}" class="cancel-edit-sug-btn pressable px-3.5 py-1.5 rounded-full bg-[#f2f2f5] text-[#424245] text-xs cursor-pointer">取消</button>
+                </div>
+              </form>
+            ` : `
+              <p class="text-sm text-[#27272a] leading-relaxed">${escapeHtml(s.content)}</p>
+            `}
 
             <div class="mt-3.5 pt-2.5 border-t border-black/10 flex items-center justify-between text-xs">
-              <button type="button" data-vote-id="${s.id}" class="vote-sug-btn px-2.5 py-1 rounded-md border transition ${s.voted ? "bg-[#0f0f0f] text-white border-[#0f0f0f]" : "border-black/15 text-[#525252] hover:text-[#0f0f0f]"}">
+              <button type="button" data-vote-id="${s.id}" class="vote-sug-btn px-2.5 py-1 rounded-md border transition cursor-pointer ${s.voted ? "bg-[#0f0f0f] text-white border-[#0f0f0f]" : "border-black/15 text-[#525252] hover:text-[#0f0f0f]"}">
                 赞同 <span class="font-mono-num">${s.votes}</span>
               </button>
-              <button type="button" data-reply-toggle="${s.id}" class="reply-toggle-btn text-[#525252] hover:text-[#0f0f0f]">
+              <button type="button" data-reply-toggle="${s.id}" class="reply-toggle-btn text-[#525252] hover:text-[#0f0f0f] cursor-pointer">
                 回复 (<span class="font-mono-num">${s.replies.length}</span>)
               </button>
             </div>
@@ -734,7 +929,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
             ${isReplyOpen ? `
               <form data-reply-form="${s.id}" class="reply-form mt-3 flex gap-2">
                 <input type="text" required placeholder="写一句回复..." class="reply-input flex-1 px-3 py-1.5 rounded-lg bg-white border border-black/15 text-xs focus:outline-none focus:border-[#0f0f0f]">
-                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#0f0f0f] text-white text-xs">发送</button>
+                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#0f0f0f] text-white text-xs cursor-pointer">发送</button>
               </form>
             ` : ""}
           </article>
@@ -1083,6 +1278,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
               content: text,
               votes: 1,
               voted: true,
+              isMine: true,
               replies: []
             });
             safeSave(STORAGE_KEYS.sugs, state.suggestions);
@@ -1106,6 +1302,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
           content,
           votes: 1,
           voted: true,
+          isMine: true,
           replies: []
         });
         safeSave(STORAGE_KEYS.sugs, state.suggestions);
@@ -1126,6 +1323,29 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       });
 
       document.getElementById("suggestionList").addEventListener("click", (e) => {
+        const editBtn = e.target.closest(".edit-sug-btn");
+        if (editBtn) {
+          const id = editBtn.dataset.editSug;
+          state.editingSugId = state.editingSugId === id ? null : id;
+          renderSuggestions();
+          return;
+        }
+        const cancelEditBtn = e.target.closest(".cancel-edit-sug-btn");
+        if (cancelEditBtn) {
+          state.editingSugId = null;
+          renderSuggestions();
+          return;
+        }
+        const delBtn = e.target.closest(".del-sug-btn");
+        if (delBtn) {
+          const id = delBtn.dataset.delSug;
+          state.suggestions = state.suggestions.filter(x => x.id !== id);
+          if (state.editingSugId === id) state.editingSugId = null;
+          safeSave(STORAGE_KEYS.sugs, state.suggestions);
+          renderSuggestions();
+          showToast("已删除建言");
+          return;
+        }
         const voteBtn = e.target.closest(".vote-sug-btn");
         if (voteBtn) {
           const item = state.suggestions.find(x => x.id === voteBtn.dataset.voteId);
@@ -1140,6 +1360,23 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       });
 
       document.getElementById("suggestionList").addEventListener("submit", (e) => {
+        const editForm = e.target.closest(".edit-sug-form");
+        if (editForm) {
+          e.preventDefault();
+          const id = editForm.dataset.editSugForm;
+          const item = state.suggestions.find(x => x.id === id);
+          const nextContent = editForm.querySelector(".edit-sug-content").value.trim();
+          if (item && nextContent) {
+            item.role = editForm.querySelector(".edit-sug-role").value;
+            item.topic = editForm.querySelector(".edit-sug-topic").value;
+            item.content = nextContent;
+            state.editingSugId = null;
+            safeSave(STORAGE_KEYS.sugs, state.suggestions);
+            renderSuggestions();
+            showToast("已更新建言");
+          }
+          return;
+        }
         const form = e.target.closest(".reply-form");
         if (!form) return;
         e.preventDefault();
@@ -1166,6 +1403,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       renderArchive();
       renderFieldLogs();
       renderSurvey();
+      initSurveyDiagramCanvas();
       renderSuggestions();
       initBoundaryCanvas();
       initMicroInteractions();

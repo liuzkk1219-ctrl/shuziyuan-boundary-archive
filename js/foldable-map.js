@@ -353,7 +353,7 @@
       const pin = pins.find(x => x.id === fm.activePinId) || pins[0];
       fm.activePinId = pin.id;
       const [lat, lon] = pctToLatLng(pin.x, pin.y);
-      badge.textContent = "现状 ↔ 软边界 · 0" + pin.num;
+      badge.textContent = "现状灰区 · 0" + pin.num;
       coord.textContent = fmtCoord(lat, lon);
       title.textContent = pin.title;
       summary.textContent = pin.summary;
@@ -696,41 +696,22 @@
       resizeCanvas();
       ctx.clearRect(0, 0, w, h);
 
-      if (isCompareActive()) {
-        const splitX = w * fm.compareSplit;
-        // Left clipped half: Before (现状灰区)
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, splitX, h);
-        ctx.clip();
-        drawBeforeGrayzoneLayer(w, h);
-        ctx.restore();
+      // Subtle site boundary & 2m north canal reference
+      ctx.save();
+      ctx.strokeStyle = "rgba(17,17,17,0.38)";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(w * 0.30, h * 0.42, w * 0.35, h * 0.24);
+      ctx.strokeStyle = "rgba(17,17,17,0.68)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(w * 0.30, h * 0.408);
+      ctx.lineTo(w * 0.66, h * 0.408);
+      ctx.stroke();
+      ctx.restore();
 
-        // Right clipped half: After (软边界方案)
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(splitX, 0, w - splitX, h);
-        ctx.clip();
-        drawAfterSoftBorderLayer(w, h);
-        ctx.restore();
-      } else {
-        // Minimal site boundary reference in free pin/polyline mode
-        ctx.save();
-        ctx.strokeStyle = "rgba(17,17,17,0.35)";
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([5, 4]);
-        ctx.strokeRect(w * 0.30, h * 0.42, w * 0.35, h * 0.24);
-        ctx.strokeStyle = "rgba(17,17,17,0.65)";
-        ctx.lineWidth = 1.4;
-        ctx.setLineDash([2, 3]);
-        ctx.beginPath();
-        ctx.moveTo(w * 0.30, h * 0.408);
-        ctx.lineTo(w * 0.66, h * 0.408);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Render saved user-drawn trajectories on top
+      // Render saved user-drawn trajectories
       fm.userPaths.forEach(tr => {
         const pts = (tr.points || []).map(([px, py]) => [w * px / 100, h * py / 100]);
         strokePolyline(pts, tr.style || "solid", tr.id === fm.activePathId, false, tr.name);
@@ -741,38 +722,6 @@
         const dPts = fm.draftPath.map(([px, py]) => [w * px / 100, h * py / 100]);
         strokePolyline(dPts, fm.pathStyle, true, true, "");
       }
-    }
-
-    // ==================== DRAGGABLE SWIPE CURTAIN HANDLE ====================
-    if (compareDivider) {
-      let draggingDivider = false;
-      function updateSplitFromClientX(clientX) {
-        const r = overlay.getBoundingClientRect();
-        if (!r.width) return;
-        fm.compareSplit = Math.max(0.06, Math.min(0.94, (clientX - r.left) / r.width));
-        compareDivider.style.left = (fm.compareSplit * 100).toFixed(2) + "%";
-        drawMapOverlay();
-      }
-      compareDivider.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        draggingDivider = true;
-        compareDivider.classList.add("is-grabbed");
-        try { compareDivider.setPointerCapture(e.pointerId); } catch (err) {}
-      });
-      compareDivider.addEventListener("pointermove", (e) => {
-        if (!draggingDivider) return;
-        e.stopPropagation();
-        updateSplitFromClientX(e.clientX);
-      });
-      const stopDivider = (e) => {
-        if (!draggingDivider) return;
-        e.stopPropagation();
-        draggingDivider = false;
-        compareDivider.classList.remove("is-grabbed");
-      };
-      compareDivider.addEventListener("pointerup", stopDivider);
-      compareDivider.addEventListener("pointercancel", stopDivider);
     }
 
     // ==================== LEAFLET REAL SATELLITE ====================
