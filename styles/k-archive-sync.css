@@ -432,24 +432,26 @@ html[data-theme="dark"] .archive-k-ui #quickSearchResults button:hover {
 }
 
 /* Dark-mode Apple Maps HUD styling for map zoom pill and coordinate badge */
-html[data-theme="dark"] .archive-k-ui #fm-canvas-shell .fm-hud-pill,
+html[data-theme="dark"] .archive-k-ui .fm-hud,
 html[data-theme="dark"] .archive-k-ui #fm-canvas-shell .bg-white\/90,
 html[data-theme="dark"] .archive-k-ui #fm-canvas-shell .bg-white\/95,
 html[data-theme="dark"] .archive-k-ui #fm-canvas-shell .bg-white {
+  background: rgba(23, 23, 26, 0.90) !important;
   background-color: rgba(23, 23, 26, 0.90) !important;
   color: #f2f2f5 !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.65) !important;
 }
 
+html[data-theme="dark"] .archive-k-ui .fm-hud button,
 html[data-theme="dark"] .archive-k-ui #fmZoomInBtn,
 html[data-theme="dark"] .archive-k-ui #fmZoomOutBtn,
 html[data-theme="dark"] .archive-k-ui #fmZoomResetBtn {
-  background-color: transparent !important;
+  background: transparent !important;
   color: #f2f2f5 !important;
 }
 
-html[data-theme="dark"] .archive-k-ui #fm-canvas-shell .bg-neutral-900,
-html[data-theme="dark"] .archive-k-ui #fm-canvas-shell .bg-\[\#111111\] {
+html[data-theme="dark"] .archive-k-ui #fmModeDot {
   background-color: #f2f2f5 !important;
 }
 
