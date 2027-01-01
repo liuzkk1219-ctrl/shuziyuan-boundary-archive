@@ -5,23 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f5f5f7">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/app-icon-k-32-v1.png">
   <link rel="icon" type="image/svg+xml" href="./assets/logo-k.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/app-icon-k-180-v1.png">
+  <meta name="apple-mobile-web-app-title" content="数字园">
+  <meta name="application-name" content="数字园">
   <title>围墙内外的“隐形边界” · 数字园社会学田野档案</title>
   <link rel="preconnect" href="https://cdn.tailwindcss.com">
   <link rel="preconnect" href="https://unpkg.com">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="/styles/k-system.css?v=20270101-r1" />
   <link rel="stylesheet" href="./styles/design-system.css?v=20261226c" />
+  <link rel="stylesheet" href="./styles/k-archive-sync.css?v=20270101-r1" />
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="archive-k-ui min-h-screen flex flex-col">
   <div id="scrollProgressBar" aria-hidden="true"></div>
   <div class="ambient-canvas" aria-hidden="true"></div>
   <div class="paper-grain" aria-hidden="true"></div>
 
   <!-- Minimal Monochrome Frosted Header with Gliding Indicator -->
   <header class="sticky top-0 z-40 glass-header">
-    <div class="w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-15 flex items-center justify-between gap-4">
+    <div class="archive-header-inner w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
       <button id="brandHomeBtn" type="button" class="pressable flex items-center gap-2.5 text-left shrink-0 group cursor-pointer">
         <img src="./assets/logo-k.svg" alt="K Logo" class="w-8 h-8 rounded-[9px] shadow-sm transition-transform duration-300 group-hover:scale-105" />
         <div>
@@ -31,7 +37,7 @@
 
       <!-- Desktop Gliding Nav -->
       <nav id="desktopNav" class="nav-wrap hidden md:flex items-center gap-1.5 h-full" aria-label="主导航">
-        <button type="button" data-tab="overview" class="tab-btn active h-full px-3.5 text-[13px] text-[#111111] font-semibold transition cursor-pointer">研究总览</button>
+        <button type="button" data-tab="overview" aria-current="page" class="tab-btn active h-full px-3.5 text-[13px] text-[#111111] font-semibold transition cursor-pointer">研究总览</button>
         <button type="button" data-tab="fieldlog" class="tab-btn h-full px-3.5 text-[13px] text-[#86868b] hover:text-[#111111] transition cursor-pointer">
           地图与调研 <span id="navLogCount" class="font-mono-num ml-1 text-[11px]">3</span>
         </button>
@@ -48,7 +54,7 @@
       </nav>
 
       <!-- Desktop Right Utility Cluster: Quick Search (Cmd+K), Share, Drawing Gallery & Portfolio Hub -->
-      <div class="hidden md:flex items-center gap-2 shrink-0">
+      <div class="archive-desktop-tools hidden md:flex items-center gap-2 shrink-0">
         <button id="openSearchBtn" type="button" class="pressable w-8 h-8 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-[#424245] hover:text-[#111111] flex items-center justify-center transition cursor-pointer" title="全局快捷搜索 (⌘K)" aria-label="全局快捷搜索">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
@@ -65,11 +71,11 @@
       </div>
 
       <!-- Mobile Quick Search + Menu Toggle -->
-      <div class="md:hidden flex items-center gap-1.5">
+      <div class="archive-mobile-tools md:hidden flex items-center gap-1.5">
         <button id="mobileSearchBtn" type="button" class="pressable w-8 h-8 rounded-full bg-white border border-black/[0.08] text-[#111111] flex items-center justify-center" aria-label="全局搜索">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
-        <button id="mobileMenuBtn" type="button" class="pressable px-3 py-1.5 rounded-full border border-black/[0.08] text-xs font-medium text-[#111111] bg-white" aria-label="目录">
+        <button id="mobileMenuBtn" type="button" class="pressable px-3 py-1.5 rounded-full border border-black/[0.08] text-xs font-medium text-[#111111] bg-white" aria-label="目录" aria-controls="mobileNav" aria-expanded="false">
           目录
         </button>
       </div>
@@ -101,7 +107,7 @@
 
         <div class="relative z-10 p-6 sm:p-10">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.06] text-xs text-[#6e6e73]">
-            <span>厦门大学漳州校区 · 2 公顷林地</span>
+            <span class="archive-kicker">01 · 厦门大学漳州校区 · 2 公顷林地</span>
             <div class="inline-flex items-center gap-0.5 rounded-full bg-[#f2f2f5] p-1 text-xs">
               <button id="heroWallHardBtn" type="button" class="px-3 py-1 rounded-full font-medium text-[#6e6e73] hover:text-[#111111] transition cursor-pointer">硬围墙</button>
               <button id="heroWallSoftBtn" type="button" class="px-3 py-1 rounded-full font-medium bg-[#111111] text-white shadow-sm transition cursor-pointer">软边界</button>
@@ -199,7 +205,7 @@
         </div>
 
         <div class="space-y-3">
-          <div id="rhythmPresets" class="grid grid-cols-5 gap-1.5">
+          <div id="rhythmPresets" class="archive-rhythm-pills grid grid-cols-5 gap-1.5">
             <button type="button" data-ridx="0" class="rhythm-pill px-2 py-1.5 rounded-full text-xs font-mono-num bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">08:00</button>
             <button type="button" data-ridx="1" class="rhythm-pill px-2 py-1.5 rounded-full text-xs font-mono-num bg-[#111111] text-white font-semibold transition cursor-pointer">12:15</button>
             <button type="button" data-ridx="2" class="rhythm-pill px-2 py-1.5 rounded-full text-xs font-mono-num bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] transition cursor-pointer">15:00</button>
@@ -282,7 +288,7 @@
     <!-- ==================== VIEW 2: ARCHIVE (28 VERIFIED SOURCES) ==================== -->
     <section id="view-archive" class="hidden space-y-5 reveal">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-        <h2 class="font-editorial text-2xl font-bold text-[#111111]">论文与媒体资料库</h2>
+        <div class="archive-section-title"><span class="archive-kicker">02 · 证据与来源</span><h2 class="font-editorial text-2xl font-bold text-[#111111]">论文与媒体资料库</h2></div>
         <button id="copySavedCitationsBtn" type="button" class="mag-btn px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800 self-start md:self-auto cursor-pointer">
           复制收藏引文 (<span id="savedCountBadge">3</span>)
         </button>
@@ -310,7 +316,7 @@
       <!-- Search & Filters -->
       <div class="glass-card p-4 space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="archiveSearchInput" type="search" placeholder="搜索关键词..." class="flex-1 px-4 py-2 rounded-full bg-[#f5f5f7] border border-transparent text-sm text-[#111111] placeholder:text-[#6e6e73] focus:bg-white focus:border-black/20 focus:outline-none transition">
+          <input id="archiveSearchInput" type="search" aria-label="检索论文与媒体资料" placeholder="搜索关键词..." class="flex-1 px-4 py-2 rounded-full bg-[#f5f5f7] border border-transparent text-sm text-[#111111] placeholder:text-[#6e6e73] focus:bg-white focus:border-black/20 focus:outline-none transition">
           <div class="flex items-center gap-1.5 flex-wrap" id="archiveTypeFilters">
             <button type="button" data-type="all" class="atype-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white cursor-pointer">全部 (26)</button>
             <button type="button" data-type="paper" class="atype-btn px-3.5 py-2 rounded-full text-xs font-medium bg-[#f2f2f5] text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">论文 (9)</button>
@@ -327,7 +333,7 @@
             <button type="button" data-astage="可行性反思" class="astage-btn px-3 py-1 rounded-full text-xs text-[#424245] bg-[#f2f2f5] hover:bg-[#e8e8ed] cursor-pointer">04 行不行</button>
           </div>
           <div class="flex items-center gap-2 text-xs">
-            <span id="archiveResultCount" class="font-mono-num text-[#6e6e73]">26 / 26 篇</span>
+            <span id="archiveResultCount" aria-live="polite" class="font-mono-num text-[#6e6e73]">26 / 26 篇</span>
             <button id="archiveResetBtn" type="button" class="hidden px-2.5 py-1 rounded-full bg-[#f2f2f5] hover:bg-[#111111] hover:text-white text-xs font-medium text-[#111111] transition cursor-pointer">清除筛选</button>
           </div>
         </div>
@@ -345,7 +351,7 @@
     <!-- ==================== VIEW 3: FIELD LOG & FREE SOCIAL-RESEARCH MAPPING ==================== -->
     <section id="view-fieldlog" class="hidden space-y-5 reveal">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-        <h2 class="font-editorial text-2xl font-bold text-[#111111]">调研地图与田野手记</h2>
+        <div class="archive-section-title"><span class="archive-kicker">03 · 实地观察</span><h2 class="font-editorial text-2xl font-bold text-[#111111]">调研地图与田野手记</h2></div>
         <button id="toggleLogFormBtn" type="button" class="mag-btn px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800 self-start md:self-auto cursor-pointer">+ 新增田野手记</button>
       </div>
 
@@ -450,9 +456,9 @@
 
             <!-- Bottom-Right Free Zoom Controls -->
             <div class="fm-hud absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 z-30 rounded-full p-1 flex flex-col sm:flex-row items-center gap-0.5">
-              <button id="fmZoomInBtn" type="button" class="pressable w-7 h-7 rounded-full text-sm font-bold text-[#111111] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-3" title="放大 (+)">+</button>
-              <button id="fmZoomResetBtn" type="button" class="pressable px-1.5 sm:px-2 h-6 sm:h-7 rounded-full text-[11px] font-mono-num text-[#424245] hover:bg-black/8 cursor-pointer sm:order-2" title="重置视野 (0)">100%</button>
-              <button id="fmZoomOutBtn" type="button" class="pressable w-7 h-7 rounded-full text-sm font-bold text-[#111111] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-1" title="缩小 (−)">−</button>
+              <button id="fmZoomInBtn" type="button" aria-label="放大地图" class="pressable w-7 h-7 rounded-full text-sm font-bold text-[#111111] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-3" title="放大 (+)">+</button>
+              <button id="fmZoomResetBtn" type="button" aria-label="重置地图视野" class="pressable px-1.5 sm:px-2 h-6 sm:h-7 rounded-full text-[11px] font-mono-num text-[#424245] hover:bg-black/8 cursor-pointer sm:order-2" title="重置视野 (0)">100%</button>
+              <button id="fmZoomOutBtn" type="button" aria-label="缩小地图" class="pressable w-7 h-7 rounded-full text-sm font-bold text-[#111111] hover:bg-black/8 flex items-center justify-center cursor-pointer sm:order-1" title="缩小 (−)">−</button>
             </div>
           </div>
 
@@ -463,7 +469,7 @@
                 <span id="fmInspBadge" class="text-[11px] font-mono-num px-2.5 py-0.5 rounded-full bg-[#111111] text-white shrink-0">现状灰区 · 01</span>
                 <span id="fmInspCoord" class="text-[10px] font-mono-num text-[#6e6e73] truncate hidden sm:inline">24.3723°N, 118.0451°E</span>
               </div>
-              <button id="fmCardCollapseBtn" type="button" class="w-6 h-6 rounded-full bg-[#f2f2f5] text-xs font-bold text-[#424245] hover:text-[#111111] flex items-center justify-center shrink-0 cursor-pointer" title="收起或展开">−</button>
+              <button id="fmCardCollapseBtn" type="button" aria-label="收起或展开调研点详情" class="w-6 h-6 rounded-full bg-[#f2f2f5] text-xs font-bold text-[#424245] hover:text-[#111111] flex items-center justify-center shrink-0 cursor-pointer" title="收起或展开">−</button>
             </div>
 
             <div id="fmCardBody" class="mt-2.5 space-y-2.5">
@@ -473,9 +479,9 @@
                 <p id="fmInspSummary" class="text-xs text-[#424245] mt-1 leading-relaxed"></p>
                 <div id="fmInspMeta" class="mt-2 pt-2 border-t border-black/[0.08] space-y-1 text-xs text-[#6e6e73]"></div>
                 <div class="mt-3 flex items-center justify-between gap-2">
-                  <button id="fmPrevPinBtn" type="button" class="pressable px-3 py-1 rounded-full bg-[#f2f2f5] text-xs text-[#111111] hover:bg-[#e5e5ea] cursor-pointer">←</button>
+                  <button id="fmPrevPinBtn" type="button" aria-label="上一个调研点" class="pressable px-3 py-1 rounded-full bg-[#f2f2f5] text-xs text-[#111111] hover:bg-[#e5e5ea] cursor-pointer">←</button>
                   <span id="fmListCount" class="text-xs font-mono-num text-[#6e6e73]">1 / 6</span>
-                  <button id="fmNextPinBtn" type="button" class="pressable px-3 py-1 rounded-full bg-[#111111] text-white text-xs hover:bg-neutral-800 cursor-pointer">→</button>
+                  <button id="fmNextPinBtn" type="button" aria-label="下一个调研点" class="pressable px-3 py-1 rounded-full bg-[#111111] text-white text-xs hover:bg-neutral-800 cursor-pointer">→</button>
                 </div>
               </div>
 
@@ -508,11 +514,11 @@
                 </div>
 
                 <div class="grid grid-cols-3 gap-1.5">
-                  <input id="fmPinLabelInput" type="text" placeholder="自定义标签..." class="col-span-2 text-xs rounded-xl border border-black/12 bg-white px-2.5 py-1.5 outline-none focus:border-[#111111]" />
-                  <input id="fmPinTimeInput" type="text" placeholder="12:15" class="text-xs font-mono-num rounded-xl border border-black/12 bg-white px-2 py-1.5 outline-none focus:border-[#111111]" />
+                  <input id="fmPinLabelInput" type="text" aria-label="标点自定义标签" placeholder="自定义标签..." class="col-span-2 text-xs rounded-xl border border-black/12 bg-white px-2.5 py-1.5 outline-none focus:border-[#111111]" />
+                  <input id="fmPinTimeInput" type="text" aria-label="标点时间" placeholder="12:15" class="text-xs font-mono-num rounded-xl border border-black/12 bg-white px-2 py-1.5 outline-none focus:border-[#111111]" />
                 </div>
 
-                <textarea id="fmPinNoteInput" rows="2" placeholder="记录现场行为、对话或空间细节..." class="w-full text-xs rounded-xl border border-black/12 bg-white px-2.5 py-1.5 outline-none focus:border-[#111111] resize-none"></textarea>
+                <textarea id="fmPinNoteInput" rows="2" aria-label="标点观察记录" placeholder="记录现场行为、对话或空间细节..." class="w-full text-xs rounded-xl border border-black/12 bg-white px-2.5 py-1.5 outline-none focus:border-[#111111] resize-none"></textarea>
 
                 <div class="flex items-center gap-1.5">
                   <button id="fmSavePinBtn" type="button" class="pressable flex-1 py-2 rounded-full bg-[#111111] text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer">保存标点</button>
@@ -670,7 +676,7 @@
             <button type="button" data-lcat="学生反馈" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252] cursor-pointer">学生反馈</button>
             <button type="button" data-lcat="制度追踪" class="lcat-btn px-3 py-1.5 rounded-lg text-xs bg-white/70 border border-black/10 text-[#525252] cursor-pointer">制度追踪</button>
           </div>
-          <input id="logSearchInput" type="search" placeholder="搜索手记、原话或概念标签..." class="w-full sm:w-56 px-3 py-1.5 rounded-lg bg-white/80 border border-black/15 text-xs focus:outline-none focus:border-[#0f0f0f]" />
+          <input id="logSearchInput" type="search" aria-label="检索田野手记" placeholder="搜索手记、原话或概念标签..." class="w-full sm:w-56 px-3 py-1.5 rounded-lg bg-white/80 border border-black/15 text-xs focus:outline-none focus:border-[#0f0f0f]" />
         </div>
 
         <div id="fieldLogList" class="relative pl-5 sm:pl-7 space-y-4 before:content-[''] before:absolute before:left-1.5 sm:before:left-2.5 before:top-3 before:bottom-3 before:w-px before:bg-black/15"></div>
@@ -686,7 +692,7 @@
     <!-- ==================== VIEW 4: ONE-QUESTION INTERACTIVE SURVEY + LIVE CAMPUS MICRO-ANIMATION ==================== -->
     <section id="view-interactive" class="hidden space-y-5 reveal">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="font-editorial text-2xl font-bold text-[#111111]">校园边界互动问卷</h2>
+        <div class="archive-section-title"><span class="archive-kicker">04 · 互动推演</span><h2 class="font-editorial text-2xl font-bold text-[#111111]">校园边界互动问卷</h2></div>
         <button id="surveyResetBtn" type="button" class="pressable px-3.5 py-1.5 rounded-full bg-white border border-black/10 hover:border-black/30 text-xs font-medium text-[#424245] cursor-pointer">重新作答 ↺</button>
       </div>
 
@@ -717,7 +723,7 @@
     <section id="view-suggestions" class="hidden space-y-5 reveal">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
-          <div class="font-mono-num text-[11px] text-[#71717a] uppercase tracking-widest">OPEN DISCUSSION</div>
+          <div class="archive-kicker">05 · OPEN DISCUSSION / 建议</div>
           <h2 class="font-editorial text-2xl font-bold text-[#0f0f0f] mt-0.5">建言献策</h2>
         </div>
         <button id="exportSugsMdBtn" type="button" class="px-3.5 py-2 rounded-lg bg-white/80 border border-black/15 text-xs font-medium text-[#0f0f0f] hover:border-black/40 transition self-start md:self-auto">
@@ -790,7 +796,7 @@
 
   <!-- Sculpted Mobile Bottom Dock (Apple/Skydio Style with Raised Center Map Orb) -->
   <nav id="mobileBottomNav" class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 md:hidden grid grid-cols-5 items-end px-2 pt-1.5" aria-label="移动端快捷导航">
-    <button type="button" data-tab="overview" class="mb-tab-btn active flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] transition">
+    <button type="button" data-tab="overview" aria-current="page" class="mb-tab-btn active flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] transition">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
       <span>总览</span>
     </button>
@@ -802,6 +808,7 @@
       <span class="mb-center-orb">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
       </span>
+      <span class="mb-center-label">地图</span>
     </button>
     <button type="button" data-tab="interactive" class="mb-tab-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] transition">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -816,12 +823,12 @@
   <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-50 space-y-2 pointer-events-none"></div>
 
   <!-- Apple Spotlight Global Quick Search Modal (Cmd+K) -->
-  <div id="quickSearchBackdrop" class="is-closed fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4" role="dialog" aria-modal="true" aria-label="全站快捷搜索">
+  <div id="quickSearchBackdrop" inert aria-hidden="true" class="is-closed fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4" role="dialog" aria-modal="true" aria-label="全站快捷搜索">
     <div id="quickSearchBox" class="w-full max-w-xl rounded-[24px] bg-white/95 backdrop-blur-xl border border-black/[0.08] shadow-2xl overflow-hidden">
       <div class="flex items-center gap-3 px-4 py-3.5 border-b border-black/[0.06]">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#86868b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="quickSearchInput" type="search" autocomplete="off" placeholder="搜索页面、地图点位、26 篇资料或田野手记..." class="flex-1 bg-transparent text-sm text-[#111111] placeholder:text-[#86868b] focus:outline-none" />
-        <button id="closeSearchBtn" type="button" class="px-2 py-0.5 rounded-md bg-[#f2f2f5] text-[11px] font-mono-num text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">ESC</button>
+        <input id="quickSearchInput" type="search" autocomplete="off" aria-label="搜索页面、地图点位、资料或田野手记" placeholder="搜索页面、地图点位、26 篇资料或田野手记..." class="flex-1 bg-transparent text-sm text-[#111111] placeholder:text-[#86868b] focus:outline-none" />
+        <button id="closeSearchBtn" type="button" aria-label="关闭搜索" class="px-2 py-0.5 rounded-md bg-[#f2f2f5] text-[11px] font-mono-num text-[#424245] hover:bg-[#e8e8ed] cursor-pointer">ESC</button>
       </div>
       <div id="quickSearchResults" class="max-h-[55vh] overflow-y-auto p-2 space-y-1"></div>
       <div class="px-4 py-2 bg-[#f5f5f7] border-t border-black/[0.05] flex items-center justify-between text-[11px] text-[#86868b]">
@@ -837,6 +844,6 @@
   <script src="./data/field.data.js?v=20261226d"></script>
   <script src="./js/boundary-canvas.js?v=20261226d"></script>
   <script src="./js/foldable-map.js?v=20261226d"></script>
-  <script src="./js/app.js?v=20261226d"></script>
+  <script src="./js/app.js?v=20270101-r1"></script>
 </body>
 </html>

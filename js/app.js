@@ -153,6 +153,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         });
         const mobileNav = document.getElementById("mobileNav");
         if (mobileNav) mobileNav.classList.add("hidden");
+        document.getElementById("mobileMenuBtn")?.setAttribute("aria-expanded","false");
         requestAnimationFrame(updateNavGlide);
         if (tabName === "fieldlog" && typeof window.__onEnterFieldlogMap === "function") {
           window.__onEnterFieldlogMap();
@@ -946,7 +947,12 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       document.querySelectorAll("[data-tab]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
       document.querySelectorAll("[data-jump]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.jump)));
       document.getElementById("brandHomeBtn").addEventListener("click", () => switchTab("overview"));
-      document.getElementById("mobileMenuBtn").addEventListener("click", () => document.getElementById("mobileNav").classList.toggle("hidden"));
+      const menuBtn = document.getElementById("mobileMenuBtn");
+      const mobileMenu = document.getElementById("mobileNav");
+      menuBtn.addEventListener("click", () => {
+        const isHidden = mobileMenu.classList.toggle("hidden");
+        menuBtn.setAttribute("aria-expanded", String(!isHidden));
+      });
 
       document.getElementById("stageTabs").addEventListener("click", (e) => {
         const btn = e.target.closest(".stage-btn");
@@ -1471,7 +1477,9 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
     const closeBtn = document.getElementById("closeSearchBtn");
     if (!backdrop || !input || !resultsEl) return;
 
-    let items = [], activeIdx = 0;
+    let items = [], activeIdx = 0, returnFocus = null;
+    const background = Array.from(document.querySelectorAll("body > header, body > main, body > footer, #mobileBottomNav, #backToTopBtn"));
+    let priorBackground = [];
 
     function buildIndex(query) {
       const q = (query || "").trim().toLowerCase();
@@ -1571,16 +1579,28 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
     }
 
     function openSearch() {
+      if (!backdrop.classList.contains("is-closed")) return;
+      returnFocus = document.activeElement;
+      priorBackground = background.map(el => el.inert);
+      background.forEach(el => { el.inert = true; });
+      backdrop.inert = false;
+      backdrop.removeAttribute("aria-hidden");
       backdrop.classList.remove("is-closed");
       input.value = "";
       activeIdx = 0;
       items = buildIndex("");
       renderResults();
-      setTimeout(() => input.focus(), 40);
+      input.focus({ preventScroll: true });
     }
 
     function closeSearch() {
+      if (backdrop.classList.contains("is-closed")) return;
+      background.forEach((el, i) => { el.inert = Boolean(priorBackground[i]); });
+      if (returnFocus && returnFocus.isConnected && typeof returnFocus.focus === "function") returnFocus.focus({ preventScroll: true });
       backdrop.classList.add("is-closed");
+      backdrop.inert = true;
+      backdrop.setAttribute("aria-hidden","true");
+      returnFocus = null;
     }
 
     function runItem(idx) {
@@ -1614,9 +1634,15 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       }
       if (backdrop.classList.contains("is-closed")) return;
       if (e.key === "Escape") { e.preventDefault(); closeSearch(); }
+      else if (e.key === "Tab") {
+        const controls = [input, closeBtn, ...resultsEl.querySelectorAll("button")].filter(Boolean);
+        const chosen = controls.indexOf(document.activeElement);
+        const next = e.shiftKey ? (chosen <= 0 ? controls.length - 1 : chosen - 1) : (chosen + 1) % controls.length;
+        e.preventDefault(); controls[next]?.focus();
+      }
       else if (e.key === "ArrowDown") { e.preventDefault(); activeIdx = (activeIdx + 1) % Math.max(1, items.length); renderResults(); }
       else if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = (activeIdx - 1 + Math.max(1, items.length)) % Math.max(1, items.length); renderResults(); }
-      else if (e.key === "Enter") { e.preventDefault(); runItem(activeIdx); }
+      else if (e.key === "Enter" && document.activeElement === input) { e.preventDefault(); runItem(activeIdx); }
     });
   }
 
@@ -1635,6 +1661,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
     if (mobileShareBtn) mobileShareBtn.addEventListener("click", () => {
       const mobileNav = document.getElementById("mobileNav");
       if (mobileNav) mobileNav.classList.add("hidden");
+      document.getElementById("mobileMenuBtn")?.setAttribute("aria-expanded","false");
       shareHandler();
     });
 
