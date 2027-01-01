@@ -169,41 +169,54 @@
   width:44px;height:44px;
 }
 .archive-k-ui #backToTopBtn.hidden-btn {visibility:hidden;}
-/* Keep the 5 equal-width, labelled navigation controls and raised center orb. */
+/* R3: compact K portfolio-style floating capsule. Five existing destinations,
+   with the central map label; no separate orb or extra hit target. */
 .archive-k-ui #mobileBottomNav {
-  background:var(--k-dock,rgba(255,255,255,.93));
-  border-top:1px solid var(--hairline);
-  padding-top:5px;
-  padding-bottom:max(8px,var(--k-safe-bottom,env(safe-area-inset-bottom,0px)));
-  align-items:end;box-shadow:0 -6px 24px rgba(29,29,31,.045);
-  -webkit-backdrop-filter:saturate(140%) blur(18px);backdrop-filter:saturate(140%) blur(18px);
+  left:50%;right:auto;bottom:max(20px,calc(var(--k-safe-bottom,env(safe-area-inset-bottom,0px)) + 8px));
+  transform:translateX(-50%);width:min(310px,calc(100% - 24px));
+  grid-template-columns:none;align-items:center;justify-content:center;
+  gap:2px;padding:3px;
+  background:rgba(255,255,255,.88);
+  border:1px solid var(--hairline);border-radius:var(--k-pill-radius,999px);
+  box-shadow:0 4px 22px -9px rgba(29,29,31,.23),0 1px 3px rgba(29,29,31,.04);
+  -webkit-backdrop-filter:saturate(160%) blur(16px);
+  backdrop-filter:saturate(160%) blur(16px);
 }
 .archive-k-ui #mobileBottomNav .mb-tab-btn {
-  min-height:60px;min-width:0;padding:3px 0;
-  gap:3px;font-size:11px;line-height:1.15;
-  color:var(--muted);border-radius:16px;
+  flex:1 1 0;flex-direction:row;align-items:center;
+  min-height:var(--k-target,44px);min-width:var(--k-target,44px);
+  padding:6px 0;gap:0;
+  font-size:13px;line-height:1.2;white-space:nowrap;font-weight:500;
+  color:var(--muted);border-radius:var(--k-pill-radius,999px);
 }
-.archive-k-ui #mobileBottomNav .mb-tab-btn>svg {width:25px;height:25px;}
-.archive-k-ui #mobileBottomNav .mb-tab-btn.active {color:var(--ink);font-weight:650;}
-.archive-k-ui #mobileBottomNav .mb-tab-btn.active:not([data-tab="fieldlog"])>svg {
-  filter:drop-shadow(0 0 .5px currentColor);
+.archive-k-ui #mobileBottomNav .mb-tab-btn>svg {display:none;}
+.archive-k-ui #mobileBottomNav .mb-tab-btn.active {
+  color:#fff;background:var(--ink);font-weight:600;
+  box-shadow:0 1px 4px rgba(29,29,31,.18);
 }
 .archive-k-ui #mobileBottomNav .mb-center-orb {
-  background:var(--ink);border:5px solid var(--surface);width:56px;height:56px;
-  transform:translateY(-12px);margin-top:-12px;flex-shrink:0;
-  box-shadow:0 6px 16px -5px rgba(29,29,31,.36);
+  display:none;width:16px;height:16px;background:none;color:currentColor;border:0;
+  transform:none;margin:0;box-shadow:none;flex-shrink:0;
 }
-.archive-k-ui #mobileBottomNav .mb-center-orb svg {width:25px;height:25px;}
-.archive-k-ui #mobileBottomNav .mb-center-label {margin-top:-12px;line-height:13px;}
-.archive-k-ui #mobileBottomNav [data-tab="fieldlog"].active .mb-center-orb {box-shadow:0 0 0 2px var(--ink),0 6px 16px -5px rgba(29,29,31,.36);}
-/* The desktop nav cannot fit safely at tablet width; use the full mobile dock there. */
+.archive-k-ui #mobileBottomNav .mb-center-orb svg {width:16px;height:16px;}
+.archive-k-ui #mobileBottomNav .mb-center-label {margin:0;line-height:inherit;}
+.archive-k-ui #mobileBottomNav :focus-visible {outline-offset:1px;}
+/* The capsule is not part of the active modal or mobile menu. */
+.archive-k-ui #mobileBottomNav[inert],
+.archive-k-ui:has(#mobileNav:not(.hidden)) #mobileBottomNav {
+  visibility:hidden;pointer-events:none;
+}
+/* A compact capsule also avoids the old crowded desktop nav at tablet width. */
 @media (max-width:1080px) {
   .archive-k-ui #desktopNav,.archive-k-ui .archive-desktop-tools {display:none!important;}
   .archive-k-ui .archive-mobile-tools {display:flex!important;}
-  .archive-k-ui #mobileBottomNav {display:grid!important;}
+  .archive-k-ui #mobileBottomNav {display:inline-flex!important;}
   .archive-k-ui #mobileNav:not(.hidden) {display:block!important;}
-  .archive-k-ui main {padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));}
+  .archive-k-ui main {padding-bottom:calc(94px + env(safe-area-inset-bottom,0px));}
   .archive-k-ui #backToTopBtn,.archive-k-ui #toastContainer {bottom:calc(86px + env(safe-area-inset-bottom,0px));}
+}
+@media (max-width:340px) {
+  .archive-k-ui #mobileBottomNav .mb-tab-btn {padding-inline:0;}
 }
 @media(max-width:640px) {
   .archive-k-ui .archive-header-inner {min-height:60px;gap:6px;padding-inline:14px;}
