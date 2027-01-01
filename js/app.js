@@ -154,7 +154,10 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         const mobileNav = document.getElementById("mobileNav");
         if (mobileNav) mobileNav.classList.add("hidden");
         document.getElementById("mobileMenuBtn")?.setAttribute("aria-expanded","false");
-        requestAnimationFrame(updateNavGlide);
+        requestAnimationFrame(() => {
+          updateNavGlide();
+          syncMobileCapsuleSlider();
+        });
         if (tabName === "fieldlog" && typeof window.__onEnterFieldlogMap === "function") {
           window.__onEnterFieldlogMap();
         }
@@ -1680,6 +1683,60 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
     }
   }
 
+  function syncMobileCapsuleSlider() {
+    const wrap = document.getElementById("mobileCapsuleWrap");
+    const slider = document.getElementById("mobileCapsuleSlider");
+    if (!wrap || !slider) return;
+    const act = wrap.querySelector(".mb-tab-btn.active");
+    if (!act || !act.offsetWidth) return;
+    slider.style.width = act.offsetWidth + "px";
+    slider.style.transform = `translate3d(${act.offsetLeft - 3}px, 0, 0)`;
+  }
+
+  function initArchiveThemeAndShell() {
+    const toggle = () => {
+      if (window.KShell) window.KShell.toggleTheme();
+      else {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        if (next === "dark") document.documentElement.setAttribute("data-theme", "dark");
+        else document.documentElement.removeAttribute("data-theme");
+        try { localStorage.setItem("k_gallery_theme", next); } catch (_) {}
+      }
+    };
+    document.getElementById("themeToggleBtn")?.addEventListener("click", toggle);
+    document.getElementById("mobileThemeBtn")?.addEventListener("click", toggle);
+
+    if (window.KShell) {
+      window.KShell.init({
+        siteId: "shuziyuan",
+        logoSrc: "./assets/logo-k.svg",
+        searchPlaceholder: "搜索资料、点位或田野手记…",
+        sectionGroupTitle: "数字园 · 边界档案",
+        getSections: () => [
+          { id: "overview", label: "研究总览", meta: "01" },
+          { id: "fieldlog", label: "地图与调研", meta: String(document.getElementById("navLogCount")?.textContent || "") },
+          { id: "archive", label: "文献与媒体", meta: String(document.getElementById("navArchiveCount")?.textContent || "26") },
+          { id: "interactive", label: "互动问卷", meta: "04" },
+          { id: "suggestions", label: "建言献策", meta: String(document.getElementById("navSugCount")?.textContent || "") }
+        ],
+        getActiveSection: () => state.activeTab,
+        onSelectSection: (id) => switchTab(id),
+        onSearch: () => document.getElementById("openSearchBtn")?.click(),
+        onShare: () => document.getElementById("sharePageBtn")?.click(),
+        onToggleTheme: toggle,
+        sheets: [
+          { backdrop: "#quickSearchBackdrop", box: "#quickSearchBox", onClose: () => document.getElementById("closeSearchBtn")?.click() }
+        ]
+      });
+    }
+    window.addEventListener("resize", () => requestAnimationFrame(syncMobileCapsuleSlider), { passive: true });
+    window.addEventListener("pageshow", () => {
+      document.body.classList.remove("is-leaving");
+      requestAnimationFrame(syncMobileCapsuleSlider);
+    });
+    requestAnimationFrame(syncMobileCapsuleSlider);
+  }
+
   window.__appState = state;
   window.showToast = showToast;
 
@@ -1688,6 +1745,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
     initPortfolioDrawer();
     initQuickSearch();
     initShareAndArchiveReset();
+    initArchiveThemeAndShell();
     if (typeof window.initFoldableCampusMap === "function") {
       window.initFoldableCampusMap();
     }
@@ -1695,6 +1753,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
     if (VALID_TABS.includes(initHash) && initHash !== "overview") {
       switchTab(initHash, { fromHash: true, noScroll: true });
     }
+    requestAnimationFrame(syncMobileCapsuleSlider);
     window.addEventListener("hashchange", () => {
       const h = (window.location.hash || "").replace(/^#/, "") || "overview";
       if (VALID_TABS.includes(h) && h !== state.activeTab) {
