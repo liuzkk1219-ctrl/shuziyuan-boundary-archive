@@ -945,10 +945,12 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       document.getElementById("brandHomeBtn").addEventListener("click", () => switchTab("overview"));
       const menuBtn = document.getElementById("mobileMenuBtn");
       const mobileMenu = document.getElementById("mobileNav");
-      menuBtn.addEventListener("click", () => {
-        const isHidden = mobileMenu.classList.toggle("hidden");
-        menuBtn.setAttribute("aria-expanded", String(!isHidden));
-      });
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener("click", () => {
+          const isHidden = mobileMenu.classList.toggle("hidden");
+          menuBtn.setAttribute("aria-expanded", String(!isHidden));
+        });
+      }
 
       document.getElementById("stageTabs").addEventListener("click", (e) => {
         const btn = e.target.closest(".stage-btn");
