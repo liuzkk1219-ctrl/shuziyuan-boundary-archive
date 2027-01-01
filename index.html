@@ -18,79 +18,65 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="stylesheet" href="./styles/tailwind.min.css?v=20270101-k4" />
-  <link rel="stylesheet" href="/styles/k-system.css?v=20270101-k4" />
+  <link rel="stylesheet" href="/styles/k-system.css?v=20270101-k8" />
   <link rel="stylesheet" href="./styles/design-system.css?v=20261226c" />
-  <link rel="stylesheet" href="./styles/k-archive-sync.css?v=20270101-k7" />
+  <link rel="stylesheet" href="./styles/k-archive-sync.css?v=20270101-k8" />
 </head>
 <body class="archive-k-ui min-h-screen flex flex-col">
   <div id="scrollProgressBar" aria-hidden="true"></div>
   <div class="ambient-canvas" aria-hidden="true"></div>
 
-  <!-- Minimal Monochrome Frosted Header with ChatGPT Drawer & Gliding Pill Nav -->
+  <!-- Minimal Apple Translucent Header -->
   <header class="sticky top-0 z-40 glass-header">
     <div class="archive-header-inner w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 shrink-0 min-w-0">
-        <button type="button" class="k-menu-btn" data-k-drawer-open aria-label="打开全站导航抽屉" title="导航菜单">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16M4 15.5h10"/></svg>
-        </button>
-        <button id="brandHomeBtn" type="button" class="pressable flex items-center gap-2.5 text-left shrink-0 group cursor-pointer">
-          <img src="./assets/logo-k.svg" alt="K Logo" class="w-8 h-8 rounded-[9px] shadow-sm transition-transform duration-300 group-hover:scale-105" />
-          <div>
-            <div class="font-bold text-sm leading-tight text-[#111111]">数字园 · 边界档案</div>
-          </div>
-        </button>
-      </div>
+      <a id="brandHomeBtn" href="https://liuzkk1219-ctrl.github.io/?project=shuziyuan-01#gallery" class="pressable flex items-center gap-2.5 text-left shrink-0 min-w-0 group cursor-pointer" title="返回 K · 作品集" aria-label="返回 K 作品集">
+        <img src="./assets/logo-k.svg" alt="K Logo" class="w-8 h-8 rounded-[9px] shrink-0 transition-transform duration-300 group-hover:scale-105" />
+        <div class="min-w-0">
+          <div class="font-semibold text-sm leading-tight text-[#111111] truncate">数字园 · 边界档案</div>
+        </div>
+      </a>
 
-      <!-- Desktop Gliding Segmented Pill Nav (Unified with Portfolio & 一席之地) -->
+      <!-- Desktop Gliding Segmented Pill Nav (Crisp 2-word labels matching mobile & 一席之地) -->
       <nav id="desktopNav" class="nav-wrap archive-seg-wrap hidden md:flex items-center" aria-label="主导航">
         <div id="navGlideLine" aria-hidden="true"></div>
-        <button type="button" data-tab="overview" aria-current="page" class="tab-btn active px-3.5 text-[13px] font-semibold transition cursor-pointer">研究总览</button>
+        <button type="button" data-tab="overview" aria-current="page" class="tab-btn active px-3.5 text-[13px] font-semibold transition cursor-pointer">总览</button>
         <button type="button" data-tab="fieldlog" class="tab-btn px-3.5 text-[13px] transition cursor-pointer">
-          地图与调研 <span id="navLogCount" class="font-mono-num ml-1 text-[11px]">3</span>
+          地图 <span id="navLogCount" class="hidden">3</span>
         </button>
         <button type="button" data-tab="archive" class="tab-btn px-3.5 text-[13px] transition cursor-pointer">
-          文献与媒体 <span id="navArchiveCount" class="font-mono-num ml-1 text-[11px]">26</span>
+          文献 <span id="navArchiveCount" class="hidden">26</span>
         </button>
         <button type="button" data-tab="interactive" class="tab-btn px-3.5 text-[13px] transition cursor-pointer">
-          互动问卷
+          问卷
         </button>
         <button type="button" data-tab="suggestions" class="tab-btn px-3.5 text-[13px] transition cursor-pointer">
-          建言献策 <span id="navSugCount" class="font-mono-num ml-1 text-[11px]">4</span>
+          建言 <span id="navSugCount" class="hidden">4</span>
         </button>
       </nav>
 
-      <!-- Desktop Right Utility Cluster: Theme, Search, Share, A1 Gallery & Portfolio Hub -->
-      <div class="archive-desktop-tools hidden md:flex items-center gap-2 shrink-0">
-        <button id="themeToggleBtn" type="button" class="pressable k-theme-btn w-9 h-9 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-[#424245] hover:text-[#111111] flex items-center justify-center transition cursor-pointer" title="切换暗房模式" aria-label="切换暗房模式">
-          <svg class="k-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6Z"/></svg>
-          <svg class="k-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+      <!-- Desktop Right Minimal Cluster: Theme, Share, Portfolio -->
+      <div class="archive-desktop-tools hidden md:flex items-center gap-1.5 shrink-0">
+        <button id="themeToggleBtn" type="button" class="pressable k-theme-btn archive-ghost-icon w-10 h-10 rounded-full flex items-center justify-center transition cursor-pointer" title="切换暗房模式" aria-label="切换暗房模式">
+          <svg class="k-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6Z"/></svg>
+          <svg class="k-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
         </button>
-        <button id="openSearchBtn" type="button" class="pressable w-9 h-9 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-[#424245] hover:text-[#111111] flex items-center justify-center transition cursor-pointer" title="全局快捷搜索 (⌘K)" aria-label="全局快捷搜索">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <button id="sharePageBtn" type="button" class="pressable archive-ghost-icon w-10 h-10 rounded-full flex items-center justify-center transition cursor-pointer" aria-label="分享展厅邀请卡" title="分享展厅邀请卡">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
         </button>
-        <button id="sharePageBtn" type="button" class="pressable w-9 h-9 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-[#424245] hover:text-[#111111] flex items-center justify-center transition cursor-pointer" aria-label="分享展厅邀请卡" title="分享展厅邀请卡">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-        </button>
-        <a href="https://liuzkk1219-ctrl.github.io/gallery.html?project=shuziyuan-01" class="pressable inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/85 border border-black/[0.08] hover:border-black/25 text-[#111111] text-xs font-medium transition">
-          <span>A1 图纸</span>
-        </a>
-        <a id="portfolioHubLink" href="https://liuzkk1219-ctrl.github.io/" class="pressable inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#111111] text-white hover:bg-neutral-800 text-xs font-medium transition">
+        <a id="portfolioHubLink" href="https://liuzkk1219-ctrl.github.io/?project=shuziyuan-01#gallery" class="pressable inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#111111] text-white hover:bg-neutral-800 text-xs font-medium transition">
           <span>作品集</span>
           <span class="text-[11px] opacity-75">↗</span>
         </a>
       </div>
 
-      <!-- Mobile Minimal Utilities (Unified 3-button silhouette: Theme + Search + Share) -->
-      <div class="archive-mobile-tools md:hidden flex items-center gap-1.5">
-        <button id="mobileThemeBtn" type="button" class="pressable k-theme-btn w-10 h-10 rounded-full bg-white border border-black/[0.08] text-[#111111] flex items-center justify-center" aria-label="切换暗房模式">
-          <svg class="k-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6Z"/></svg>
-          <svg class="k-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+      <!-- Mobile Minimal Utilities (2 borderless ghost icons: Theme + Share) -->
+      <div class="archive-mobile-tools md:hidden flex items-center gap-0.5 shrink-0">
+        <button id="mobileThemeBtn" type="button" class="pressable k-theme-btn archive-ghost-icon w-10 h-10 rounded-full flex items-center justify-center" aria-label="切换暗房模式">
+          <svg class="k-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6Z"/></svg>
+          <svg class="k-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
         </button>
-        <button id="mobileSearchBtn" type="button" class="pressable w-10 h-10 rounded-full bg-white border border-black/[0.08] text-[#111111] flex items-center justify-center" aria-label="全局搜索">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        </button>
-        <button id="mobileShareBtn" type="button" class="pressable w-10 h-10 rounded-full bg-white border border-black/[0.08] text-[#111111] flex items-center justify-center" aria-label="分享展厅邀请卡">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <button id="mobileShareBtn" type="button" class="pressable archive-ghost-icon w-10 h-10 rounded-full flex items-center justify-center" aria-label="分享展厅邀请卡">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
         </button>
       </div>
     </div>
@@ -101,20 +87,20 @@
 
     <!-- ==================== VIEW 1: OVERVIEW ==================== -->
     <section id="view-overview" class="space-y-6">
-      <!-- Apple Monochrome Elevated Hero -->
+      <!-- Open Breathable Editorial Hero -->
       <div id="heroStage" class="glass-card overflow-hidden reveal">
         <canvas id="boundaryCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-35" aria-hidden="true"></canvas>
 
         <div class="relative z-10 p-6 sm:p-10">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/[0.06] text-xs text-[#6e6e73]">
+          <div class="archive-hero-meta flex flex-wrap items-center justify-between gap-2 pb-3 text-xs text-[#6e6e73]">
             <span class="archive-kicker">01 · 厦门大学漳州校区 · 2 公顷林地</span>
-            <div class="inline-flex items-center gap-0.5 rounded-full bg-[#f2f2f5] p-1 text-xs">
+            <div class="archive-wall-toggle inline-flex items-center gap-0.5 rounded-full bg-[#f2f2f5] p-1 text-xs">
               <button id="heroWallHardBtn" type="button" class="px-3 py-1 rounded-full font-medium text-[#6e6e73] hover:text-[#111111] transition cursor-pointer">硬围墙</button>
               <button id="heroWallSoftBtn" type="button" class="px-3 py-1 rounded-full font-medium bg-[#111111] text-white shadow-sm transition cursor-pointer">软边界</button>
             </div>
           </div>
 
-          <h1 class="mt-7 font-editorial text-2xl sm:text-[40px] font-bold text-[#111111] leading-[1.22] tracking-tight max-w-3xl">
+          <h1 class="mt-2 font-editorial text-2xl sm:text-[40px] font-bold text-[#111111] leading-[1.22] tracking-tight max-w-3xl">
             围墙内外的“隐形边界”：<br>当校园治理遇上算法里的外卖骑手
           </h1>
 
@@ -123,7 +109,7 @@
             本研究记录这片边缘林地的日常博弈，探索兼顾安全与体面的<strong class="text-[#111111] font-semibold">校园软边界</strong>。
           </p>
 
-          <div class="archive-hero-actions mt-7 flex flex-wrap items-center gap-3">
+          <div class="archive-hero-actions mt-6 flex flex-wrap items-center gap-3">
             <button type="button" data-jump="fieldlog" class="mag-btn archive-hero-primary px-6 py-2.5 rounded-full bg-[#111111] text-white text-xs sm:text-sm font-medium hover:bg-neutral-800 shadow-sm cursor-pointer">
               打开调研地图 →
             </button>
@@ -783,9 +769,12 @@
   </main>
 
   <footer class="border-t border-black/10 bg-white/60 backdrop-blur mt-8">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between gap-1 text-[11px] text-[#71717a]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between gap-2 text-[11px] text-[#71717a]">
       <span>数字园 · 厦门大学嘉庚学院风景园林 · LSA23007 柳志锟</span>
-      <span>真实调研与文献档案 · 不虚构未测绘数据</span>
+      <div class="flex items-center gap-4">
+        <a href="https://liuzkk1219-ctrl.github.io/gallery.html?project=shuziyuan-01" class="hover:text-[#111111] transition">A1 设计展板 ↗</a>
+        <a href="https://liuzkk1219-ctrl.github.io/?project=shuziyuan-01#gallery" class="hover:text-[#111111] transition">返回作品集 ↗</a>
+      </div>
     </div>
   </footer>
 
@@ -889,7 +878,7 @@
   <script src="./js/boundary-canvas.js?v=20261226d"></script>
   <script src="./js/foldable-map.js?v=20261226d"></script>
   <script src="./js/qr-mini.js?v=2"></script>
-  <script src="/js/k-shell.js?v=20270101-k4"></script>
-  <script src="./js/app.js?v=20270101-k7"></script>
+  <script src="/js/k-shell.js?v=20270101-k8"></script>
+  <script src="./js/app.js?v=20270101-k8"></script>
 </body>
 </html>

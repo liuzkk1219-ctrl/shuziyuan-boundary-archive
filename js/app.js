@@ -939,7 +939,10 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
 
       document.querySelectorAll("[data-tab]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
       document.querySelectorAll("[data-jump]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.jump)));
-      document.getElementById("brandHomeBtn").addEventListener("click", () => switchTab("overview"));
+      const brandHomeBtn = document.getElementById("brandHomeBtn");
+      if (brandHomeBtn && brandHomeBtn.tagName !== "A") {
+        brandHomeBtn.addEventListener("click", () => switchTab("overview"));
+      }
       const menuBtn = document.getElementById("mobileMenuBtn");
       const mobileMenu = document.getElementById("mobileNav");
       if (menuBtn && mobileMenu) {
