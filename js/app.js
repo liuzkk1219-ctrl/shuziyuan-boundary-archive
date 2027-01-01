@@ -79,8 +79,8 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       const activeBtn = document.querySelector("#desktopNav .tab-btn.active");
       const line = document.getElementById("navGlideLine");
       if (activeBtn && line) {
-        line.style.left = (activeBtn.offsetLeft + 10) + "px";
-        line.style.width = Math.max(16, activeBtn.offsetWidth - 20) + "px";
+        line.style.left = activeBtn.offsetLeft + "px";
+        line.style.width = activeBtn.offsetWidth + "px";
       }
     }
 
@@ -134,9 +134,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         document.querySelectorAll("#desktopNav .tab-btn").forEach(btn => {
           const act = btn.dataset.tab === tabName;
           btn.classList.toggle("active", act);
-          btn.classList.toggle("text-[#111111]", act);
           btn.classList.toggle("font-semibold", act);
-          btn.classList.toggle("text-[#86868b]", !act);
           if (act) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
         });
         document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
@@ -1644,23 +1642,153 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
   }
 
   function initShareAndArchiveReset() {
-    const shareHandler = () => {
-      const url = window.location.href;
-      if (navigator.share) {
-        navigator.share({ title: document.title, url }).catch(() => copyText(url, "已复制当前页面链接"));
-      } else {
-        copyText(url, "已复制当前页面链接");
-      }
-    };
+    const shareModal = document.getElementById("shareModal");
+    const shareFolio = document.getElementById("shareFolio");
+    const shareQrBox = document.getElementById("shareQrBox");
+    const shareUrlText = document.getElementById("shareUrlText");
+    const closeShareBtn = document.getElementById("closeShareBtn");
+    const copyUrlBtn = document.getElementById("copyUrlBtn");
+    const downloadQrBtn = document.getElementById("downloadQrBtn");
     const shareBtn = document.getElementById("sharePageBtn");
     const mobileShareBtn = document.getElementById("mobileShareBtn");
-    if (shareBtn) shareBtn.addEventListener("click", shareHandler);
+    const shareUrl = "https://liuzkk1219-ctrl.github.io/shuziyuan-boundary-archive/";
+    let shareReturnFocus = null;
+
+    function syncShareStockUI(stock) {
+      const isDark = stock === "dark";
+      if (shareFolio) {
+        shareFolio.classList.toggle("stock-dark", isDark);
+        shareFolio.classList.toggle("stock-light", !isDark);
+      }
+      document.querySelectorAll("#shareModal .share-theme-btn[data-card-theme]").forEach(btn => {
+        const act = btn.dataset.cardTheme === (isDark ? "dark" : "light");
+        btn.classList.toggle("active", act);
+        btn.setAttribute("aria-selected", String(act));
+      });
+    }
+
+    window.__syncArchiveShareStock = syncShareStockUI;
+
+    if (shareUrlText) shareUrlText.textContent = shareUrl;
+    if (shareQrBox && window.QRMini) {
+      shareQrBox.innerHTML = window.QRMini.toSvg(shareUrl, {
+        size: 164,
+        margin: 3,
+        fg: "#1d1d1f",
+        bg: "#ffffff"
+      });
+    }
+
+    syncShareStockUI(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+    document.querySelectorAll("#shareModal .share-theme-btn[data-card-theme]").forEach(btn => {
+      btn.addEventListener("click", () => syncShareStockUI(btn.dataset.cardTheme));
+    });
+
+    if (shareFolio) {
+      const toggleFold = () => shareFolio.classList.toggle("is-open");
+      shareFolio.addEventListener("click", toggleFold);
+      shareFolio.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleFold();
+        }
+      });
+    }
+
+    function openShareModal() {
+      if (!shareModal) {
+        copyText(shareUrl, "已复制当前页面链接");
+        return;
+      }
+      shareReturnFocus = document.activeElement;
+      if (shareFolio) shareFolio.classList.add("is-open");
+      syncShareStockUI(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+      shareModal.inert = false;
+      shareModal.setAttribute("aria-hidden", "false");
+      shareModal.classList.remove("is-closed");
+      document.body.classList.add("is-modal-open");
+    }
+
+    function closeShareModal() {
+      if (!shareModal || shareModal.classList.contains("is-closed")) return;
+      shareModal.classList.add("is-closed");
+      shareModal.inert = true;
+      shareModal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("is-modal-open");
+      if (shareReturnFocus && shareReturnFocus.isConnected && typeof shareReturnFocus.focus === "function") {
+        try { shareReturnFocus.focus({ preventScroll: true }); } catch (_) {}
+      }
+      shareReturnFocus = null;
+    }
+
+    window.__openArchiveShareModal = openShareModal;
+    window.__closeArchiveShareModal = closeShareModal;
+
+    if (shareBtn) shareBtn.addEventListener("click", openShareModal);
     if (mobileShareBtn) mobileShareBtn.addEventListener("click", () => {
       const mobileNav = document.getElementById("mobileNav");
       if (mobileNav) mobileNav.classList.add("hidden");
-      document.getElementById("mobileMenuBtn")?.setAttribute("aria-expanded","false");
-      shareHandler();
+      document.getElementById("mobileMenuBtn")?.setAttribute("aria-expanded", "false");
+      openShareModal();
     });
+    if (closeShareBtn) closeShareBtn.addEventListener("click", closeShareModal);
+    if (shareModal) {
+      shareModal.addEventListener("click", (e) => {
+        if (e.target === shareModal) closeShareModal();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && shareModal && !shareModal.classList.contains("is-closed")) {
+        e.preventDefault();
+        closeShareModal();
+      }
+    });
+
+    if (copyUrlBtn) {
+      copyUrlBtn.addEventListener("click", () => copyText(shareUrl, "展厅链接已复制"));
+    }
+
+    if (downloadQrBtn && window.QRMini) {
+      downloadQrBtn.addEventListener("click", () => {
+        const triggerDl = (href, filename) => {
+          const a = document.createElement("a");
+          a.href = href;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        };
+        const svgStr = window.QRMini.toSvg(shareUrl, {
+          size: 720,
+          margin: 4,
+          fg: "#1d1d1f",
+          bg: "#ffffff"
+        });
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = 720;
+            canvas.height = 720;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, 720, 720);
+            ctx.drawImage(img, 0, 0, 720, 720);
+            triggerDl(canvas.toDataURL("image/png"), "shuziyuan-boundary-archive-qr.png");
+            showToast("高清二维码 PNG 已保存");
+          } catch (_) {
+            triggerDl(window.QRMini.toDataUrl(shareUrl, { size: 720, margin: 4 }), "shuziyuan-boundary-archive-qr.svg");
+            showToast("矢量二维码 SVG 已保存");
+          }
+        };
+        img.onerror = () => {
+          triggerDl(window.QRMini.toDataUrl(shareUrl, { size: 720, margin: 4 }), "shuziyuan-boundary-archive-qr.svg");
+          showToast("矢量二维码 SVG 已保存");
+        };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+      });
+    }
 
     const resetBtn = document.getElementById("archiveResetBtn");
     if (resetBtn) {
@@ -1693,6 +1821,9 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         else document.documentElement.removeAttribute("data-theme");
         try { localStorage.setItem("k_gallery_theme", next); } catch (_) {}
       }
+      if (typeof window.__syncArchiveShareStock === "function") {
+        window.__syncArchiveShareStock(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+      }
     };
     document.getElementById("themeToggleBtn")?.addEventListener("click", toggle);
     document.getElementById("mobileThemeBtn")?.addEventListener("click", toggle);
@@ -1713,15 +1844,20 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         getActiveSection: () => state.activeTab,
         onSelectSection: (id) => switchTab(id),
         onSearch: () => document.getElementById("openSearchBtn")?.click(),
-        onShare: () => document.getElementById("sharePageBtn")?.click(),
+        onShare: () => {
+          if (typeof window.__openArchiveShareModal === "function") window.__openArchiveShareModal();
+          else document.getElementById("sharePageBtn")?.click();
+        },
         onToggleTheme: toggle,
         sheets: [
-          { backdrop: "#quickSearchBackdrop", box: "#quickSearchBox", onClose: () => document.getElementById("closeSearchBtn")?.click() }
+          { backdrop: "#quickSearchBackdrop", box: "#quickSearchBox", onClose: () => document.getElementById("closeSearchBtn")?.click() },
+          { backdrop: "#shareModal", box: "#shareModalBox", onClose: () => { if (typeof window.__closeArchiveShareModal === "function") window.__closeArchiveShareModal(); } }
         ]
       });
     }
     window.addEventListener("pageshow", () => {
       document.body.classList.remove("is-leaving");
+      requestAnimationFrame(updateNavGlide);
     });
   }
 
@@ -1740,6 +1876,10 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
     const initHash = (window.location.hash || "").replace(/^#/, "");
     if (VALID_TABS.includes(initHash) && initHash !== "overview") {
       switchTab(initHash, { fromHash: true, noScroll: true });
+    }
+    requestAnimationFrame(updateNavGlide);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => requestAnimationFrame(updateNavGlide));
     }
     window.addEventListener("hashchange", () => {
       const h = (window.location.hash || "").replace(/^#/, "") || "overview";
