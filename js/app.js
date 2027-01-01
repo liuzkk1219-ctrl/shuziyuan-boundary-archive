@@ -160,16 +160,9 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         }
       };
 
-      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (typeof document.startViewTransition === "function" && !prefersReduced && prevTab !== tabName && !(opts && opts.fromHash)) {
-        try {
-          document.startViewTransition(applyDomSwitch);
-        } catch (e) {
-          applyDomSwitch();
-        }
-      } else {
-        applyDomSwitch();
-      }
+      // The panel owns its short entry animation; do not layer a captured
+      // whole-page ViewTransition over the sticky navigation and live controls.
+      applyDomSwitch();
 
       if (!(opts && opts.fromHash)) {
         const nextHash = "#" + tabName;
@@ -178,7 +171,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         }
       }
       if (!(opts && opts.noScroll)) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: "auto" });
       }
     }
 
@@ -1488,7 +1481,7 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
       const navEntries = [
         { kind: "页面", title: "研究总览 · 核心问题与 24 小时围墙", sub: "首页", action: () => switchTab("overview") },
         { kind: "页面", title: "校园自由地图与田野观察手记", sub: "3D 折纸 · 卫星底图 · 田野档案", action: () => switchTab("fieldlog") },
-        { kind: "页面", title: "论文与媒体资料库（28 篇原文）", sub: "实证资料检索与引文复制", action: () => switchTab("archive") },
+        { kind: "页面", title: `论文与媒体资料库（${ARCHIVE_DATA.length} 篇原文）`, sub: "实证资料检索与引文复制", action: () => switchTab("archive") },
         { kind: "页面", title: "1 分钟三方博弈推演与策略沙盘", sub: "骑手 · 保安 · 学生视角", action: () => switchTab("interactive") },
         { kind: "页面", title: "公众建言与议题讨论", sub: "留下你的观点", action: () => switchTab("suggestions") }
       ];
