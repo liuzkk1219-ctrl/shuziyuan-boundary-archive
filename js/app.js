@@ -156,7 +156,6 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         document.getElementById("mobileMenuBtn")?.setAttribute("aria-expanded","false");
         requestAnimationFrame(() => {
           updateNavGlide();
-          syncMobileCapsuleSlider();
         });
         if (tabName === "fieldlog" && typeof window.__onEnterFieldlogMap === "function") {
           window.__onEnterFieldlogMap();
@@ -1685,16 +1684,6 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
     }
   }
 
-  function syncMobileCapsuleSlider() {
-    const wrap = document.getElementById("mobileCapsuleWrap");
-    const slider = document.getElementById("mobileCapsuleSlider");
-    if (!wrap || !slider) return;
-    const act = wrap.querySelector(".mb-tab-btn.active");
-    if (!act || !act.offsetWidth) return;
-    slider.style.width = act.offsetWidth + "px";
-    slider.style.transform = `translate3d(${act.offsetLeft - 3}px, 0, 0)`;
-  }
-
   function initArchiveThemeAndShell() {
     const toggle = () => {
       if (window.KShell) window.KShell.toggleTheme();
@@ -1731,12 +1720,9 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
         ]
       });
     }
-    window.addEventListener("resize", () => requestAnimationFrame(syncMobileCapsuleSlider), { passive: true });
     window.addEventListener("pageshow", () => {
       document.body.classList.remove("is-leaving");
-      requestAnimationFrame(syncMobileCapsuleSlider);
     });
-    requestAnimationFrame(syncMobileCapsuleSlider);
   }
 
   window.__appState = state;
@@ -1755,7 +1741,6 @@ const STORAGE_KEYS = { saved: "do_portal_saved_v1", logs: "do_portal_logs_v1", s
     if (VALID_TABS.includes(initHash) && initHash !== "overview") {
       switchTab(initHash, { fromHash: true, noScroll: true });
     }
-    requestAnimationFrame(syncMobileCapsuleSlider);
     window.addEventListener("hashchange", () => {
       const h = (window.location.hash || "").replace(/^#/, "") || "overview";
       if (VALID_TABS.includes(h) && h !== state.activeTab) {

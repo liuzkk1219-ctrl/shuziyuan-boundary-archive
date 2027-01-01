@@ -1,7 +1,7 @@
 /* K Portfolio × ChatGPT Mobile UI Sync — 林间驿 · 数字园 (Version 2027-01-01 k4)
  * - 100% Pure SF Pro / PingFang Sans-Serif (no Songti serif mix, no paper grain)
  * - Complete Soft-Graphite Dark Mode synchronized via k_gallery_theme
- * - Ultra-light floating centered bottom capsule slider on mobile
+ * - Project-specific raised center map navigation on mobile and tablet
  * - Native iOS / ChatGPT Bottom Sheet for Search
  */
 
@@ -192,82 +192,65 @@ html[data-theme="dark"] .archive-k-ui .k-theme-btn .k-icon-moon { display: none;
 .archive-k-ui #backToTopBtn { width: 42px; height: 42px; }
 .archive-k-ui #backToTopBtn.hidden-btn { visibility: hidden; }
 
-/* ==================== ULTRA-LIGHT FLOATING CENTERED CAPSULE DOCK (MOBILE) ==================== */
+/* Raised-central-map project dock. Layout is explicit to work with static Tailwind. */
 .archive-k-ui #mobileBottomNav {
-  display: none;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  bottom: calc(10px + var(--k-safe-bottom, env(safe-area-inset-bottom, 0px)));
-  width: min(356px, calc(100vw - 24px));
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  display:none;
+  position:fixed;
+  left:0; right:0; bottom:0; width:100%; z-index:40;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  align-items:end;
+  padding:5px 8px max(8px,var(--k-safe-bottom,env(safe-area-inset-bottom,0px)));
+  background:var(--k-dock,rgba(255,255,255,.93));
+  border-top:1px solid var(--hairline);
+  box-shadow:0 -6px 24px rgba(29,29,31,.045);
+  -webkit-backdrop-filter:saturate(140%) blur(18px);
+  backdrop-filter:saturate(140%) blur(18px);
 }
-
-.archive-k-ui .mobile-capsule-wrap {
-  position: relative;
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: center;
-  padding: 3px;
-  border-radius: 9999px;
-  background: var(--k-dock, rgba(255, 255, 255, 0.90));
-  border: 1px solid var(--hairline);
-  box-shadow: var(--k-dock-shadow, 0 12px 32px -10px rgba(29, 29, 31, 0.18));
-  backdrop-filter: saturate(170%) blur(18px);
-  -webkit-backdrop-filter: saturate(170%) blur(18px);
-}
-
-.archive-k-ui .mobile-capsule-slider {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  border-radius: 9999px;
-  background: var(--ink);
-  transition: transform 300ms var(--ease-apple), width 300ms var(--ease-apple);
-  pointer-events: none;
-  z-index: 0;
-}
-
 .archive-k-ui #mobileBottomNav .mb-tab-btn {
-  position: relative;
-  z-index: 1;
-  min-height: 44px;
-  min-width: 0;
-  padding: 6px 2px;
-  border-radius: 9999px;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  background: transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:60px;min-width:44px;padding:3px 0;
+  gap:3px;font-size:11px;line-height:1.15;
+  color:var(--muted);border-radius:16px;
 }
-
-.archive-k-ui #mobileBottomNav .mb-tab-btn.active {
-  color: var(--surface);
-  font-weight: 600;
+.archive-k-ui #mobileBottomNav .mb-tab-btn>svg {width:25px;height:25px;}
+.archive-k-ui #mobileBottomNav .mb-tab-btn.active {color:var(--ink);font-weight:650;}
+.archive-k-ui #mobileBottomNav .mb-tab-btn.active:not([data-tab="fieldlog"])>svg {
+  filter:drop-shadow(0 0 .5px currentColor);
 }
-
-html[data-theme="dark"] .archive-k-ui #mobileBottomNav .mb-tab-btn.active {
-  color: #0f0f11;
+.archive-k-ui #mobileBottomNav .mb-center-orb {
+  display:flex;align-items:center;justify-content:center;
+  background:var(--ink);color:var(--surface);border:5px solid var(--surface);
+  width:56px;height:56px;border-radius:50%;box-sizing:border-box;
+  transform:translateY(-12px);margin-top:-12px;flex-shrink:0;
+  box-shadow:0 6px 16px -5px rgba(29,29,31,.36);
+  transition:transform .25s var(--k-spring,cubic-bezier(.34,1.56,.64,1)),box-shadow .25s ease;
 }
-
-@media (max-width: 1080px) {
-  .archive-k-ui #desktopNav,
-  .archive-k-ui .archive-desktop-tools { display: none !important; }
-  .archive-k-ui .archive-mobile-tools { display: flex !important; }
-  .archive-k-ui #mobileBottomNav { display: block !important; }
-  .archive-k-ui main { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
-  .archive-k-ui #backToTopBtn,
-  .archive-k-ui #toastContainer { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+.archive-k-ui #mobileBottomNav .mb-center-orb svg {width:25px;height:25px;}
+.archive-k-ui #mobileBottomNav .mb-center-label {margin-top:-12px;line-height:13px;}
+.archive-k-ui #mobileBottomNav [data-tab="fieldlog"].active .mb-center-orb {
+  box-shadow:0 0 0 2px var(--ink),0 6px 16px -5px rgba(29,29,31,.36);
+}
+.archive-k-ui #mobileBottomNav [data-tab="fieldlog"]:active,
+.archive-k-ui #mobileBottomNav [data-tab="fieldlog"].is-pressed {transform:none!important;}
+.archive-k-ui #mobileBottomNav [data-tab="fieldlog"]:is(:active,.is-pressed) .mb-center-orb {
+  transform:translateY(-10px) scale(.94);
+}
+.archive-k-ui #mobileBottomNav[inert],
+.archive-k-ui.k-drawer-open #mobileBottomNav,
+.archive-k-ui.k-sheet-open #mobileBottomNav {
+  visibility:hidden;pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce) {
+  .archive-k-ui #mobileBottomNav [data-tab="fieldlog"]:is(:active,.is-pressed) .mb-center-orb {
+    transform:translateY(-12px);
+  }
+}
+@media (max-width:1080px) {
+  .archive-k-ui #desktopNav,.archive-k-ui .archive-desktop-tools {display:none!important;}
+  .archive-k-ui .archive-mobile-tools {display:flex!important;}
+  .archive-k-ui #mobileBottomNav {display:grid!important;}
+  .archive-k-ui main {padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));}
+  .archive-k-ui #backToTopBtn,.archive-k-ui #toastContainer {bottom:calc(86px + env(safe-area-inset-bottom,0px));}
 }
 
 @media (max-width: 640px) {

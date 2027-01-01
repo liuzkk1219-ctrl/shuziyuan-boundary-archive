@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="./styles/tailwind.min.css?v=20270101-k4" />
   <link rel="stylesheet" href="/styles/k-system.css?v=20270101-k4" />
   <link rel="stylesheet" href="./styles/design-system.css?v=20261226c" />
-  <link rel="stylesheet" href="./styles/k-archive-sync.css?v=20270101-k6" />
+  <link rel="stylesheet" href="./styles/k-archive-sync.css?v=20270101-r5dock" />
 </head>
 <body class="archive-k-ui min-h-screen flex flex-col">
   <div id="scrollProgressBar" aria-hidden="true"></div>
@@ -791,16 +791,30 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
   </button>
 
-  <!-- Ultra-Light Floating Centered Capsule Dock (Unified across all 3 sites) -->
-  <nav id="mobileBottomNav" class="mobile-capsule-nav fixed z-40 md:hidden" aria-label="移动端快捷导航">
-    <div id="mobileCapsuleWrap" class="mobile-capsule-wrap">
-      <span id="mobileCapsuleSlider" class="mobile-capsule-slider" aria-hidden="true"></span>
-      <button type="button" data-tab="overview" aria-current="page" class="mb-tab-btn active">总览</button>
-      <button type="button" data-tab="fieldlog" class="mb-tab-btn">地图</button>
-      <button type="button" data-tab="archive" class="mb-tab-btn">文献</button>
-      <button type="button" data-tab="interactive" class="mb-tab-btn">问卷</button>
-      <button type="button" data-tab="suggestions" class="mb-tab-btn">建言</button>
-    </div>
+  <!-- Sculpted Mobile Bottom Dock (Apple/Skydio Style with Raised Center Map Orb) -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 md:hidden grid grid-cols-5 items-end px-2 pt-1.5" aria-label="移动端快捷导航">
+    <button type="button" data-tab="overview" aria-current="page" class="mb-tab-btn active flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] transition">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>总览</span>
+    </button>
+    <button type="button" data-tab="archive" class="mb-tab-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] transition">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>文献</span>
+    </button>
+    <button type="button" data-tab="fieldlog" class="mb-tab-btn flex flex-col items-center justify-center transition" aria-label="打开校园地图与手记">
+      <span class="mb-center-orb">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      </span>
+      <span class="mb-center-label">地图</span>
+    </button>
+    <button type="button" data-tab="interactive" class="mb-tab-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] transition">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>问卷</span>
+    </button>
+    <button type="button" data-tab="suggestions" class="mb-tab-btn flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] transition">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>建言</span>
+    </button>
   </nav>
 
   <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-50 space-y-2 pointer-events-none"></div>
@@ -828,6 +842,6 @@
   <script src="./js/boundary-canvas.js?v=20261226d"></script>
   <script src="./js/foldable-map.js?v=20261226d"></script>
   <script src="/js/k-shell.js?v=20270101-k4"></script>
-  <script src="./js/app.js?v=20270101-k5"></script>
+  <script src="./js/app.js?v=20270101-r5dock"></script>
 </body>
 </html>
